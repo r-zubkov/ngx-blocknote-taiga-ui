@@ -1,0 +1,85 @@
+# Architecture
+
+## Dependency baseline
+
+| Dependency                | Spike version | Basis                                                                                                                                                                                                                                                                                            |
+| ------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Angular framework and CDK | `22.3.2`      | The adapter declares Angular core and common `>=22.0.0`. Use matching Angular framework and CDK versions in the initial consumer. [Adapter manifest](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.5/package.json)                                                                         |
+| `@r-zubkov/ngx-blocknote` | `0.1.5`       | Published Angular Package Format library with a single public entry point. Its declared Node range is `^22.22.3 \|\| ^24.15.0 \|\| >=26.0.0`. [npm metadata](https://registry.npmjs.org/@r-zubkov%2fngx-blocknote/0.1.5)                                                                         |
+| `@blocknote/core`         | `0.57.0`      | The adapter declares `>=0.57.0 <0.58.0`. The core package publishes extension types and editor styles through explicit entry points. [npm metadata](https://registry.npmjs.org/@blocknote%2fcore/0.57.0)                                                                                         |
+| Taiga UI                  | `5.35.0`      | Taiga UI Core and CDK declare Angular `>=19.0.0`. Use one matching version of the Taiga packages and verify their behavior in a zoneless Angular 22 app. [Core manifest](https://registry.npmjs.org/@taiga-ui%2fcore/5.35.0) · [CDK manifest](https://registry.npmjs.org/@taiga-ui%2fcdk/5.35.0) |
+
+The matrix records the research baseline as of 2026-12-05. npm resolved these
+versions with strict peer checks in a disposable lockfile. The first browser
+spike will validate the working combination. The packed consumer and peer-boundary
+checks will determine the ranges to publish. The project keeps its Apache-2.0
+license. Write the Angular UI against public APIs, using upstream UI behavior as
+a reference. [Adapter attribution](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.5/NOTICE)
+
+## Editor and UI ownership
+
+- The application creates `BlockNoteEditor` with its schema, extensions,
+  dictionary, and optional upload callback. BlockNote owns the document,
+  selection, history, and editing commands.
+- `<ngx-blocknote>` mounts the caller's editor and projects Angular children
+  beside the editor's DOM mount. It exposes `[editable]`, content, selection,
+  and focus events. `injectBlockNoteEditor()` gives a projected child access to
+  the current editor. [Adapter usage guide](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.5/docs/usage.md#editor-api)
+- Start with a projected Angular UI component that composes the standard
+  surfaces. Design opt-outs and typed customization after the first working
+  flows. Read public extensions through `editor.getExtension()` and invoke
+  commands through the editor or its registered extensions.
+  [BlockNote 0.57.0 extension exports](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/index.ts)
+
+## State and lifecycle
+
+- `toBlockNoteSignal()` subscribes to one store and disposes with its owner.
+  Create subscriptions in a lifecycle scope for the active editor. On an editor
+  swap, unmount or destroy, dispose of its subscriptions, trigger registrations,
+  listeners, and popups. Ignore completions from a stale editor. Missing
+  extensions and unsupported schema actions suppress their dependent UI.
+  [Adapter store bridge](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.5/src/to-block-note-signal.ts)
+- Read state from the active editor and its extensions. Local Angular state
+  covers UI concerns such as the active suggestion, open submenus, and form
+  drafts. Resolve the current target block before dispatch and preserve the
+  relevant selection across pointer and keyboard interactions.
+- Use browser render hooks for editor DOM, measurements, and listeners. Keep
+  the server output stable for hydration. Hide editing controls when read-only
+  and dismiss existing popups when editing becomes unavailable.
+
+## Anchors, portals, and focus
+
+The suggestion extension supplies a caret rectangle, the side menu extension
+supplies a block rectangle, and BlockNote exposes
+`editor.getSelectionBoundingBox()` for selection. Prototype Taiga UI dropdowns
+for submenus attached to buttons. `TuiDropdownSelection` works from a DOM range
+and controls its visibility, so verify it against BlockNote's selection behavior.
+For caret and block rectangles, check Taiga's public positioning API and consider
+a dedicated positioning library if the public API lacks the required anchors.
+Give each popup one positioning owner and test scrolling, viewport edges,
+clipping, and placement inside a Taiga dialog.
+[BlockNote editor API](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/editor/BlockNoteEditor.ts) ·
+[Taiga dropdown](https://taiga-ui.dev/directives/dropdown/) ·
+[Taiga selection dropdown](https://github.com/taiga-family/taiga-ui/blob/v5.35.0/projects/core/portals/dropdown/dropdown-selection.directive.ts) ·
+[Taiga portals](https://taiga-ui.dev/portals/)
+
+Keep focus in the editor while typing a suggestion query. Toolbars and forms
+can take focus intentionally and return it to their origin on completion or
+cancellation as appropriate. For portalled UI, verify BlockNote's public
+`registerPortalElement()` and `unregisterPortalElement()` lifecycle and its
+UI-inclusive focus tracking. Register the overlay subtree for the specific
+editor. The adapter's `(focusChange)` observes the content area, so a blur may
+also mean focus moved into a toolbar.
+[BlockNote editor API](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/editor/BlockNoteEditor.ts) ·
+[Adapter usage guide](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.5/docs/usage.md#editor-api)
+
+## Packaging
+
+Plan for one publishable Angular library, one runnable demo, and consumer
+fixtures. Expose supported symbols through the package root and publish
+partially compiled Angular ESM. Angular, BlockNote, the adapter, and directly
+used Taiga UI packages belong in the consumer's dependency graph as peers.
+The host app configures Taiga UI and supplies `<tui-root>` and the global
+styles. The usage guide will show which imports the app needs.
+[Angular library authoring](https://angular.dev/tools/libraries/creating-libraries) ·
+[Taiga UI setup](https://taiga-ui.dev/getting-started/)
