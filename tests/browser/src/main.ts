@@ -7,8 +7,7 @@ import {
 } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { BlockNoteEditor } from '@blocknote/core';
-import { NgxBlockNoteComponent } from '@r-zubkov/ngx-blocknote';
+import { NgxBlockNoteComponent, NgxBlockNoteEditor } from '@r-zubkov/ngx-blocknote';
 import { provideTaiga, TuiRoot } from '@taiga-ui/core';
 
 @Component({
@@ -31,13 +30,13 @@ import { provideTaiga, TuiRoot } from '@taiga-ui/core';
   `,
 })
 class IntegrationApp {
-  protected readonly editor = signal<BlockNoteEditor | null>(null);
+  protected readonly editor = signal<NgxBlockNoteEditor | null>(null);
   protected readonly markdown = signal('');
 
   constructor() {
     afterNextRender(() => {
       this.editor.set(
-        BlockNoteEditor.create({
+        NgxBlockNoteEditor.create({
           initialContent: [{ type: 'paragraph', content: 'Editable document' }],
         }),
       );

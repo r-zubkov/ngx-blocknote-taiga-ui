@@ -13,7 +13,7 @@ describe the upcoming editor integration.
 
 | Angular  | `@r-zubkov/ngx-blocknote` | `@blocknote/core` | taiga ui |
 | -------- | ------------------------- | ----------------- | -------- |
-| `22.3.2` | `0.1.5`                   | `0.57.0`          | `5.35.0` |
+| `22.3.2` | `0.1.6`                   | `0.57.0`          | `5.35.0` |
 
 These versions form the editor integration baseline. The library declares
 Angular `>=22.0.0` in its peer dependencies, and the library builds with

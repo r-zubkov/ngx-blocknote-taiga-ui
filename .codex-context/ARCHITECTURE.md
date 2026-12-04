@@ -4,8 +4,8 @@
 
 | Dependency                | Spike version | Basis                                                                                                                                                                                                                                                                                            |
 | ------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Angular framework and CDK | `22.3.2`      | The adapter declares Angular core and common `>=22.0.0`. Use matching Angular framework and CDK versions in the initial consumer. [Adapter manifest](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.5/package.json)                                                                         |
-| `@r-zubkov/ngx-blocknote` | `0.1.5`       | Published Angular Package Format library with a single public entry point. Its declared Node range is `^22.22.3 \|\| ^24.15.0 \|\| >=26.0.0`. [npm metadata](https://registry.npmjs.org/@r-zubkov%2fngx-blocknote/0.1.5)                                                                         |
+| Angular framework and CDK | `22.3.2`      | The adapter declares Angular core and common `>=22.0.0`. Use matching Angular framework and CDK versions in the initial consumer. [Adapter manifest](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.6/package.json)                                                                         |
+| `@r-zubkov/ngx-blocknote` | `0.1.6`       | Published Angular Package Format library with a single public entry point. Its declared Node range is `^22.22.3 \|\| ^24.15.0 \|\| >=26.0.0`. [npm metadata](https://registry.npmjs.org/@r-zubkov%2fngx-blocknote/0.1.6)                                                                         |
 | `@blocknote/core`         | `0.57.0`      | The adapter declares `>=0.57.0 <0.58.0`. The core package publishes extension types and editor styles through explicit entry points. [npm metadata](https://registry.npmjs.org/@blocknote%2fcore/0.57.0)                                                                                         |
 | Taiga UI                  | `5.35.0`      | Taiga UI Core and CDK declare Angular `>=19.0.0`. Use one matching version of the Taiga packages and verify their behavior in a zoneless Angular 22 app. [Core manifest](https://registry.npmjs.org/@taiga-ui%2fcore/5.35.0) · [CDK manifest](https://registry.npmjs.org/@taiga-ui%2fcdk/5.35.0) |
 
@@ -19,17 +19,19 @@ because Taiga's dialog close handling subscribes to router events. The packed
 consumer and peer-boundary checks will determine the ranges to publish.
 The project keeps its Apache-2.0
 license. Write the Angular UI against public APIs, using upstream UI behavior as
-a reference. [Adapter attribution](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.5/NOTICE)
+a reference. [Adapter attribution](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.6/NOTICE)
 
 ## Editor and UI ownership
 
-- The application creates `BlockNoteEditor` with its schema, extensions,
-  dictionary, and optional upload callback. BlockNote owns the document,
-  selection, history, and editing commands.
+- The application creates its editor through `NgxBlockNoteEditor`, the
+  adapter's re-export of `BlockNoteEditor`, with its schema, extensions,
+  dictionary, and optional upload callback. The adapter also exports the
+  `NgxBlockNoteEditorOptions` and `PartialBlock` types. BlockNote owns the
+  document, selection, history, and editing commands.
 - `<ngx-blocknote>` mounts the caller's editor and projects Angular children
   beside the editor's DOM mount. It exposes `[editable]`, content, selection,
   and focus events. `injectBlockNoteEditor()` gives a projected child access to
-  the current editor. [Adapter usage guide](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.5/docs/usage.md#editor-api)
+  the current editor. [Adapter usage guide](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.6/docs/usage.md#editor-api)
 - Start with a projected Angular UI component that composes the standard
   surfaces. Design opt-outs and typed customization after the first working
   flows. Read public extensions through `editor.getExtension()` and invoke
@@ -43,7 +45,7 @@ a reference. [Adapter attribution](https://github.com/r-zubkov/ngx-blocknote/blo
   swap, unmount or destroy, dispose of its subscriptions, trigger registrations,
   listeners, and popups. Ignore completions from a stale editor. Missing
   extensions and unsupported schema actions suppress their dependent UI.
-  [Adapter store bridge](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.5/src/to-block-note-signal.ts)
+  [Adapter store bridge](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.6/src/to-block-note-signal.ts)
 - Read state from the active editor and its extensions. Local Angular state
   covers UI concerns such as the active suggestion, open submenus, and form
   drafts. Resolve the current target block before dispatch and preserve the
@@ -76,7 +78,7 @@ UI-inclusive focus tracking. Register the overlay subtree for the specific
 editor. The adapter's `(focusChange)` observes the content area, so a blur may
 also mean focus moved into a toolbar.
 [BlockNote editor API](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/editor/BlockNoteEditor.ts) ·
-[Adapter usage guide](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.5/docs/usage.md#editor-api)
+[Adapter usage guide](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.6/docs/usage.md#editor-api)
 
 ## Packaging
 

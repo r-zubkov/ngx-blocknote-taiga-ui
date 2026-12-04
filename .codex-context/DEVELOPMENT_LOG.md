@@ -29,3 +29,7 @@
   `fast-deep-equal` dependency. Strict pnpm peer checking reports a version
   mismatch in Angular's optional WASI parser tooling. The standard frozen
   install and the browser build succeed.
+- Updated the adapter to `0.1.6` and switched the browser fixture to the
+  `NgxBlockNoteEditor` export. Verified the fixture's frozen-lockfile install,
+  both Angular builds, and the keyboard editing smoke test in Chrome
+  158.0.8127.37.

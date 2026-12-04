@@ -3,6 +3,8 @@
 This standalone Angular application installs the published ngx-blocknote
 adapter and mounts a BlockNote editor inside Taiga UI's `<tui-root>`. It uses
 the dependency versions in the [architecture baseline](../../.codex-context/ARCHITECTURE.md#dependency-baseline).
+The app imports `NgxBlockNoteEditor` and `NgxBlockNoteComponent` from
+`@r-zubkov/ngx-blocknote` and loads the editor stylesheet from `@blocknote/core`.
 Change detection uses Angular 22's zoneless default.
 
 Run these commands from this directory using the repository's Node.js and pnpm versions:
