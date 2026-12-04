@@ -18,3 +18,14 @@
 - Verified a frozen-lockfile install and the library build. Confirmed the
   partial declarations and inspected the package contents with
   `npm pack --dry-run`.
+- Completed task 02 in [the standalone browser fixture](../tests/browser/README.md).
+  Verified a frozen-lockfile install and production build with Node 24.20.0
+  and pnpm 10.34.9. The Playwright smoke test passed in Chrome 158.0.8127.37
+  on Windows. The test checks keyboard input, the adapter's content change
+  output, both packages' styles, and that Zone.js is absent.
+- Configured Taiga with the router and used native scrollbars in the fixture
+  after Chrome reported a ResizeObserver loop during startup with custom
+  scrollbars. The production build reports a CommonJS warning for BlockNote's
+  `fast-deep-equal` dependency. Strict pnpm peer checking reports a version
+  mismatch in Angular's optional WASI parser tooling. The standard frozen
+  install and the browser build succeed.

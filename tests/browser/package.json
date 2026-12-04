@@ -1,0 +1,38 @@
+{
+  "name": "ngx-blocknote-taiga-ui-browser",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@10.34.9",
+  "scripts": {
+    "build": "ng build",
+    "start": "ng serve",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@angular/cdk": "22.3.2",
+    "@angular/common": "22.3.2",
+    "@angular/compiler": "22.3.2",
+    "@angular/core": "22.3.2",
+    "@angular/forms": "22.3.2",
+    "@angular/platform-browser": "22.3.2",
+    "@angular/router": "22.3.2",
+    "@blocknote/core": "0.57.0",
+    "@r-zubkov/ngx-blocknote": "0.1.5",
+    "@taiga-ui/cdk": "5.35.0",
+    "@taiga-ui/core": "5.35.0",
+    "@taiga-ui/i18n": "5.35.0",
+    "@taiga-ui/styles": "5.35.0",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.0",
+    "@angular/cli": "22.3.0",
+    "@angular/compiler-cli": "22.3.2",
+    "@playwright/test": "1.65.2",
+    "typescript": "6.0.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild"]
+  }
+}

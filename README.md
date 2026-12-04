@@ -31,6 +31,7 @@ pnpm build
 
 The build produces `dist/ngx-blocknote-taiga-ui/`.
 
+- [Editor integration fixture](tests/browser/README.md)
 - [Architecture](.codex-context/ARCHITECTURE.md)
 - [Development log](.codex-context/DEVELOPMENT_LOG.md)
 - [Maintenance](.codex-context/MAINTENANCE.md)

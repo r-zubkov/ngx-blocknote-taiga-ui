@@ -12,10 +12,12 @@
 The library declares `@angular/core >=22.0.0` as a peer, and the development setup
 pins the development framework to `22.3.2`.
 
-The matrix records the research baseline as of 2026-12-05. npm resolved these
-versions with strict peer checks in a disposable lockfile. The first browser
-spike will validate the working combination. The packed consumer and peer-boundary
-checks will determine the ranges to publish. The project keeps its Apache-2.0
+The matrix records the integration baseline as of 2026-12-05. The
+[browser fixture](../tests/browser/README.md) builds and edits a document with
+these versions in Chrome. It uses `provideTaiga()` and `provideRouter([])`
+because Taiga's dialog close handling subscribes to router events. The packed
+consumer and peer-boundary checks will determine the ranges to publish.
+The project keeps its Apache-2.0
 license. Write the Angular UI against public APIs, using upstream UI behavior as
 a reference. [Adapter attribution](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.5/NOTICE)
 
