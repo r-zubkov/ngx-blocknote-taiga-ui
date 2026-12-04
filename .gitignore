@@ -131,6 +131,9 @@ dist
 # pnpm
 .pnpm-store
 
+# Angular CLI cache
+/.angular/
+
 # yarn v3
 .pnp.*
 .yarn/*

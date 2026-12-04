@@ -1,0 +1,32 @@
+{
+  "name": "ngx-blocknote-taiga-ui",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "build": "ng build ngx-blocknote-taiga-ui"
+  },
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=22.0.0"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.0",
+    "@angular/cli": "22.3.0",
+    "@angular/compiler": "22.3.2",
+    "@angular/compiler-cli": "22.3.2",
+    "@angular/core": "22.3.2",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1",
+    "typescript": "6.0.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild"]
+  }
+}

@@ -9,6 +9,9 @@
 | `@blocknote/core`         | `0.57.0`      | The adapter declares `>=0.57.0 <0.58.0`. The core package publishes extension types and editor styles through explicit entry points. [npm metadata](https://registry.npmjs.org/@blocknote%2fcore/0.57.0)                                                                                         |
 | Taiga UI                  | `5.35.0`      | Taiga UI Core and CDK declare Angular `>=19.0.0`. Use one matching version of the Taiga packages and verify their behavior in a zoneless Angular 22 app. [Core manifest](https://registry.npmjs.org/@taiga-ui%2fcore/5.35.0) · [CDK manifest](https://registry.npmjs.org/@taiga-ui%2fcdk/5.35.0) |
 
+The library declares `@angular/core >=22.0.0` as a peer, and the development setup
+pins the development framework to `22.3.2`.
+
 The matrix records the research baseline as of 2026-12-05. npm resolved these
 versions with strict peer checks in a disposable lockfile. The first browser
 spike will validate the working combination. The packed consumer and peer-boundary
@@ -75,8 +78,9 @@ also mean focus moved into a toolbar.
 
 ## Packaging
 
-Plan for one publishable Angular library, one runnable demo, and consumer
-fixtures. Expose supported symbols through the package root and publish
+Keep one publishable Angular library at the repository root. Run browser and
+distribution checks in consumer environments. Expose supported symbols through
+the package root and publish
 partially compiled Angular ESM. Angular, BlockNote, the adapter, and directly
 used Taiga UI packages belong in the consumer's dependency graph as peers.
 The host app configures Taiga UI and supplies `<tui-root>` and the global
