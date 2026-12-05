@@ -8,11 +8,12 @@ import {
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { NgxBlockNoteComponent, NgxBlockNoteEditor } from '@r-zubkov/ngx-blocknote';
-import { provideTaiga, TuiRoot } from '@taiga-ui/core';
+import { provideTaiga, TuiDialog, TuiRoot } from '@taiga-ui/core';
+import { PlacementFixture } from './placement-fixture';
 
 @Component({
   selector: 'integration-app',
-  imports: [NgxBlockNoteComponent, TuiRoot],
+  imports: [NgxBlockNoteComponent, PlacementFixture, TuiDialog, TuiRoot],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <tui-root>
@@ -25,11 +26,21 @@ import { provideTaiga, TuiRoot } from '@taiga-ui/core';
           />
         }
         <output aria-label="Document markdown">{{ markdown() }}</output>
+        <button type="button" (click)="showPlacement.set(true)">Open placement fixture</button>
+        <button type="button" (click)="dialog.set(true)">Open placement dialog</button>
+        @if (showPlacement()) {
+          <placement-fixture />
+        }
       </main>
+      <ng-template [(tuiDialog)]="dialog" [tuiDialogOptions]="{ label: 'Placement dialog' }">
+        <placement-fixture />
+      </ng-template>
     </tui-root>
   `,
 })
 class IntegrationApp {
+  protected readonly showPlacement = signal(false);
+  protected readonly dialog = signal(false);
   protected readonly editor = signal<NgxBlockNoteEditor | null>(null);
   protected readonly markdown = signal('');
 
@@ -48,6 +59,7 @@ void bootstrapApplication(IntegrationApp, {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter([]),
-    provideTaiga({ scrollbars: 'native' }),
+    // Keep popup geometry independent of Taiga's iframe-based OS font scaling.
+    provideTaiga({ scrollbars: 'native', fontScaling: false }),
   ],
 });

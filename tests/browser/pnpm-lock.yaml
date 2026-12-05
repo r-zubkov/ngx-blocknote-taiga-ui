@@ -44,6 +44,9 @@ importers:
       '@taiga-ui/i18n':
         specifier: 5.35.0
         version: 5.35.0(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@ng-web-apis/common@5.5.0(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@types/dom-speech-recognition@0.0.12)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@taiga-ui/icons':
+        specifier: 5.35.0
+        version: 5.35.0
       '@taiga-ui/styles':
         specifier: 5.35.0
         version: 5.35.0(@taiga-ui/design-tokens@0.334.0)
@@ -1403,6 +1406,9 @@ packages:
       '@angular/core': '>=19.0.0'
       '@ng-web-apis/common': ^5.4.1
       rxjs: '>=7.0.0'
+
+  '@taiga-ui/icons@5.35.0':
+    resolution: {integrity: sha512-IKzj005LU8zevvuiiGpzA4977N85n/jLUpCA3zBqcZ27Kr3kP88Zic49+EuY07UeHy7OfxjSDUak4s6xz2zgBg==}
 
   '@taiga-ui/polymorpheus@5.0.1':
     resolution: {integrity: sha512-OpPuPjkfwZDZmLIBrjWRpSCSCjqIS8y2/ntACe8ySe17Fz8zTAj6gXP5TKqsrfla0mzWpN1A6Hz8YR6jDhV8qw==}
@@ -3556,6 +3562,10 @@ snapshots:
       '@angular/core': 22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)
       '@ng-web-apis/common': 5.5.0(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@types/dom-speech-recognition@0.0.12)(rxjs@7.8.2)
       rxjs: 7.8.2
+      tslib: 2.9.1
+
+  '@taiga-ui/icons@5.35.0':
+    dependencies:
       tslib: 2.9.1
 
   '@taiga-ui/polymorpheus@5.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@angular/platform-browser@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))':

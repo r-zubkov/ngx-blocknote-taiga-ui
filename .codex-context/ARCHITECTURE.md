@@ -63,8 +63,21 @@ for submenus attached to buttons. `TuiDropdownSelection` works from a DOM range
 and controls its visibility, so verify it against BlockNote's selection behavior.
 For caret and block rectangles, check Taiga's public positioning API and consider
 a dedicated positioning library if the public API lacks the required anchors.
-Give each popup one positioning owner and test scrolling, viewport edges,
-clipping, and placement inside a Taiga dialog.
+The placement fixture uses `TuiDropdown` with `tuiDropdownManual` on a fixed
+element that represents the visible part of the editor rectangle. It selects
+Taiga's measured positioning path through `TUI_ANCHOR_SUPPORT` so Taiga can
+recompute placement when the rectangle moves. Taiga mounts the dropdown in the
+popup outlet of the same `<tui-root>`, including for an editor inside a dialog.
+Taiga owns viewport flipping and alignment. The fixture owns measurement,
+clipping at the editor scrollport, and removing the anchor when it is stale.
+
+The fixture measures a collapsed DOM range for the caret, resolves the current
+DOM rectangle of the block identified by the side-menu store, and reads
+`getSelectionBoundingBox()` for an expanded selection. It samples once per
+animation frame while a placement mode is enabled. The slash-menu
+implementation still needs to verify the suggestion extension's anchor while
+typing a query.
+See the [placement fixture](../tests/browser/README.md#floating-placement).
 [BlockNote editor API](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/editor/BlockNoteEditor.ts) ·
 [Taiga dropdown](https://taiga-ui.dev/directives/dropdown/) ·
 [Taiga selection dropdown](https://github.com/taiga-family/taiga-ui/blob/v5.35.0/projects/core/portals/dropdown/dropdown-selection.directive.ts) ·

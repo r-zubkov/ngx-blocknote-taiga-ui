@@ -33,3 +33,17 @@
   `NgxBlockNoteEditor` export. Verified the fixture's frozen-lockfile install,
   both Angular builds, and the keyboard editing smoke test in Chrome
   158.0.8127.37.
+- Completed task 03 in the standalone browser fixture. A fixed rectangle
+  drives a manual Taiga dropdown in the root popup outlet. Verified caret
+  tracking on both scroll axes, clipping, viewport flipping and alignment,
+  selection dismissal, and dialog stacking and teardown. The library and
+  fixture builds passed. All four Playwright scenarios passed twice in Chrome
+  158.0.8127.37 on Windows. The dev server intermittently reported Chrome's
+  ResizeObserver loop error during the placement scenarios. The production
+  fixture build still reports the BlockNote CommonJS warning.
+- Traced the ResizeObserver error to Taiga's iframe-based OS font scaling in
+  the browser fixture. Disabled that option in the fixture and added Playwright
+  checks for window errors and console errors. Configured the fixture to serve
+  the dialog close icon after the checks exposed a missing asset. All four
+  scenarios passed eight consecutive runs in Chrome 158.0.8127.37, with no
+  recurrence in the dev server log.
