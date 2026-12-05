@@ -17,17 +17,21 @@
   and selection in a browser. Keep package imports safe on the server and
   initialize DOM-dependent behavior after browser render.
 - Before implementing or changing an editor UI surface, review its BlockNote
-  source and tests at the supported version. Record shared behavior and reused
-  APIs in the [UI implementation reference](.codex-context/UI_IMPLEMENTATION.md).
-  Record Taiga-specific choices and differences in the
+  source and tests at the supported version. Keep the
+  [UI implementation reference](.codex-context/UI_IMPLEMENTATION.md) applicable
+  to Angular integrations across UI libraries. Update it when the review reveals
+  missing or incorrect shared behavior, public BlockNote API guidance, or reusable
+  verification scenarios. Record Taiga-specific choices and differences in the
   [architecture notes](.codex-context/ARCHITECTURE.md#taiga-ui-implementation-notes).
+  Record task completion and verification results in the
+  [development log](.codex-context/DEVELOPMENT_LOG.md).
 
 ## Repository map
 
 - [README](README.md) is the entry point for consumers.
 - [UI scope](docs/ui-scope.md) lists the surfaces and their expected behavior.
 - [UI implementation reference](.codex-context/UI_IMPLEMENTATION.md) records
-  upstream behavior, implementation, and parity checks.
+  upstream behavior, shared Angular integration guidance, and parity checks.
 - [Architecture](.codex-context/ARCHITECTURE.md) records dependency and lifecycle
   contracts.
 - [Development plan](.codex-context/DEVELOPMENT_PLAN.md) tracks tasks and acceptance.

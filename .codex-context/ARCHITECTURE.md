@@ -134,6 +134,11 @@ surfaces and commands ship with Taiga.
   The dismissal rule reads each suggestion store update because Angular can
   render several keystrokes together. A microtask calls `closeMenu()` after
   the current editor update.
+  The manual dropdown contains a grouped listbox. The editor uses combobox
+  semantics and references the selected option while the popup is rendered.
+  Panel teardown restores the editor attributes. Pointer down on listbox rows
+  preserves editor focus. The capture listener leaves composing keystrokes to
+  the IME. The panel scrolls the active option within Taiga's dropdown.
   [Task 05a](DEVELOPMENT_PLAN.md#slash-menu-parity)
   [Slash component](../src/slash-menu.ts)
 - **Block side menu.** Start with a Taiga icon button positioned from the

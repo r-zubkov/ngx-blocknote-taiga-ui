@@ -86,3 +86,13 @@
 - Added `fast-deep-equal` to the browser fixture's Angular CommonJS allowlist.
   BlockNote 0.57.0 supplies the dependency. The production fixture builds
   without the warning and emits the same browser JavaScript by SHA-256.
+- Completed task 06. Slash command selection shares the BlockNote close,
+  clear, and execute sequence for keyboard and pointer input. The Taiga
+  listbox exposes the active option and keeps focus in the editor.
+- Verified the library build, production browser fixture build, and a Node
+  import of the library bundle with the Angular compiler. All 12 Playwright
+  scenarios passed with two workers in Chrome 158.0.8127.37 on Windows.
+  The new scenarios cover keyboard navigation and caret placement after
+  selection, pointer focus, Escape with no results, and browser-driven
+  IME composition. The existing scenarios also verify ARIA cleanup on
+  editor replacement and clipping, and Escape inside a Taiga dialog.

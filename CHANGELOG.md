@@ -16,3 +16,6 @@
   An unmatched query closes the dropdown once it grows more than three
   characters beyond the last matching query, preserving the typed text.
   The library now declares BlockNote core and Taiga UI core as peers.
+- Slash commands support arrow and page navigation, selection by Enter or
+  click, and dismissal with Escape. Focus stays in the editor and assistive
+  technology can identify the active option.

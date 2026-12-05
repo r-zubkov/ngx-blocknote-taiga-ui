@@ -1,10 +1,10 @@
 # BlockNote UI behavior and implementation reference
 
-Use this reference with any UI library that renders controls for a BlockNote
-editor. For each supported surface, preserve the editor operations, interaction
-sequence, focus, selection, and dismissal. Use the host framework's state and
-lifecycle APIs and the UI library's controls and overlays to achieve those
-outcomes. The source baseline is
+Use this reference when building BlockNote controls in Angular with any UI
+library. For each supported surface, preserve the editor operations,
+interaction sequence, focus, selection, and dismissal. Use Angular's state
+and lifecycle APIs and the chosen UI library's controls and overlays to
+achieve those outcomes. The source baseline is
 [BlockNote v0.57.0](https://github.com/TypeCellOS/BlockNote/releases/tag/v0.57.0).
 
 ## Before implementing or releasing a surface
@@ -15,31 +15,34 @@ outcomes. The source baseline is
    relevant UI variants or vanilla example to see which code is shared.
    [Default UI](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/editor/BlockNoteDefaultUI.tsx) ·
    [Upstream browser tests](https://github.com/TypeCellOS/BlockNote/tree/v0.57.0/tests/src/end-to-end)
-2. Record the shared behavior, code path, and upstream version here.
+2. Update this guide when the review reveals missing or incorrect shared
+   behavior, public BlockNote API guidance, or reusable verification scenarios.
+   Cite the relevant upstream source at the supported version.
    Import public functions, commands, stores, and data from `@blocknote/core`
    and its exported entry points where available. Confirm each API in the
-   installed declarations. Preserve the controller's event order and focus
-   handling when connecting the UI library.
+   installed declarations. Preserve the order of editor operations, the
+   focus target, and selection when connecting the UI library.
    [Core extension exports](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/index.ts)
-3. Keep feature availability, selected UI components, and any differences
-   from this reference in the implementing project's documentation. Record
-   the reason and a browser case for each difference. Raise missing public
-   editor contracts upstream.
+3. Keep project-specific feature availability, component choices, event
+   wiring, and deviations in the implementing project's documentation.
+   Record the reason and a browser case for each deviation. Raise missing
+   public editor contracts upstream.
 4. Before releasing a changed surface, run the applicable browser scenarios
    with the supported BlockNote version and schema. Compare the resulting
    document, caret or selection, focus target, and popup state with the
-   reference. Record the results locally and revisit affected entries after
-   a BlockNote update.
+   reference. Record the results in the project's development log and
+   revisit affected entries after a BlockNote update.
 
 ## Choosing the upstream source
 
 Mantine, shadcn, and Ariakit provide component maps to the shared
-`BlockNoteViewRaw`. For behavior that lives in a shared controller, use that
-controller and its tests. For DOM details, choose the renderer that fits the
-target component's focus and event model. For example, the shadcn suggestion
-item shows how a row preserves editor focus on pointer interaction and scrolls
-the active option into view. For `+`, use the vanilla example for the editor
-calls and the shared controller for menu-element registration and scrolling.
+`BlockNoteViewRaw`. Trace editor behavior through the shared controllers
+and their tests. Compare renderers to see how they achieve the same focus
+and selection behavior through different components. For example, the
+shadcn suggestion item shows how a row preserves editor focus on pointer
+interaction and scrolls the active option into view. For `+`, trace the
+editor calls in the vanilla example and menu-element registration and
+scrolling in the shared controller.
 [Mantine view](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/mantine/src/BlockNoteView.tsx) ·
 [shadcn view](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/shadcn/src/BlockNoteView.tsx) ·
 [Ariakit view](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/ariakit/src/BlockNoteView.tsx) ·
@@ -56,7 +59,8 @@ calls and the shared controller for menu-element registration and scrolling.
   `unregisterPortalElement()` on that editor.
 - Keep focus in the editor for suggestion menus. Move focus into forms when
   they require text input, preserve the command's target selection, and restore
-  focus on close. Use one command path for keyboard and pointer selection.
+  focus on close. Apply the same editor operation sequence for keyboard and
+  pointer selection.
   [BlockNote editor API](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/editor/BlockNoteEditor.ts) ·
   [Portal and submenu tests](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/tests/src/end-to-end/portals/floatingComponentMenus.test.tsx)
 
@@ -65,12 +69,15 @@ calls and the shared controller for menu-element registration and scrolling.
 **Behavior.** Typed `/` opens the menu at the trigger and subsequent text
 filters the items while focus stays in the editor. In a table cell, typed
 `/` stays text. The menu presents items in source order and labels consecutive
-groups. The active option resets to the first result on query changes. Up and
-Down wrap, Page Up and Page Down go to the ends, and Enter executes the active
-item outside IME composition. A pointer click executes the same action. Escape
-dismisses the menu and preserves the typed text. The empty state is localized.
-The stock wrapper also closes once an unmatched query exceeds the last
-matching query's length by more than three characters.
+groups. The first result is active when the menu opens or the query changes.
+Repositioning an open popup preserves the active option. Up and Down wrap,
+and Page Up and Page Down go to the ends. Outside IME composition, Enter
+executes the active item or leaves the query intact when there is no match.
+A pointer click executes the same command. Escape dismisses the menu and
+preserves the typed text. With no matches, the menu shows a localized empty
+state and has no active option. The stock wrapper also closes once an
+unmatched query exceeds the last matching query's length by more than three
+characters.
 [Default registration](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/editor/BlockNoteDefaultUI.tsx) ·
 [Menu renderer](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/SuggestionMenu.tsx) ·
 [Keyboard navigation](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/hooks/useSuggestionMenuKeyboardNavigation.ts) ·
@@ -91,13 +98,14 @@ block insertion or replacement, including cursor placement.
 [Default commands and filtering](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/SuggestionMenu/getDefaultSlashMenuItems.ts) ·
 [Selection wrapper](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/SuggestionMenuWrapper.tsx)
 
-**Popup and input.** Handle navigation on the active editor in the capture
-phase. Keep editor focus when clicking an option and expose the active option
-with `aria-activedescendant` and an editor-specific ID. Anchor the popup to
-`referencePos`. Keep the chosen side stable while filtering, scroll long
-result lists to reveal the active item, and hide the popup when its anchor is
-clipped out of view. Use the upstream positioning rules to check behavior at
-viewport edges.
+**Popup and input.** Handle menu navigation before the editor handles the same
+keystroke. The upstream controller listens in the capture phase. Keep focus
+in the editor from pointer press through option selection. Expose the active
+option with `aria-activedescendant` and an editor-specific ID. Anchor the
+popup to `referencePos`. Keep the chosen side stable while filtering, scroll
+long result lists to reveal the active item, and hide the popup when its
+anchor is clipped out of view. Use the upstream positioning rules to check
+behavior at viewport edges.
 [Suggestion popover](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/SuggestionMenuPopover.tsx) ·
 [Placement rules](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/suggestionMenuMiddleware.ts)
 
@@ -143,9 +151,8 @@ before and after executing or dismissing the shared slash menu.
 
 ## Other surfaces
 
-Use these source paths for the next implementation reviews. Extend this
-reference with the shared behavior, editor operations, and browser scenarios
-for each surface as it is reviewed.
+Use these source paths to review the shared behavior and editor operations
+for additional surfaces.
 
 | Surface | Behavior to preserve | Upstream logic and source |
 | --- | --- | --- |

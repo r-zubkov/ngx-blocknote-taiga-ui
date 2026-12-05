@@ -29,9 +29,11 @@ test('filters schema-aware slash commands at the trigger and keeps focus in the 
   await first.press('End');
   await first.pressSequentially(' /');
   await expect(panel).toBeVisible();
-  await expect(panel.getByRole('listitem').filter({ hasText: /^Heading 1$/ })).toBeVisible();
-  await expect(panel.getByRole('listitem').filter({ hasText: /^Bullet List$/ })).toBeAttached();
-  await expect(panel.getByRole('list').first()).toHaveAccessibleName('Headings');
+  await expect(panel.getByRole('option').filter({ hasText: /^Heading 1$/ })).toBeVisible();
+  await expect(panel.getByRole('option').filter({ hasText: /^Bullet List$/ })).toBeAttached();
+  await expect(panel.getByRole('group').first()).toHaveAccessibleName('Headings');
+  const firstMenuId = await first.getAttribute('aria-controls');
+  expect(firstMenuId).toBeTruthy();
   await expect(panel.getByText('Image', { exact: true })).toHaveCount(0);
   await expect(first).toBeFocused();
   const anchor = page.locator('ngx-blocknote-taiga-slash-menu .anchor');
@@ -39,7 +41,7 @@ test('filters schema-aware slash commands at the trigger and keeps focus in the 
   const initialX = (await panel.boundingBox())!.x;
 
   await first.pressSequentially('BULLET');
-  await expect(panel.getByRole('listitem')).toHaveText(['Bullet List']);
+  await expect(panel.getByRole('option')).toHaveText(['Bullet List']);
   expect(await anchor.boundingBox()).toEqual(initialAnchor);
   expect((await panel.boundingBox())!.x).toBeCloseTo(initialX);
 
@@ -47,8 +49,8 @@ test('filters schema-aware slash commands at the trigger and keeps focus in the 
     await first.press('Backspace');
   }
   await first.pressSequentially('ul');
-  await expect(panel.getByRole('listitem').filter({ hasText: /^Bullet List$/ })).toBeVisible();
-  await expect(panel.getByRole('listitem').filter({ hasText: /^Paragraph$/ })).toHaveCount(0);
+  await expect(panel.getByRole('option').filter({ hasText: /^Bullet List$/ })).toBeVisible();
+  await expect(panel.getByRole('option').filter({ hasText: /^Paragraph$/ })).toHaveCount(0);
   await first.pressSequentially('zzz');
   await expect(panel.getByRole('status')).toHaveText('No items found');
   await expect(first).toBeFocused();
@@ -68,8 +70,11 @@ test('filters schema-aware slash commands at the trigger and keeps focus in the 
 
   await second.press('End');
   await second.pressSequentially(' /');
-  await expect(panel.getByRole('listitem')).toHaveText(['Параграф']);
-  await expect(panel.getByRole('list')).toHaveAccessibleName('Базовые блоки');
+  await expect(panel.getByRole('option')).toHaveText(['Параграф']);
+  await expect(panel.getByRole('group')).toHaveAccessibleName('Базовые блоки');
+  const secondMenuId = await second.getAttribute('aria-controls');
+  expect(secondMenuId).toBeTruthy();
+  expect(secondMenuId).not.toBe(firstMenuId);
   await second.pressSequentially('zzz');
   await expect(panel.getByRole('status')).toHaveText('ничего не найдено');
   await expect(second).toBeFocused();
@@ -78,7 +83,7 @@ test('filters schema-aware slash commands at the trigger and keeps focus in the 
   await expect(panel.getByRole('status')).toHaveText('ничего не найдено');
   await first.press('End');
   await first.pressSequentially(' /');
-  await expect(panel.getByRole('listitem').filter({ hasText: /^Heading 1$/ })).toBeVisible();
+  await expect(panel.getByRole('option').filter({ hasText: /^Heading 1$/ })).toBeVisible();
   await page.getByRole('button', { name: 'Replace first editor' }).click();
   await expect(panel).toHaveCount(0);
   await page.getByRole('button', { name: 'Mount retired editor' }).click();
@@ -86,6 +91,8 @@ test('filters schema-aware slash commands at the trigger and keeps focus in the 
   await retired.press('End');
   await retired.pressSequentially(' /');
   await expect(retired).toHaveText('Replacement document / /');
+  await expect(retired).not.toHaveAttribute('aria-controls');
+  await expect(retired).toHaveAttribute('role', 'textbox');
   await expect(panel).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -98,14 +105,14 @@ test('preserves consecutive groups and leaves slashes in table cells as text', a
   await fixture.getByText(/^Placement paragraph 5 with/).click();
   await page.keyboard.press('End');
   await page.keyboard.type(' /');
-  const groups = panel.getByRole('list');
+  const groups = panel.getByRole('group');
   await expect(groups.nth(0)).toHaveAccessibleName('Headings');
-  await expect(groups.nth(0).getByRole('listitem')).toHaveText(['Heading 1', 'Heading 2', 'Heading 3']);
+  await expect(groups.nth(0).getByRole('option')).toHaveText(['Heading 1', 'Heading 2', 'Heading 3']);
   await expect(groups.nth(1)).toHaveAccessibleName('Basic blocks');
-  await expect(groups.nth(1).getByRole('listitem')).toHaveText(['Toggle List', 'Numbered List']);
+  await expect(groups.nth(1).getByRole('option')).toHaveText(['Toggle List', 'Numbered List']);
   await expect(groups.nth(2)).toHaveAccessibleName('Headings');
-  await expect(groups.nth(2).getByRole('listitem')).toHaveText(['Bullet List']);
-  await expect(groups.nth(3).getByRole('listitem')).toHaveText(['Check List', 'Paragraph']);
+  await expect(groups.nth(2).getByRole('option')).toHaveText(['Bullet List']);
+  await expect(groups.nth(3).getByRole('option')).toHaveText(['Check List', 'Paragraph']);
 
   const cell = fixture.getByRole('cell', { name: 'Table cell' });
   await cell.click();
@@ -113,6 +120,105 @@ test('preserves consecutive groups and leaves slashes in table cells as text', a
   await page.keyboard.type('/');
   await expect(cell).toHaveText('Table cell/');
   await expect(panel).toHaveCount(0);
+});
+
+test('navigates and executes a slash command while keeping the caret ready for typing', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open editor scope fixture' }).click();
+  const editor = page.getByRole('region', { name: 'First editor' }).locator('.bn-editor');
+  const listbox = page.getByRole('listbox');
+  const active = listbox.getByRole('option', { selected: true });
+  const last = listbox.getByRole('option').last();
+
+  await editor.press('End');
+  await editor.pressSequentially(' /');
+  await expect(active).toHaveText('Heading 1');
+  await expect(editor).toHaveAttribute('aria-controls', (await listbox.getAttribute('id'))!);
+  await expect(editor).toHaveAttribute('aria-expanded', 'true');
+  await editor.press('ArrowUp');
+  await expect(last).toHaveAttribute('aria-selected', 'true');
+  await editor.press('ArrowDown');
+  await expect(active).toHaveText('Heading 1');
+  await editor.press('PageDown');
+  await expect(last).toHaveAttribute('aria-selected', 'true');
+  await expect(active).toBeInViewport();
+  await editor.press('PageUp');
+  await expect(active).toHaveText('Heading 1');
+  await editor.press('PageDown');
+  await editor.pressSequentially('head');
+  await expect(active).toHaveText('Heading 1');
+  await editor.press('ArrowDown');
+  await expect(active).toHaveText('Heading 2');
+  await expect(editor).toHaveAttribute('aria-activedescendant', (await active.getAttribute('id'))!);
+  await expect(editor).toBeFocused();
+  await editor.press('Enter');
+  await expect(listbox).toHaveCount(0);
+  await expect(editor).not.toHaveAttribute('aria-activedescendant');
+  await expect(editor).not.toHaveAttribute('aria-controls');
+  await expect(editor).toBeFocused();
+  await page.keyboard.type('New heading');
+  await expect(editor.locator('h2')).toHaveText(['New heading']);
+  await expect(editor.locator('[data-content-type]')).toHaveCount(2);
+  await expect(editor).toHaveText('First document New heading');
+});
+
+test('keeps focus for pointer selection and preserves text on Escape with no results', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open editor scope fixture' }).click();
+  const editor = page.getByRole('region', { name: 'First editor' }).locator('.bn-editor');
+  const listbox = page.getByRole('listbox');
+  await editor.press('End');
+  await editor.pressSequentially(' /zz');
+  const status = page.locator('ngx-blocknote-taiga-slash-panel').getByRole('status');
+  await expect(status).toHaveText('No items found');
+  await expect(editor).not.toHaveAttribute('aria-activedescendant');
+  await editor.press('Enter');
+  await expect(status).toBeVisible();
+  await editor.press('Escape');
+  await expect(listbox).toHaveCount(0);
+  await expect(editor).toHaveText('First document /zz');
+  await expect(editor).toBeFocused();
+  await editor.pressSequentially(' /bull');
+  const bullet = listbox.getByRole('option', { name: 'Bullet List' });
+  await bullet.hover();
+  await page.mouse.down();
+  await expect(editor).toBeFocused();
+  await page.mouse.up();
+  await expect(listbox).toHaveCount(0);
+  await expect(editor).toBeFocused();
+  await page.keyboard.type('New bullet');
+  await expect(editor.locator('[data-content-type="bulletListItem"]')).toHaveText(['New bullet']);
+  await expect(editor.locator('[data-content-type]')).toHaveCount(2);
+  await expect(editor).toHaveText('First document /zz New bullet');
+});
+
+test('lets Chromium compose a query before Enter executes the command', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open editor scope fixture' }).click();
+  const editor = page.getByRole('region', { name: 'First editor' }).locator('.bn-editor');
+  const listbox = page.getByRole('listbox');
+  await editor.press('End');
+  await editor.pressSequentially(' /');
+  await expect(listbox).toBeVisible();
+
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.imeSetComposition', { text: 'head', selectionStart: 4, selectionEnd: 4 });
+  await expect(editor).toHaveText('First document /head');
+  await expect(listbox.getByRole('option', { name: 'Heading 1', exact: true })).toBeVisible();
+  const handled = await editor.evaluate((element) => !element.dispatchEvent(new KeyboardEvent('keydown', {
+    key: 'Enter',
+    isComposing: true,
+    cancelable: true,
+    bubbles: true,
+  })));
+  expect(handled).toBe(false);
+  await expect(listbox).toBeVisible();
+  await cdp.send('Input.insertText', { text: 'head' });
+  await expect(editor).toHaveText('First document /head');
+  await editor.press('Enter');
+  await expect(listbox).toHaveCount(0);
+  await page.keyboard.type('After composition');
+  await expect(editor.locator('h1')).toHaveText(['After composition']);
 });
 
 test('tracks the slash trigger on both scroll axes and hides when clipped', async ({ page }) => {
@@ -128,7 +234,7 @@ test('tracks the slash trigger on both scroll axes and hides when clipped', asyn
     await page.keyboard.press('ArrowRight');
   }
   await page.keyboard.type(' /bullet');
-  await expect(panel.getByRole('listitem')).toHaveText(['Bullet List']);
+  await expect(panel.getByRole('option')).toHaveText(['Bullet List']);
   const before = await box(anchor);
   const popup = await box(panel);
 
@@ -140,6 +246,7 @@ test('tracks the slash trigger on both scroll axes and hides when clipped', asyn
 
   await scroll.evaluate((element) => { element.scrollLeft = element.scrollWidth; });
   await expect(panel).toHaveCount(0);
+  await expect(fixture.locator('.bn-editor')).not.toHaveAttribute('aria-activedescendant');
   await scroll.evaluate((element) => element.scrollTo(0, 0));
   await expect(panel).toBeVisible();
   await scroll.evaluate((element) => { element.scrollTop = element.scrollHeight; });
@@ -172,6 +279,9 @@ test('places the slash popup within the viewport and above the Taiga dialog over
     return element.contains(document.elementFromPoint(x + width / 2, y + Math.min(height / 2, 20)));
   })).toBe(true);
   await expect(dialog.locator('.bn-editor')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toHaveCount(0);
   await expect(panel).toHaveCount(0);
