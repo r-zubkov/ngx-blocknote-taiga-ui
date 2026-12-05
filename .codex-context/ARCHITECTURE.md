@@ -76,10 +76,12 @@ clipping at the editor scrollport, and removing the anchor when it is stale.
 
 The fixture measures a collapsed DOM range for the caret, resolves the current
 DOM rectangle of the block identified by the side-menu store, and reads
-`getSelectionBoundingBox()` for an expanded selection. It samples once per
-animation frame while a placement mode is enabled. The slash-menu
-implementation still needs to verify the suggestion extension's anchor while
-typing a query.
+`getSelectionBoundingBox()` for an expanded selection. The slash menu reads
+visibility and query from the suggestion extension. The extension's rectangle
+tracks the slash decoration as the user types. The menu instead uses the
+collapsed DOM selection to follow the end of the query. It measures once per
+animation frame while the extension shows a slash query and clips the anchor
+to the viewport and overflow ancestors.
 See the [placement fixture](../tests/browser/README.md#floating-placement).
 [BlockNote editor API](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/editor/BlockNoteEditor.ts) ·
 [Taiga dropdown](https://taiga-ui.dev/directives/dropdown/) ·

@@ -24,7 +24,7 @@ test('isolates two editors and releases UI resources on replacement and removal'
   await expect(firstPortal).toHaveAttribute('data-key-pressed', 'a');
 
   await firstEditor.press('End');
-  await firstEditor.pressSequentially(' /alpha');
+  await firstEditor.pressSequentially(' @alpha');
   await expect(first.getByRole('status')).toHaveText('alpha');
   await expect(second.getByRole('status')).toBeEmpty();
 
@@ -42,27 +42,27 @@ test('isolates two editors and releases UI resources on replacement and removal'
   await page.getByRole('button', { name: 'Mount retired editor' }).click();
   const retired = page.getByRole('region', { name: 'Retired editor' }).locator('.bn-editor');
   await retired.press('End');
-  await retired.pressSequentially(' /stale');
-  await expect(retired).toHaveText('First document /alpha /stale');
+  await retired.pressSequentially(' @stale');
+  await expect(retired).toHaveText('First document @alpha @stale');
   const triggerState = page.getByRole('status', { name: 'Trigger state' });
   await page.getByRole('button', { name: 'Read trigger state' }).click();
   await expect(triggerState).toHaveText('First: false, retired: false');
   await expect(first.getByRole('status')).toBeEmpty();
 
   await firstEditor.press('End');
-  await firstEditor.pressSequentially(' /fresh');
+  await firstEditor.pressSequentially(' @fresh');
   await expect(first.getByRole('status')).toHaveText('fresh');
   await page.getByRole('button', { name: 'Remove first UI' }).click();
   await expect(firstPortal).toHaveCount(0);
   await firstEditor.press('Escape');
   await firstEditor.press('End');
-  await firstEditor.pressSequentially(' /removed');
-  await expect(firstEditor).toHaveText('Replacement document /fresh /removed');
+  await firstEditor.pressSequentially(' @removed');
+  await expect(firstEditor).toHaveText('Replacement document @fresh @removed');
   await page.getByRole('button', { name: 'Read trigger state' }).click();
   await expect(triggerState).toHaveText('First: false, retired: false');
   await expect(secondPortal).toHaveCount(1);
   await secondEditor.press('End');
-  await secondEditor.pressSequentially(' /beta');
+  await secondEditor.pressSequentially(' @beta');
   await expect(second.getByRole('status')).toHaveText('beta');
   expect(errors).toEqual([]);
 });

@@ -38,12 +38,17 @@ Chrome during the placement runs.
 ## Editor scope
 
 Open the editor scope fixture to use two editors with projected UI hosts. Type
-` /alpha` at the end of one document and watch its suggestion query update.
+` @alpha` at the end of one document and watch the scope probe's query update.
 Replace the first editor, remount the retired instance, or remove the first UI
 while leaving the editor mounted. The Playwright scenario checks two independent
 scopes, trigger removal, listener cleanup on a detached popup, and removal of the
 Taiga popup and its BlockNote portal registration.
 
+Type `/` to open the slash menu. The browser test checks caret tracking while
+typing, filtering by title and alias, editor focus, a read-only transition,
+localization in a paragraph-only schema, and removal on editor replacement.
+
 The fixture compiles the library source directly. Its TypeScript paths resolve
-Angular core and the adapter to the fixture's dependencies, and dev-server
-prebundling is disabled so the source and fixture share those module instances.
+Angular core, the adapter, and the BlockNote and Taiga UI subpaths used by the
+library to the fixture's dependencies. Dev-server prebundling is disabled so
+the source and fixture share those module instances.

@@ -60,3 +60,14 @@
   All five Playwright scenarios passed twice with two workers in Chrome
   158.0.8127.37 on Windows. The production fixture still reports the BlockNote
   CommonJS warning.
+- Completed task 05. Typing `/` opens the Taiga dropdown at the caret. The
+  suggestion query filters localized BlockNote items by title and alias. The
+  editor schema determines which paragraph, heading, and list commands appear.
+  The list and empty state use the editor dictionary.
+- Verified the root frozen-lockfile install, library and production fixture
+  builds, and a Node import of the library bundle with the Angular compiler.
+  All six Playwright scenarios passed twice with two workers in Chrome
+  158.0.8127.37 on Windows. The new scenario covers caret tracking, focus while
+  typing, a localized paragraph-only schema, read-only dismissal, and editor
+  replacement and remount. The fixture build still reports the BlockNote
+  CommonJS warning.

@@ -4,7 +4,19 @@
     "lib": ["ES2022", "DOM"],
     "paths": {
       "@angular/core": ["./node_modules/@angular/core"],
-      "@r-zubkov/ngx-blocknote": ["./node_modules/@r-zubkov/ngx-blocknote"]
+      "@r-zubkov/ngx-blocknote": ["./node_modules/@r-zubkov/ngx-blocknote"],
+      "@blocknote/core/extensions": [
+        "./node_modules/@blocknote/core/types/src/extensions/index.d.ts",
+        "./node_modules/@blocknote/core/dist/extensions.js"
+      ],
+      "@taiga-ui/core/portals/dropdown": [
+        "./node_modules/@taiga-ui/core/portals/dropdown/index.d.ts",
+        "./node_modules/@taiga-ui/core/fesm2022/taiga-ui-core-portals-dropdown.mjs"
+      ],
+      "@taiga-ui/core/tokens": [
+        "./node_modules/@taiga-ui/core/tokens/index.d.ts",
+        "./node_modules/@taiga-ui/core/fesm2022/taiga-ui-core-tokens.mjs"
+      ]
     }
   },
   "files": ["src/main.ts"]

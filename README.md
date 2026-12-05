@@ -2,8 +2,8 @@
 
 Taiga UI toolbars and menus for Angular apps using
 [`@r-zubkov/ngx-blocknote`](https://github.com/r-zubkov/ngx-blocknote).
-The app supplies its BlockNote editor. The library will add the slash menu,
-block controls, formatting toolbar, and link editing.
+The app supplies its BlockNote editor. The library renders the slash command
+list. Block controls, formatting, and link editing are on the development plan.
 
 The Angular library lives at the repository root, with source under `src/`. The
 [UI scope](docs/ui-scope.md) and [development plan](.codex-context/DEVELOPMENT_PLAN.md)
@@ -15,9 +15,10 @@ describe the upcoming editor integration.
 | -------- | ------------------------- | ----------------- | -------- |
 | `22.3.2` | `0.1.6`                   | `0.57.0`          | `5.35.0` |
 
-These versions form the editor integration baseline. The library declares
-Angular `>=22.0.0` and `@r-zubkov/ngx-blocknote` `^0.1.6` as peers.
-Consumer verification will cover the Angular 22 minimum.
+These versions form the editor integration baseline. The declared peer ranges
+are Angular `>=22.0.0`, `@r-zubkov/ngx-blocknote` `^0.1.6`, BlockNote core
+`>=0.57.0 <0.58.0`, and Taiga UI core `^5.35.0`. Consumer verification will
+cover the Angular 22 minimum.
 
 ## Development
 

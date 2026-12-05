@@ -9,7 +9,9 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { BlockNoteSchema, defaultBlockSpecs, type DefaultBlockSchema } from '@blocknote/core';
 import { SuggestionMenu } from '@blocknote/core/extensions';
+import { ru } from '@blocknote/core/locales';
 import {
   injectBlockNoteEditor,
   NgxBlockNoteComponent,
@@ -20,7 +22,7 @@ import { TuiPopupService } from '@taiga-ui/core/portals/popup';
 import { EditorUiScope } from '../../../src/editor-ui-scope';
 import { NgxBlockNoteTaigaUi } from '../../../src/public-api';
 
-const trigger = '/';
+const trigger = '@';
 
 @Component({
   selector: 'scope-probe',
@@ -49,10 +51,16 @@ class ScopeProbe {
 
       const destroyRef = injector.get(DestroyRef);
       extension.addSuggestionMenu({ triggerCharacter: trigger });
-      destroyRef.onDestroy(() => extension.removeSuggestionMenu(trigger));
+      destroyRef.onDestroy(() => {
+        extension.removeSuggestionMenu(trigger);
+        const state = extension.store.state;
+        if (state?.show && state.triggerCharacter === trigger) {
+          extension.closeMenu();
+        }
+      });
       readQuery.set(toBlockNoteSignal(extension.store, {
         injector,
-        selector: (state) => state?.query ?? '',
+        selector: (state) => state?.show && state.triggerCharacter === trigger ? state.query : '',
       }));
 
       const panel = document.createElement('button');
@@ -83,7 +91,7 @@ class ScopeProbe {
   template: `
     @if (first(); as editor) {
       <section aria-label="First editor">
-        <ngx-blocknote [editor]="editor">
+        <ngx-blocknote [editor]="editor" [editable]="firstEditable()">
           @if (showUi()) {
             <ngx-blocknote-taiga-ui><scope-probe label="First" /></ngx-blocknote-taiga-ui>
           }
@@ -100,7 +108,12 @@ class ScopeProbe {
     @if (retired(); as editor) {
       <section aria-label="Retired editor"><ngx-blocknote [editor]="editor" /></section>
     }
-    <button type="button" (click)="replaceFirst()">Replace first editor</button>
+    <button type="button" (mousedown)="$event.preventDefault()" (click)="replaceFirst()">
+      Replace first editor
+    </button>
+    <button type="button" (mousedown)="$event.preventDefault()" (click)="firstEditable.set(false)">
+      Make first editor read-only
+    </button>
     <button type="button" (click)="showUi.set(false)">Remove first UI</button>
     <button type="button" (click)="showRetired()">Mount retired editor</button>
     <button type="button" (mousedown)="$event.preventDefault()" (click)="readTriggerState()">
@@ -111,21 +124,28 @@ class ScopeProbe {
 })
 export class EditorScopeFixture {
   protected readonly first = signal<NgxBlockNoteEditor | undefined>(undefined);
-  protected readonly second = signal<NgxBlockNoteEditor | undefined>(undefined);
+  protected readonly second =
+    signal<NgxBlockNoteEditor<Pick<DefaultBlockSchema, 'paragraph'>> | undefined>(undefined);
   protected readonly retired = signal<NgxBlockNoteEditor | undefined>(undefined);
   protected readonly showUi = signal(true);
+  protected readonly firstEditable = signal(true);
   protected readonly triggerState = signal('');
   private previous: NgxBlockNoteEditor | undefined;
 
   constructor() {
     afterNextRender(() => {
       this.first.set(this.createEditor('First document'));
-      this.second.set(this.createEditor('Second document'));
+      this.second.set(NgxBlockNoteEditor.create({
+        schema: BlockNoteSchema.create({ blockSpecs: { paragraph: defaultBlockSpecs.paragraph } }),
+        dictionary: ru,
+        initialContent: [{ type: 'paragraph', content: 'Second document' }],
+      }));
     });
   }
 
   protected replaceFirst(): void {
     this.previous = this.first();
+    this.firstEditable.set(true);
     this.first.set(this.createEditor('Replacement document'));
   }
 
