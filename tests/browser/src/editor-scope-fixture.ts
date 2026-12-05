@@ -9,7 +9,14 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { BlockNoteSchema, defaultBlockSpecs, type DefaultBlockSchema } from '@blocknote/core';
+import {
+  BlockNoteSchema,
+  defaultBlockSpecs,
+  defaultStyleSpecs,
+  type DefaultBlockSchema,
+  type DefaultInlineContentSchema,
+  type DefaultStyleSchema,
+} from '@blocknote/core';
 import { SuggestionMenu } from '@blocknote/core/extensions';
 import { ru } from '@blocknote/core/locales';
 import {
@@ -131,7 +138,11 @@ class ScopeProbe {
 export class EditorScopeFixture {
   protected readonly first = signal<NgxBlockNoteEditor | undefined>(undefined);
   protected readonly second =
-    signal<NgxBlockNoteEditor<Pick<DefaultBlockSchema, 'paragraph'>> | undefined>(undefined);
+    signal<NgxBlockNoteEditor<
+      Pick<DefaultBlockSchema, 'paragraph'>,
+      DefaultInlineContentSchema,
+      Pick<DefaultStyleSchema, 'bold'>
+    > | undefined>(undefined);
   protected readonly retired = signal<NgxBlockNoteEditor | undefined>(undefined);
   protected readonly headingOnly =
     signal<NgxBlockNoteEditor<Pick<DefaultBlockSchema, 'heading'>> | undefined>(undefined);
@@ -144,7 +155,10 @@ export class EditorScopeFixture {
     afterNextRender(() => {
       this.first.set(this.createEditor('First document'));
       this.second.set(NgxBlockNoteEditor.create({
-        schema: BlockNoteSchema.create({ blockSpecs: { paragraph: defaultBlockSpecs.paragraph } }),
+        schema: BlockNoteSchema.create({
+          blockSpecs: { paragraph: defaultBlockSpecs.paragraph },
+          styleSpecs: { bold: defaultStyleSpecs.bold },
+        }),
         dictionary: ru,
         initialContent: [{ type: 'paragraph', content: 'Second document' }],
       }));

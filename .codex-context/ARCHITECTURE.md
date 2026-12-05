@@ -153,6 +153,17 @@ surfaces and commands ship with Taiga.
   button. The active editor scope owns the store subscription and the
   rendered button owns its registration and DOM observers.
   [Task 07](DEVELOPMENT_PLAN.md#2-slash-and-block-insertion)
+- **Formatting toolbar.** A manual Taiga dropdown prefers placement above the
+  clipped selection rectangle and uses the same root popup outlet as the
+  slash menu. Its toggle buttons use text glyphs and BlockNote's localized
+  style labels. The toolbar group uses the accessible name “Text formatting”.
+  `Alt+F10` moves focus from the editor into the registered
+  toolbar. Arrow keys, Home, and End move among controls. Activation returns
+  focus to the editor before applying the style, and Escape from the toolbar
+  returns focus and dismisses it. The editor scope owns the visibility
+  subscription, and the surface removes its listeners and portal registration
+  on teardown.
+  [Formatting component](../src/formatting-toolbar.ts)
 
 ## Packaging
 

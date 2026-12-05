@@ -170,4 +170,23 @@ for additional surfaces.
 | Table handles | Follow the row or column under interaction. Offer supported insert, remove, drag, merge, and split actions. | Reuse `TableHandlesExtension` state, anchors, and commands. Check handle and submenu placement under scroll. [Table extension](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/TableHandles/TableHandles.ts) · [Table controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/TableHandles/TableHandlesController.tsx) |
 | Emoji picker | Open with `:` or the slash command. Filter by the typed query and insert the selected emoji while the editor keeps focus. | Reuse `SuggestionMenu`, `@blocknote/core/emoji-data`, and `insertInlineContent()`. Follow the picker for grid navigation and selection. [Picker controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/EmojiPicker/EmojiPickerController.tsx) · [Inline picker](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/EmojiPicker/InlineEmojiPicker.tsx) |
 | Touch formatting | Keep controls reachable above the software keyboard and preserve the editing selection. | Use the same editor commands as the desktop toolbar. Review the mobile controller's visual viewport, portal, and focus handling on touch devices. [Mobile formatting controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/FormattingToolbar/MobileFormattingToolbarController.tsx) |
+
+### Selection formatting
+
+The formatting extension exposes a boolean store. It suppresses the toolbar
+during pointer selection and block dragging and for empty selections, whole
+block selections, and selections spanning plain-text blocks. Refresh the
+rectangle and active styles on editor selection and content changes even when
+the store stays `true`. Intersect the live selection rectangle with the
+visible editor area on scroll and resize.
+
+For a basic style, check that its schema entry has the same type and a boolean
+property schema, and that at least one selected block has content. Read the
+pressed state from `getActiveStyles()`. Keep pointer activation from moving
+focus, register external toolbar elements with BlockNote, and focus the editor
+before calling `toggleStyles()` for pointer and keyboard activation.
+Verify that an outside blur hides the toolbar, desktop refocus can restore it,
+and entering the toolbar keeps the same target range.
+[Extension](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/FormattingToolbar/FormattingToolbar.ts)
+· [Browser tests](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/FormattingToolbar/FormattingToolbar.browser.test.ts)
 | Comments and attribution | Availability and review actions depend on collaboration scope and registered extensions. | If these surfaces are scheduled, start with the extension gates and controllers in the [default UI](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/editor/BlockNoteDefaultUI.tsx). |

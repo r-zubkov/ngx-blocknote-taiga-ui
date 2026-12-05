@@ -12,3 +12,6 @@
 - Use the localized `+` button beside a hovered block to open the same command
   menu. It reuses an empty inline block or inserts a paragraph immediately
   after the hovered block.
+- Select text to apply bold, italic, underline, strikethrough, or inline code
+  from the floating toolbar. Buttons show the current styles and respect the
+  editor schema. Press `Alt+F10` to enter the toolbar with the keyboard.

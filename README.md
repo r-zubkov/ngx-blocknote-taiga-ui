@@ -83,6 +83,10 @@ The component accepts `[editable]` and forwards the adapter's
 also re-exports the editor factory, editor options, `PartialBlock`, and the
 associated event types from `@r-zubkov/ngx-blocknote`.
 
+Select text to open the formatting toolbar. Press `Alt+F10` to focus it, use
+the arrow keys to choose a style, and press Enter to apply it and return to the
+editor. Escape from the toolbar returns focus to the editor and dismisses it.
+
 ## Development
 
 Use Node.js 22.22.3+ in the 22.x line, 24.15.0+ in the 24.x line, or 26.x or

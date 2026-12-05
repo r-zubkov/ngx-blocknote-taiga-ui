@@ -114,7 +114,7 @@ test('flips a selection popup above the anchor and keeps it within the viewport'
   }
   await expect(panel).toHaveText('Selection popup');
   const selection = await box(anchor);
-  const dropdown = page.locator('tui-popups tui-dropdown');
+  const dropdown = page.locator('tui-popups tui-dropdown').filter({ has: panel });
   const height = Math.ceil(selection.y + selection.height + 16);
   const width = Math.ceil(selection.x + selection.width + 24);
   await page.setViewportSize({ width, height });

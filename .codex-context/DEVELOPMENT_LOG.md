@@ -117,3 +117,14 @@
   The new scenarios cover keyboard and pointer activation, adjacent and
   nested targets, a schema without paragraphs, command execution and Escape,
   ancestor scroll, read-only mode, and editor replacement.
+- Completed task 08. The floating Taiga toolbar follows the selected text and
+  exposes the schema-supported bold, italic, underline, strikethrough, and
+  inline code controls. Pointer and keyboard activation apply the style to the
+  selection and return focus to the editor. `Alt+F10` enters the toolbar.
+- Verified the library build, production browser fixture build, and a Node
+  import of the library bundle with the Angular compiler. All 20 Playwright
+  scenarios passed with two workers in Chrome 158.0.8127.37 on Windows.
+  The new scenarios cover pressed state, pointer and keyboard focus,
+  selection preservation, Escape, a restricted style schema, outside blur
+  and refocus, read-only mode, editor replacement, scroll tracking, and
+  clipping.
