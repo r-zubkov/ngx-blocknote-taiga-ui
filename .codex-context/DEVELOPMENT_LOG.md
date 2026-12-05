@@ -96,3 +96,14 @@
   selection, pointer focus, Escape with no results, and browser-driven
   IME composition. The existing scenarios also verify ARIA cleanup on
   editor replacement and clipping, and Escape inside a Taiga dialog.
+- Scoped the package as `@r-zubkov/ngx-blocknote-taiga-ui` and added the
+  `NgxBlockNoteTaigaView` component. It composes the adapter and the Taiga
+  UI host and forwards the adapter's editor events. The package root
+  re-exports the adapter's editor factory and types for options, partial
+  blocks, and events.
+- Verified the library and production browser fixture builds and all 12
+  Playwright scenarios in Chrome 158.0.8127.37. Installed the tarball in a
+  separate Angular app, built the README quick start, and executed a slash
+  command in Chrome. Verified the installed package's Node import and
+  strict Angular template compilation with a paragraph-only schema and
+  typed content, selection, and focus handlers.

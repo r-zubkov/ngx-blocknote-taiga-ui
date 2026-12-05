@@ -7,23 +7,23 @@ import {
 } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { NgxBlockNoteComponent, NgxBlockNoteEditor } from '@r-zubkov/ngx-blocknote';
+import { NgxBlockNoteEditor, NgxBlockNoteTaigaView } from '@r-zubkov/ngx-blocknote-taiga-ui';
 import { provideTaiga, TuiDialog, TuiRoot } from '@taiga-ui/core';
 import { EditorScopeFixture } from './editor-scope-fixture';
 import { PlacementFixture } from './placement-fixture';
 
 @Component({
   selector: 'integration-app',
-  imports: [EditorScopeFixture, NgxBlockNoteComponent, PlacementFixture, TuiDialog, TuiRoot],
+  imports: [EditorScopeFixture, NgxBlockNoteTaigaView, PlacementFixture, TuiDialog, TuiRoot],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <tui-root>
       <main>
         <h1>Editor integration</h1>
         @if (editor(); as editor) {
-          <ngx-blocknote
+          <ngx-blocknote-taiga-view
             [editor]="editor"
-            (contentChange)="markdown.set(editor.blocksToMarkdownLossy())"
+            (contentChange)="markdown.set($event.editor.blocksToMarkdownLossy())"
           />
         }
         <output aria-label="Document markdown">{{ markdown() }}</output>

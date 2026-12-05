@@ -29,6 +29,10 @@ consumer and peer-boundary checks will determine the ranges to publish.
   beside the editor's DOM mount. It exposes `[editable]`, content, selection,
   and focus events. `injectBlockNoteEditor()` gives a projected child access to
   the current editor. [Adapter usage guide](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.6/docs/usage.md#editor-api)
+- `<ngx-blocknote-taiga-view>` composes the adapter and the Taiga UI host
+  for the standard integration. It forwards editability and editor events
+  with the supplied editor's schema types. The package root re-exports the
+  adapter's editor factory and types for options, partial blocks, and events.
 - Project `<ngx-blocknote-taiga-ui>` inside `<ngx-blocknote>` to bind its UI
   to the nearest adapter's active editor. Design opt-outs and typed
   customization after the first working flows. Read public extensions through

@@ -4,6 +4,7 @@
     "lib": ["ES2022", "DOM"],
     "paths": {
       "@angular/core": ["./node_modules/@angular/core"],
+      "@r-zubkov/ngx-blocknote-taiga-ui": ["../../src/public-api.ts"],
       "@r-zubkov/ngx-blocknote": ["./node_modules/@r-zubkov/ngx-blocknote"],
       "@blocknote/core/extensions": [
         "./node_modules/@blocknote/core/types/src/extensions/index.d.ts",
