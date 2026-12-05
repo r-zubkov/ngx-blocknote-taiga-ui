@@ -9,3 +9,6 @@
   by the editor's schema. Select with the keyboard or mouse, or press Escape
   to keep the typed text. Focus stays in the editor, and assistive technology
   can identify the active option.
+- Use the localized `+` button beside a hovered block to open the same command
+  menu. It reuses an empty inline block or inserts a paragraph immediately
+  after the hovered block.

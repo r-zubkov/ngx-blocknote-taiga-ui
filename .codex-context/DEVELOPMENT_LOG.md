@@ -107,3 +107,13 @@
   command in Chrome. Verified the installed package's Node import and
   strict Angular template compilation with a paragraph-only schema and
   typed content, selection, and focus handlers.
+- Completed task 07. The localized Taiga `+` button follows the hovered
+  block and opens the existing slash menu without inserting a trigger
+  character. It reuses empty inline blocks, or inserts a paragraph after
+  the target when the schema supports one.
+- Verified the library build, production browser fixture build, and a Node
+  import of the library bundle with the Angular compiler. All 16 Playwright
+  scenarios passed with two workers in Chrome 158.0.8127.37 on Windows.
+  The new scenarios cover keyboard and pointer activation, adjacent and
+  nested targets, a schema without paragraphs, command execution and Escape,
+  ancestor scroll, read-only mode, and editor replacement.

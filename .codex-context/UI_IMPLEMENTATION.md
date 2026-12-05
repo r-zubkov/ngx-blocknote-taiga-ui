@@ -139,6 +139,11 @@ paragraph insertion branch against the editor schema, and use
 `insertBlocks()`, `setTextCursorPosition()`, and
 `SuggestionMenu.openSuggestionMenu('/')`. For this programmatic open, the
 suggestion extension normally uses the destination block as its reference.
+If the schema has no inline paragraph, keep the button available for an
+empty inline target and omit it where adding a paragraph is unavailable.
+Position the trailing edge of the button next to the block. When a document
+change occurs under the pointer, BlockNote probes just past that edge to
+resolve the target again.
 [Side-menu extension](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/SideMenu/SideMenu.ts) ·
 [Side-menu controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SideMenu/SideMenuController.tsx) ·
 [Block anchor](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/Popovers/BlockPopover.tsx)

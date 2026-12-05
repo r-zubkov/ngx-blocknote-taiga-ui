@@ -14,6 +14,10 @@
         "./node_modules/@taiga-ui/core/portals/dropdown/index.d.ts",
         "./node_modules/@taiga-ui/core/fesm2022/taiga-ui-core-portals-dropdown.mjs"
       ],
+      "@taiga-ui/core/components/button": [
+        "./node_modules/@taiga-ui/core/components/button/index.d.ts",
+        "./node_modules/@taiga-ui/core/fesm2022/taiga-ui-core-components-button.mjs"
+      ],
       "@taiga-ui/core/tokens": [
         "./node_modules/@taiga-ui/core/tokens/index.d.ts",
         "./node_modules/@taiga-ui/core/fesm2022/taiga-ui-core-tokens.mjs"

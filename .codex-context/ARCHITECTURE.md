@@ -145,9 +145,13 @@ surfaces and commands ship with Taiga.
   the IME. The panel scrolls the active option within Taiga's dropdown.
   [Task 05a](DEVELOPMENT_PLAN.md#slash-menu-parity)
   [Slash component](../src/slash-menu.ts)
-- **Block side menu.** Start with a Taiga icon button positioned from the
-  extension's rectangle. Verify anchoring, ancestor scroll, and pointer
-  travel onto the rendered button before adding the block-action menu.
+- **Block side menu.** A fixed Taiga icon button sits immediately to the
+  left of the extension's block rectangle. The button uses a text plus glyph,
+  so the consumer needs no additional icon asset. Angular registers the
+  rendered button with BlockNote for pointer travel and focus ownership.
+  Ancestor scroll, viewport resize, and read-only transitions dismiss the
+  button. The active editor scope owns the store subscription and the
+  rendered button owns its registration and DOM observers.
   [Task 07](DEVELOPMENT_PLAN.md#2-slash-and-block-insertion)
 
 ## Packaging

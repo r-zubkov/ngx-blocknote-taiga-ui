@@ -108,6 +108,11 @@ class ScopeProbe {
     @if (retired(); as editor) {
       <section aria-label="Retired editor"><ngx-blocknote [editor]="editor" /></section>
     }
+    @if (headingOnly(); as editor) {
+      <section aria-label="Heading-only editor">
+        <ngx-blocknote [editor]="editor"><ngx-blocknote-taiga-ui /></ngx-blocknote>
+      </section>
+    }
     <button type="button" (mousedown)="$event.preventDefault()" (click)="replaceFirst()">
       Replace first editor
     </button>
@@ -116,6 +121,7 @@ class ScopeProbe {
     </button>
     <button type="button" (click)="showUi.set(false)">Remove first UI</button>
     <button type="button" (click)="showRetired()">Mount retired editor</button>
+    <button type="button" (click)="showHeadingOnly()">Mount heading-only editor</button>
     <button type="button" (mousedown)="$event.preventDefault()" (click)="readTriggerState()">
       Read trigger state
     </button>
@@ -127,6 +133,8 @@ export class EditorScopeFixture {
   protected readonly second =
     signal<NgxBlockNoteEditor<Pick<DefaultBlockSchema, 'paragraph'>> | undefined>(undefined);
   protected readonly retired = signal<NgxBlockNoteEditor | undefined>(undefined);
+  protected readonly headingOnly =
+    signal<NgxBlockNoteEditor<Pick<DefaultBlockSchema, 'heading'>> | undefined>(undefined);
   protected readonly showUi = signal(true);
   protected readonly firstEditable = signal(true);
   protected readonly triggerState = signal('');
@@ -151,6 +159,17 @@ export class EditorScopeFixture {
 
   protected showRetired(): void {
     this.retired.set(this.previous);
+  }
+
+  protected showHeadingOnly(): void {
+    this.headingOnly.set(NgxBlockNoteEditor.create({
+      schema: BlockNoteSchema.create({ blockSpecs: { heading: defaultBlockSpecs.heading } }),
+      initialContent: [{
+        type: 'heading',
+        content: 'Parent heading',
+        children: [{ type: 'heading', id: 'empty-child' }],
+      }],
+    }));
   }
 
   protected readTriggerState(): void {

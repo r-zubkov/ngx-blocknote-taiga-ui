@@ -3,8 +3,8 @@
 Taiga UI toolbars and menus for Angular apps using
 [`@r-zubkov/ngx-blocknote`](https://github.com/r-zubkov/ngx-blocknote).
 The app supplies its BlockNote editor. The library mounts it with the Taiga UI
-slash menu. Block controls, formatting, and link editing are on the development
-plan.
+slash menu. Type `/` or hover a block and use its `+` button to open the menu.
+Block actions, formatting, and link editing are on the development plan.
 
 The Angular library lives at the repository root, with source under `src/`. The
 [UI scope](docs/ui-scope.md) and [development plan](.codex-context/DEVELOPMENT_PLAN.md)
