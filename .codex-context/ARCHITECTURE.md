@@ -163,6 +163,10 @@ surfaces and commands ship with Taiga.
   returns focus and dismisses it. The editor scope owns the visibility
   subscription, and the surface removes its listeners and portal registration
   on teardown.
+  The block type button opens a Taiga dropdown with a data list. Pointer
+  activation preserves editor focus. Keyboard users can move from the
+  button into the list with the arrow keys. The list is registered as a
+  separate portal owned by the active editor.
   [Formatting component](../src/formatting-toolbar.ts)
 
 ## Packaging

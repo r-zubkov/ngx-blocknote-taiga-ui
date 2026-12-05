@@ -6,6 +6,10 @@
       "@angular/core": ["./node_modules/@angular/core"],
       "@r-zubkov/ngx-blocknote-taiga-ui": ["../../src/public-api.ts"],
       "@r-zubkov/ngx-blocknote": ["./node_modules/@r-zubkov/ngx-blocknote"],
+      "@blocknote/core": [
+        "./node_modules/@blocknote/core/types/src/index.d.ts",
+        "./node_modules/@blocknote/core/dist/blocknote.js"
+      ],
       "@blocknote/core/extensions": [
         "./node_modules/@blocknote/core/types/src/extensions/index.d.ts",
         "./node_modules/@blocknote/core/dist/extensions.js"
@@ -17,6 +21,10 @@
       "@taiga-ui/core/components/button": [
         "./node_modules/@taiga-ui/core/components/button/index.d.ts",
         "./node_modules/@taiga-ui/core/fesm2022/taiga-ui-core-components-button.mjs"
+      ],
+      "@taiga-ui/core/components/data-list": [
+        "./node_modules/@taiga-ui/core/components/data-list/index.d.ts",
+        "./node_modules/@taiga-ui/core/fesm2022/taiga-ui-core-components-data-list.mjs"
       ],
       "@taiga-ui/core/tokens": [
         "./node_modules/@taiga-ui/core/tokens/index.d.ts",

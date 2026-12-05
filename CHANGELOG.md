@@ -15,3 +15,6 @@
 - Select text to apply bold, italic, underline, strikethrough, or inline code
   from the floating toolbar. Buttons show the current styles and respect the
   editor schema. Press `Alt+F10` to enter the toolbar with the keyboard.
+- Change the type of selected blocks from the floating toolbar. The dropdown
+  shows the first selected block's type and offers choices supported by the
+  editor schema. Undo a conversion across multiple blocks in one step.

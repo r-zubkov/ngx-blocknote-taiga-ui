@@ -128,3 +128,13 @@
   selection preservation, Escape, a restricted style schema, outside blur
   and refocus, read-only mode, editor replacement, scroll tracking, and
   clipping.
+- Completed task 09. The floating toolbar shows the first selected block's
+  type and uses BlockNote's localized, schema-supported choices. The Taiga
+  dropdown restores focus on Escape or activation. A single BlockNote
+  transaction applies the chosen type to the selected blocks.
+- Verified the library build, production browser fixture build, and a Node
+  import of the library bundle with the Angular compiler. All 22 Playwright
+  scenarios passed with two workers in Chrome 158.0.8127.37 on Windows.
+  The block type checks cover pointer and keyboard selection, Escape, range
+  preservation, a restricted schema, read-only and replacement teardown, and
+  single-step undo for a multi-block conversion.

@@ -12,7 +12,7 @@ test('formats the same selection by pointer and keyboard', async ({ page }) => {
 
   await editor.press('End');
   await editor.press('Control+Shift+ArrowLeft');
-  await expect(toolbar.getByRole('button')).toHaveCount(5);
+  await expect(toolbar.getByRole('button')).toHaveCount(6);
   await expect(bold).toHaveAttribute('aria-pressed', 'false');
   await expect.poll(selectedText).toBe('document');
 
@@ -49,23 +49,32 @@ test('dismisses the toolbar when the editor becomes read-only or is replaced', a
   await page.getByRole('button', { name: 'Open editor scope fixture' }).click();
   const first = page.getByRole('region', { name: 'First editor' }).locator('.bn-editor');
   const toolbar = page.getByRole('toolbar', { name: 'Text formatting' });
+  const selector = toolbar.locator('[aria-haspopup="listbox"]');
+  const list = page.getByRole('listbox');
 
   await first.press('End');
   await first.press('Shift+Home');
   await expect(toolbar).toBeVisible();
+  await selector.click();
+  await expect(list).toBeVisible();
 
   await page.getByRole('button', { name: 'Make first editor read-only' }).click();
   await expect(toolbar).toHaveCount(0);
+  await expect(list).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Make first editor editable' }).click();
   await first.press('End');
   await first.press('Shift+Home');
   await expect(toolbar).toBeVisible();
+  await selector.click();
+  await expect(list).toBeVisible();
   await page.getByRole('button', { name: 'Replace first editor' }).click();
   await expect(toolbar).toHaveCount(0);
+  await expect(list).toHaveCount(0);
   await first.press('End');
   await first.press('Shift+Home');
   await expect(toolbar).toBeVisible();
+  await expect(selector).toHaveAttribute('aria-expanded', 'false');
   await toolbar.getByRole('button', { name: 'Bold', exact: true }).click();
   await expect(first.locator('strong')).toHaveText('Replacement document');
 });
@@ -78,14 +87,79 @@ test('offers only schema-supported styles and hides when the editor loses focus'
   const toolbar = page.getByRole('toolbar', { name: 'Text formatting' });
   await second.press('End');
   await second.press('Shift+Home');
-  await expect(toolbar.getByRole('button')).toHaveCount(1);
+  await expect(toolbar.locator('button[aria-pressed]')).toHaveCount(1);
+  await toolbar.locator('[aria-haspopup="listbox"]').click();
+  await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(1);
+  await expect(page.getByRole('option', { selected: true })).toBeVisible();
 
   await outside.focus();
   await expect(toolbar).toHaveCount(0);
   await second.focus();
-  await expect(toolbar.getByRole('button')).toHaveCount(1);
+  await expect(toolbar.locator('button[aria-pressed]')).toHaveCount(1);
   await second.press('ArrowRight');
   await expect(toolbar).toHaveCount(0);
+});
+
+test('changes block types by pointer and keyboard and preserves the selected text', async ({ page }) => {
+  await page.goto('/');
+  const editor = page.locator('.bn-editor');
+  const toolbar = page.getByRole('toolbar', { name: 'Text formatting' });
+  const selector = toolbar.locator('[aria-haspopup="listbox"]');
+  const list = page.getByRole('listbox');
+  const paragraph = list.getByRole('option', { name: 'Paragraph', exact: true });
+
+  await editor.press('End');
+  await editor.press('Control+Shift+ArrowLeft');
+  await expect(selector).toHaveText(/Paragraph/);
+  await selector.click();
+  await expect(editor).toBeFocused();
+  await expect(paragraph).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('Escape');
+  await expect(list).toHaveCount(0);
+  await expect(editor).toBeFocused();
+  await selector.click();
+  await list.getByRole('option', { name: 'Heading 2', exact: true }).click();
+  await expect(editor.locator('h2')).toHaveText('Editable document');
+  await expect(editor).toBeFocused();
+  await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe('document');
+
+  await page.keyboard.press('Alt+F10');
+  await page.keyboard.press('End');
+  await expect(selector).toBeFocused();
+  await expect(selector).toHaveText(/Heading 2/);
+  await page.keyboard.press('Enter');
+  await expect(list).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await expect(paragraph).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(list).toHaveCount(0);
+  await expect(selector).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(list).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await expect(paragraph).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(editor.locator('p')).toHaveText('Editable document');
+  await expect(editor).toBeFocused();
+});
+
+test('changes all selected blocks together and undoes the change in one step', async ({ page }) => {
+  await page.goto('/');
+  const editor = page.locator('.bn-editor');
+  const selector = page.getByRole('toolbar').locator('[aria-haspopup="listbox"]');
+  await editor.press('End');
+  await editor.press('Enter');
+  await page.keyboard.insertText('Second block');
+  await editor.press('Control+Shift+Home');
+  await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toMatch(
+    /Editable document\s+Second block/,
+  );
+  await selector.click();
+  await page.getByRole('option', { name: 'Heading 1', exact: true }).click();
+  await expect(editor.locator('h1')).toHaveText(['Editable document', 'Second block']);
+  await expect(editor).toBeFocused();
+  await editor.press('Control+z');
+  await expect(editor.locator('p')).toHaveText(['Editable document', 'Second block']);
 });
 
 test('tracks a text selection in a scrolling editor and hides when clipped', async ({ page }) => {
