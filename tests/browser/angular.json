@@ -36,7 +36,8 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "buildTarget": "editor-integration:build:development"
+            "buildTarget": "editor-integration:build:development",
+            "prebundle": false
           }
         }
       }

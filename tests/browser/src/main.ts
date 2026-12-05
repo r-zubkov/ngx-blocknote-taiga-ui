@@ -9,11 +9,12 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { NgxBlockNoteComponent, NgxBlockNoteEditor } from '@r-zubkov/ngx-blocknote';
 import { provideTaiga, TuiDialog, TuiRoot } from '@taiga-ui/core';
+import { EditorScopeFixture } from './editor-scope-fixture';
 import { PlacementFixture } from './placement-fixture';
 
 @Component({
   selector: 'integration-app',
-  imports: [NgxBlockNoteComponent, PlacementFixture, TuiDialog, TuiRoot],
+  imports: [EditorScopeFixture, NgxBlockNoteComponent, PlacementFixture, TuiDialog, TuiRoot],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <tui-root>
@@ -28,6 +29,10 @@ import { PlacementFixture } from './placement-fixture';
         <output aria-label="Document markdown">{{ markdown() }}</output>
         <button type="button" (click)="showPlacement.set(true)">Open placement fixture</button>
         <button type="button" (click)="dialog.set(true)">Open placement dialog</button>
+        <button type="button" (click)="showScope.set(true)">Open editor scope fixture</button>
+        @if (showScope()) {
+          <editor-scope-fixture />
+        }
         @if (showPlacement()) {
           <placement-fixture />
         }
@@ -40,6 +45,7 @@ import { PlacementFixture } from './placement-fixture';
 })
 class IntegrationApp {
   protected readonly showPlacement = signal(false);
+  protected readonly showScope = signal(false);
   protected readonly dialog = signal(false);
   protected readonly editor = signal<NgxBlockNoteEditor | null>(null);
   protected readonly markdown = signal('');

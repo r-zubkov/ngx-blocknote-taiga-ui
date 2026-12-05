@@ -1,7 +1,11 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "lib": ["ES2022", "DOM"]
+    "lib": ["ES2022", "DOM"],
+    "paths": {
+      "@angular/core": ["./node_modules/@angular/core"],
+      "@r-zubkov/ngx-blocknote": ["./node_modules/@r-zubkov/ngx-blocknote"]
+    }
   },
   "files": ["src/main.ts"]
 }

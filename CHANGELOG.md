@@ -6,3 +6,6 @@
   Angular `>=22.0.0` as a peer dependency.
 - Updated the adapter baseline to `@r-zubkov/ngx-blocknote` 0.1.6. The browser
   fixture creates editors with the adapter's `NgxBlockNoteEditor` export.
+- The projected `<ngx-blocknote-taiga-ui>` component scopes UI resources to the
+  active editor and releases them on replacement or destruction. The library
+  declares `@r-zubkov/ngx-blocknote` `^0.1.6` as a peer.

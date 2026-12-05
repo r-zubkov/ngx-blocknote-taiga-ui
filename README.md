@@ -16,8 +16,8 @@ describe the upcoming editor integration.
 | `22.3.2` | `0.1.6`                   | `0.57.0`          | `5.35.0` |
 
 These versions form the editor integration baseline. The library declares
-Angular `>=22.0.0` in its peer dependencies, and the library builds with
-Angular `22.3.2`. Consumer verification will cover the Angular 22 minimum.
+Angular `>=22.0.0` and `@r-zubkov/ngx-blocknote` `^0.1.6` as peers.
+Consumer verification will cover the Angular 22 minimum.
 
 ## Development
 

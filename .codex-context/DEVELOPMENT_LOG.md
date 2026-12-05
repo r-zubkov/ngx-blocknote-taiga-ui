@@ -47,3 +47,16 @@
   the dialog close icon after the checks exposed a missing asset. All four
   scenarios passed eight consecutive runs in Chrome 158.0.8127.37, with no
   recurrence in the dev server log.
+- Completed task 04. The projected UI host reads the active editor from the
+  adapter and creates a browser-rendered Angular injector for that editor's UI
+  resources. Verified independent editors, replacement and remount of the
+  retired editor, and removal of the UI while its editor stays mounted. The
+  browser fixture exercises suggestion store updates, trigger and key listener
+  cleanup, and Taiga popup and BlockNote portal teardown.
+- Verified the root frozen-lockfile install, library and production fixture
+  builds, and a Node import of the library bundle with the Angular compiler.
+  The first parallel browser run sampled the caret anchor before it caught up
+  with keyboard input. Added a wait for the anchor to match the DOM selection.
+  All five Playwright scenarios passed twice with two workers in Chrome
+  158.0.8127.37 on Windows. The production fixture still reports the BlockNote
+  CommonJS warning.

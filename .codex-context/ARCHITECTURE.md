@@ -32,19 +32,22 @@ a reference. [Adapter attribution](https://github.com/r-zubkov/ngx-blocknote/blo
   beside the editor's DOM mount. It exposes `[editable]`, content, selection,
   and focus events. `injectBlockNoteEditor()` gives a projected child access to
   the current editor. [Adapter usage guide](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.6/docs/usage.md#editor-api)
-- Start with a projected Angular UI component that composes the standard
-  surfaces. Design opt-outs and typed customization after the first working
-  flows. Read public extensions through `editor.getExtension()` and invoke
-  commands through the editor or its registered extensions.
+- Project `<ngx-blocknote-taiga-ui>` inside `<ngx-blocknote>` to bind its UI
+  to the nearest adapter's active editor. Design opt-outs and typed
+  customization after the first working flows. Read public extensions through
+  `editor.getExtension()` and invoke commands through the editor or its
+  registered extensions.
   [BlockNote 0.57.0 extension exports](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/index.ts)
 
 ## State and lifecycle
 
-- `toBlockNoteSignal()` subscribes to one store and disposes with its owner.
-  Create subscriptions in a lifecycle scope for the active editor. On an editor
-  swap, unmount or destroy, dispose of its subscriptions, trigger registrations,
-  listeners, and popups. Ignore completions from a stale editor. Missing
-  extensions and unsupported schema actions suppress their dependent UI.
+- Each UI host creates an Angular environment injector after browser render for
+  the active editor. Surfaces use it for `toBlockNoteSignal()` and register
+  trigger, listener, and popup cleanup with its `DestroyRef`. The host destroys
+  the scope on editor replacement and UI destruction. Surfaces resolve the editor
+  through the adapter with the host's schema types and obtain a scope only for
+  that editor. Ignore completions from a stale editor. Missing extensions and
+  unsupported schema actions suppress their dependent UI.
   [Adapter store bridge](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.6/src/to-block-note-signal.ts)
 - Read state from the active editor and its extensions. Local Angular state
   covers UI concerns such as the active suggestion, open submenus, and form

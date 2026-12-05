@@ -1,9 +1,15 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
+import {EditorUiScope} from './editor-ui-scope';
 
 @Component({
   selector: 'ngx-blocknote-taiga-ui',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '',
+  providers: [EditorUiScope],
+  template: '<ng-content />',
 })
-export class NgxBlockNoteTaigaUi {}
+export class NgxBlockNoteTaigaUi {
+  constructor() {
+    inject(EditorUiScope);
+  }
+}

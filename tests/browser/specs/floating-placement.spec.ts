@@ -68,6 +68,17 @@ test('tracks a caret on both scroll axes and hides when the scrollport clips it'
     page.locator('tui-root tui-popups tui-dropdown').getByTestId('placement-panel'),
   ).toHaveCount(1);
 
+  // Wait for the placement frame to catch up with the final keyboard move.
+  await expect.poll(async () => anchor.evaluate((element) => {
+    const selection = element.ownerDocument.getSelection();
+    if (!selection?.rangeCount || !selection.isCollapsed) {
+      return false;
+    }
+    const caret = selection.getRangeAt(0).getBoundingClientRect();
+    const bounds = element.getBoundingClientRect();
+    return Math.abs(bounds.x - caret.x) < 1 && Math.abs(bounds.y - caret.y) < 1;
+  })).toBe(true);
+
   await expect.poll(async () => {
     const caret = await box(anchor);
     return (await box(panel)).y - caret.y - caret.height;
