@@ -9,15 +9,17 @@ import {
   viewChild,
 } from '@angular/core';
 import { SideMenuExtension } from '@blocknote/core/extensions';
+import { en } from '@blocknote/core/locales';
 import { NgxBlockNoteComponent, NgxBlockNoteEditor } from '@r-zubkov/ngx-blocknote';
 import { TuiDropdown, tuiScrollbarOptionsProvider } from '@taiga-ui/core';
 import { TUI_ANCHOR_SUPPORT } from '@taiga-ui/core/tokens';
+import { NgxBlockNoteTaigaUi } from '../../../src/public-api';
 
 type Anchor = 'Caret' | 'Block' | 'Selection';
 
 @Component({
   selector: 'placement-fixture',
-  imports: [NgxBlockNoteComponent, TuiDropdown],
+  imports: [NgxBlockNoteComponent, NgxBlockNoteTaigaUi, TuiDropdown],
   providers: [
     { provide: TUI_ANCHOR_SUPPORT, useValue: false },
     tuiScrollbarOptionsProvider({ mode: 'native' }),
@@ -62,7 +64,9 @@ type Anchor = 'Caret' | 'Block' | 'Selection';
     }
     <div #scroll class="placement-scroll" aria-label="Placement editor scroll area">
       @if (editor(); as editor) {
-        <ngx-blocknote [editor]="editor" />
+        <ngx-blocknote [editor]="editor">
+          <ngx-blocknote-taiga-ui />
+        </ngx-blocknote>
       }
     </div>
     <ng-template #panel>
@@ -100,10 +104,20 @@ export class PlacementFixture {
     afterNextRender(() => {
       this.editor.set(
         NgxBlockNoteEditor.create({
-          initialContent: Array.from({ length: 20 }, (_, index) => ({
-            type: 'paragraph',
-            content: `Placement paragraph ${index + 1} with editable text`,
-          })),
+          dictionary: {
+            ...en,
+            slash_menu: {
+              ...en.slash_menu,
+              bullet_list: { ...en.slash_menu.bullet_list, group: en.slash_menu.heading.group },
+            },
+          },
+          initialContent: [
+            ...Array.from({ length: 20 }, (_, index) => ({
+              type: 'paragraph' as const,
+              content: `Placement paragraph ${index + 1} with editable text`,
+            })),
+            { type: 'table', content: { type: 'tableContent', rows: [{ cells: ['Table cell'] }] } },
+          ],
         }),
       );
     });

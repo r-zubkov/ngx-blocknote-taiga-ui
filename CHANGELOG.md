@@ -10,6 +10,9 @@
   active editor and releases them on replacement or destruction. The library
   declares `@r-zubkov/ngx-blocknote` `^0.1.6` as a peer.
 - Typing `/` in an editable BlockNote document displays a Taiga UI dropdown at
-  the caret. The list matches titles and aliases, shows schema-supported
+  the slash position. In table cells it inserts a literal slash. The list
+  preserves command order, matches titles and aliases, shows schema-supported
   paragraph, heading, and list commands, and uses the editor's dictionary.
+  An unmatched query closes the dropdown once it grows more than three
+  characters beyond the last matching query, preserving the typed text.
   The library now declares BlockNote core and Taiga UI core as peers.

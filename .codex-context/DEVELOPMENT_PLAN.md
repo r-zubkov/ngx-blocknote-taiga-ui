@@ -24,35 +24,23 @@ results as tasks land.
 
 ### Slash menu parity
 
-Task 05a follows up on the renderer completed in task 05. Keep using the
-BlockNote suggestion extension, default command callbacks and filter within the
-prerelease command scope. Use the
-[slash menu reference](UI_IMPLEMENTATION.md#slash-menu) for the expected
-behavior and upstream sources.
+Task 05a follows up on task 05. The
+[slash menu reference](UI_IMPLEMENTATION.md#slash-menu) records the reused APIs
+and upstream behavior. The browser checks cover the following cases.
 
-- **Trigger registration.** Today the renderer registers only the trigger.
-  Add BlockNote's `shouldOpen` predicate for `tableContent`. Verify that typing
-  `/` opens the menu in an inline block and leaves it closed in a table cell
-  while inserting the literal slash.
-- **Popup anchor.** Today the renderer follows the live caret with a
-  per-frame DOM measurement. Connect the extension's `referencePos` to the
-  Taiga popup layer. Verify that the menu stays anchored to the trigger while
-  filtering, tracks the trigger on scroll, and hides when the trigger is clipped.
-  Check viewport edges and a Taiga dialog before removing the caret measurement.
-- **Item order and grouping.** Today the renderer merges all items with the
-  same group label. Preserve the order returned by the filter, with labels
-  marking consecutive groups. Verify the order when a group label recurs
-  after a different group.
-- **Unmatched queries.** Today the localized empty state stays visible as
-  the unmatched query grows. Follow BlockNote's dismissal rule when the query
-  becomes more than three characters longer than the last matching query.
-  Verify that the empty state first appears and that dismissal preserves the
-  query text and editor focus.
+- **Trigger registration.** Typing `/` in an inline block opens the menu.
+  In a table cell it inserts the literal slash.
+- **Popup anchor.** The menu stays at the trigger while filtering, follows
+  scrolling and hides when clipped. The Taiga dropdown fits within the
+  viewport and appears above the dialog overlay.
+- **Item order and grouping.** A group label that recurs after another label
+  starts a new group at that position in the filtered list.
+- **Unmatched queries.** The localized empty state appears before dismissal.
+  Once the query is more than three characters longer than the last matching
+  query, the menu closes and preserves the query text and editor focus.
 
-Update the [slash-menu browser spec](../tests/browser/specs/slash-menu.spec.ts)
-to cover these cases, including replacing its current moving-caret assertion.
-Record the browser results in the [development log](DEVELOPMENT_LOG.md) and any
-Taiga-specific differences in the
+See the [slash-menu browser spec](../tests/browser/specs/slash-menu.spec.ts),
+[development log](DEVELOPMENT_LOG.md), and
 [architecture notes](ARCHITECTURE.md#taiga-ui-implementation-notes).
 
 ## 3. First prerelease

@@ -124,11 +124,17 @@ The [UI implementation reference](UI_IMPLEMENTATION.md) applies across UI
 libraries. This project's [UI scope](../docs/ui-scope.md) defines which
 surfaces and commands ship with Taiga.
 
-- **Slash menu.** The current Taiga popup follows the live caret. Prototype
-  the suggestion extension's `referencePos` in the existing popup layer and
-  verify clipping, viewport edges, and dialog stacking before replacing the
-  caret measurement. [Task 05a](DEVELOPMENT_PLAN.md#slash-menu-parity) tracks
-  the known differences and browser cases.
+- **Slash menu.** Taiga positions its manual dropdown from a fixed element
+  that represents the visible portion of the suggestion store's
+  `referencePos`. BlockNote updates the rectangle on editor transactions and
+  ancestor scroll. Angular intersects it with the viewport and the editor's
+  clipping ancestors. A fully clipped trigger hides the dropdown, which can
+  return when scrolling brings the trigger back into view. Taiga controls
+  alignment and flipping in its root popup outlet, including inside dialogs.
+  The dismissal rule reads each suggestion store update because Angular can
+  render several keystrokes together. A microtask calls `closeMenu()` after
+  the current editor update.
+  [Task 05a](DEVELOPMENT_PLAN.md#slash-menu-parity)
   [Slash component](../src/slash-menu.ts)
 - **Block side menu.** Start with a Taiga icon button positioned from the
   extension's rectangle. Verify anchoring, ancestor scroll, and pointer

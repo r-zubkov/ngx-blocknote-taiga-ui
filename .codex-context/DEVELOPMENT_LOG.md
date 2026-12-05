@@ -71,3 +71,18 @@
   typing, a localized paragraph-only schema, read-only dismissal, and editor
   replacement and remount. The fixture build still reports the BlockNote
   CommonJS warning.
+- Completed task 05a. The slash menu uses BlockNote's table-content predicate
+  and trigger rectangle, preserves filter order across consecutive groups,
+  and dismisses unmatched queries at BlockNote's threshold while preserving
+  text and focus. Taiga positions the dropdown from the clipped trigger
+  rectangle and handles flipping and dialog stacking.
+- Verified the library build, production browser fixture build, and a Node
+  import of the library bundle with the Angular compiler. All nine Playwright
+  scenarios passed twice with two workers in Chrome 158.0.8127.37 on Windows.
+  The slash scenarios cover a literal table-cell slash, recurring group
+  labels, unmatched-query dismissal, read-only transitions, anchor tracking
+  and clipping on both axes, and viewport and dialog placement. The production
+  fixture still reports the BlockNote `fast-deep-equal` CommonJS warning.
+- Added `fast-deep-equal` to the browser fixture's Angular CommonJS allowlist.
+  BlockNote 0.57.0 supplies the dependency. The production fixture builds
+  without the warning and emits the same browser JavaScript by SHA-256.

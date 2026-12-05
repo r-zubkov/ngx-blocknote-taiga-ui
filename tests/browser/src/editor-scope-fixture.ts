@@ -111,8 +111,8 @@ class ScopeProbe {
     <button type="button" (mousedown)="$event.preventDefault()" (click)="replaceFirst()">
       Replace first editor
     </button>
-    <button type="button" (mousedown)="$event.preventDefault()" (click)="firstEditable.set(false)">
-      Make first editor read-only
+    <button type="button" (mousedown)="$event.preventDefault()" (click)="firstEditable.set(!firstEditable())">
+      {{ firstEditable() ? 'Make first editor read-only' : 'Make first editor editable' }}
     </button>
     <button type="button" (click)="showUi.set(false)">Remove first UI</button>
     <button type="button" (click)="showRetired()">Mount retired editor</button>

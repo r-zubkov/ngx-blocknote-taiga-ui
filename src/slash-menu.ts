@@ -16,6 +16,7 @@ import {
   filterSuggestionItems,
   getDefaultSlashMenuItems,
   SuggestionMenu,
+  type SuggestionMenuState,
 } from '@blocknote/core/extensions';
 import {injectBlockNoteEditor, toBlockNoteSignal} from '@r-zubkov/ngx-blocknote';
 import {TuiDropdown} from '@taiga-ui/core/portals/dropdown';
@@ -57,12 +58,12 @@ const commandKeys = new Set<DefaultSuggestionItem['key']>([
     }
   `,
   template: `
-    @for (group of groups(); track group[0]) {
-      @if (group[0]; as label) {
+    @for (group of groups(); track group.items[0].key) {
+      @if (group.label; as label) {
         <div class="group" aria-hidden="true">{{ label }}</div>
       }
-      <ul [attr.aria-label]="group[0] || null">
-        @for (item of group[1]; track item.key) {
+      <ul [attr.aria-label]="group.label || null">
+        @for (item of group.items; track item.key) {
           <li>{{ item.title }}</li>
         }
       </ul>
@@ -75,13 +76,16 @@ class SlashMenuPanel {
   readonly editor = input.required<BlockNoteEditor>();
   readonly items = input.required<DefaultSuggestionItem[]>();
   protected readonly groups = computed(() => {
-    const groups = new Map<string | undefined, DefaultSuggestionItem[]>();
+    const groups: {label: string | undefined; items: DefaultSuggestionItem[]}[] = [];
     for (const item of this.items()) {
-      const group = groups.get(item.group) ?? [];
-      group.push(item);
-      groups.set(item.group, group);
+      const previous = groups.at(-1);
+      if (previous && previous.label === item.group) {
+        previous.items.push(item);
+      } else {
+        groups.push({label: item.group, items: [item]});
+      }
     }
-    return [...groups];
+    return groups;
   });
 
   constructor() {
@@ -102,7 +106,6 @@ class SlashMenuPanel {
   styles: `
     .anchor {
       position: fixed;
-      width: 1px;
       pointer-events: none;
     }
   `,
@@ -114,6 +117,7 @@ class SlashMenuPanel {
           aria-hidden="true"
           [style.left.px]="rect.left"
           [style.top.px]="rect.top"
+          [style.width.px]="rect.width || 1"
           [style.height.px]="rect.height"
           [tuiDropdown]="panel"
           [tuiDropdownManual]="true"
@@ -132,23 +136,24 @@ export class SlashMenu {
   private readonly binding = signal<{
     editor: BlockNoteEditor;
     commands: DefaultSuggestionItem[];
-    query: Signal<string | undefined>;
-    close: () => void;
+    state: Signal<SuggestionMenuState | undefined>;
   } | undefined>(undefined);
 
   protected readonly menu = computed(() => {
     const binding = this.binding();
-    return binding?.editor === this.activeEditor() && binding.query() !== undefined
+    return binding?.editor === this.activeEditor() && binding.state()
       ? binding
       : undefined;
   });
+  private readonly query = computed(() => this.menu()?.state()?.query);
   protected readonly items = computed(() => {
     const menu = this.menu();
-    return menu ? filterSuggestionItems(menu.commands, menu.query() ?? '') : [];
+    return menu ? filterSuggestionItems(menu.commands, this.query() ?? '') : [];
   });
   protected readonly anchor = signal<DOMRectReadOnly | undefined>(undefined, {
     equal: (a, b) => a === b ||
-      (!!a && !!b && a.left === b.left && a.top === b.top && a.height === b.height),
+      (!!a && !!b && a.left === b.left && a.top === b.top &&
+        a.width === b.width && a.height === b.height),
   });
 
   constructor() {
@@ -160,85 +165,93 @@ export class SlashMenu {
         return;
       }
 
-      extension.addSuggestionMenu({triggerCharacter: trigger});
+      extension.addSuggestionMenu({
+        triggerCharacter: trigger,
+        shouldOpen: ({selection}) => !selection.$from.parent.type.isInGroup('tableContent'),
+      });
       const close = () => {
         const state = extension.store.state;
         if (state?.show && state.triggerCharacter === trigger) {
           extension.closeMenu();
         }
       };
-      injector.get(DestroyRef).onDestroy(() => {
+      const destroyRef = injector.get(DestroyRef);
+      destroyRef.onDestroy(() => {
         this.binding.set(undefined);
         extension.removeSuggestionMenu(trigger);
         close();
       });
 
-      this.binding.set({
-        editor,
-        commands: getDefaultSlashMenuItems(editor).filter(({key}) => commandKeys.has(key)),
-        query: toBlockNoteSignal(extension.store, {
-          injector,
-          selector: (state) => state?.show && state.triggerCharacter === trigger
-            ? state.query
-            : undefined,
-        }),
-        close,
+      const commands = getDefaultSlashMenuItems(editor).filter(({key}) => commandKeys.has(key));
+      const state = toBlockNoteSignal(extension.store, {
+        injector,
+        selector: (value) => value?.show && value.triggerCharacter === trigger ? value : undefined,
       });
+      this.binding.set({editor, commands, state});
+
+      let lastMatchingQueryLength = 0;
+      // Process each query before Angular coalesces updates into a render.
+      destroyRef.onDestroy(extension.store.subscribe(({currentVal, prevVal}) => {
+        if (!currentVal?.show || currentVal.triggerCharacter !== trigger) {
+          lastMatchingQueryLength = 0;
+          // BlockNote hides the popup in read-only mode but keeps its query active.
+          if (!prevVal?.show || prevVal.triggerCharacter !== trigger || editor.isEditable) {
+            return;
+          }
+        } else if (filterSuggestionItems(commands, currentVal.query).length) {
+          lastMatchingQueryLength = currentVal.query.length;
+          return;
+        } else if (currentVal.query.length - lastMatchingQueryLength <= 3) {
+          return;
+        }
+        // Close after the editor finishes dispatching the current update.
+        queueMicrotask(() => {
+          if (!destroyRef.destroyed && extension.store.state === currentVal) {
+            extension.closeMenu();
+          }
+        });
+      }));
     });
 
     afterRenderEffect((onCleanup) => {
       const menu = this.menu();
-      const win = menu?.editor.domElement?.ownerDocument.defaultView;
-      if (!menu || !win) {
+      const root = menu?.editor.domElement;
+      const rect = menu?.state()?.referencePos;
+      const win = root?.ownerDocument.defaultView;
+      if (!menu || !root || !rect || !win) {
+        this.anchor.set(undefined);
         return;
       }
 
-      let frame = 0;
-      const measure = () => {
-        if (!menu.editor.isEditable) {
-          this.anchor.set(undefined);
-          menu.close();
-          return;
-        }
-        this.anchor.set(readCaret(menu.editor.domElement, win));
-        frame = win.requestAnimationFrame(measure);
-      };
-      onCleanup(() => {
-        win.cancelAnimationFrame(frame);
-        this.anchor.set(undefined);
-      });
-      measure();
+      const updateAnchor = () => this.anchor.set(clipAnchor(rect, root, win));
+      updateAnchor();
+      win.addEventListener('resize', updateAnchor);
+      onCleanup(() => win.removeEventListener('resize', updateAnchor));
     });
   }
 }
 
-function readCaret(root: HTMLElement | undefined, win: Window): DOMRectReadOnly | undefined {
-  const document = root?.ownerDocument;
-  const selection = document?.getSelection();
-  const node = selection?.anchorNode;
-  if (!root?.isConnected || !document || !selection?.rangeCount ||
-      !selection.isCollapsed || !node || !root.contains(node)) {
-    return undefined;
-  }
-
-  // The extension's rectangle follows the trigger; the selection follows the typed query.
-  const rect = selection.getRangeAt(0).getBoundingClientRect();
-  if (!rect.height || rect.left < 0 || rect.left >= document.documentElement.clientWidth) {
+function clipAnchor(rect: DOMRect, root: HTMLElement, win: Window): DOMRectReadOnly | undefined {
+  const viewport = root.ownerDocument.documentElement;
+  if (!root.isConnected || !rect.height) {
     return undefined;
   }
 
   let top = Math.max(rect.top, 0);
-  let bottom = Math.min(rect.bottom, document.documentElement.clientHeight);
-  for (let parent = node.parentElement; parent && parent !== document.documentElement;
+  let bottom = Math.min(rect.bottom, viewport.clientHeight);
+  let left = Math.max(rect.left, 0);
+  let right = Math.min(rect.left + (rect.width || 1), viewport.clientWidth);
+  for (let parent: HTMLElement | null = root; parent && parent !== viewport;
        parent = parent.parentElement) {
     const {overflowX, overflowY} = win.getComputedStyle(parent);
     if (overflowX === 'visible' && overflowY === 'visible') {
       continue;
     }
     const bounds = parent.getBoundingClientRect();
-    const left = bounds.left + parent.clientLeft;
-    if (overflowX !== 'visible' && (rect.left < left || rect.left >= left + parent.clientWidth)) {
-      return undefined;
+    if (overflowX !== 'visible') {
+      const innerLeft = bounds.left + parent.clientLeft;
+      left = Math.max(left, innerLeft);
+      right = Math.min(right, innerLeft + parent.clientWidth);
     }
     if (overflowY !== 'visible') {
       const innerTop = bounds.top + parent.clientTop;
@@ -247,5 +260,5 @@ function readCaret(root: HTMLElement | undefined, win: Window): DOMRectReadOnly 
     }
   }
 
-  return bottom > top ? new DOMRectReadOnly(rect.left, top, rect.width, bottom - top) : undefined;
+  return bottom > top && right > left ? new DOMRectReadOnly(left, top, right - left, bottom - top) : undefined;
 }
