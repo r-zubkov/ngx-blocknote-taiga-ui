@@ -16,11 +16,18 @@
 - Use Taiga UI components and theme tokens. Verify keyboard interaction, focus,
   and selection in a browser. Keep package imports safe on the server and
   initialize DOM-dependent behavior after browser render.
+- Before implementing or changing an editor UI surface, review its BlockNote
+  source and tests at the supported version. Record shared behavior and reused
+  APIs in the [UI implementation reference](.codex-context/UI_IMPLEMENTATION.md).
+  Record Taiga-specific choices and differences in the
+  [architecture notes](.codex-context/ARCHITECTURE.md#taiga-ui-implementation-notes).
 
 ## Repository map
 
 - [README](README.md) is the entry point for consumers.
 - [UI scope](docs/ui-scope.md) lists the surfaces and their expected behavior.
+- [UI implementation reference](.codex-context/UI_IMPLEMENTATION.md) records
+  upstream behavior, implementation, and parity checks.
 - [Architecture](.codex-context/ARCHITECTURE.md) records dependency and lifecycle
   contracts.
 - [Development plan](.codex-context/DEVELOPMENT_PLAN.md) tracks tasks and acceptance.

@@ -1,0 +1,161 @@
+# BlockNote UI behavior and implementation reference
+
+Use this reference with any UI library that renders controls for a BlockNote
+editor. For each supported surface, preserve the editor operations, interaction
+sequence, focus, selection, and dismissal. Use the host framework's state and
+lifecycle APIs and the UI library's controls and overlays to achieve those
+outcomes. The source baseline is
+[BlockNote v0.57.0](https://github.com/TypeCellOS/BlockNote/releases/tag/v0.57.0).
+
+## Before implementing or releasing a surface
+
+1. Start at `BlockNoteDefaultUI` and follow the feature through its controller,
+   editor extension, and renderer. Read the upstream tests for the entry
+   points, focus and selection, dismissal, and document changes. Compare the
+   relevant UI variants or vanilla example to see which code is shared.
+   [Default UI](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/editor/BlockNoteDefaultUI.tsx) ·
+   [Upstream browser tests](https://github.com/TypeCellOS/BlockNote/tree/v0.57.0/tests/src/end-to-end)
+2. Record the shared behavior, code path, and upstream version here.
+   Import public functions, commands, stores, and data from `@blocknote/core`
+   and its exported entry points where available. Confirm each API in the
+   installed declarations. Preserve the controller's event order and focus
+   handling when connecting the UI library.
+   [Core extension exports](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/index.ts)
+3. Keep feature availability, selected UI components, and any differences
+   from this reference in the implementing project's documentation. Record
+   the reason and a browser case for each difference. Raise missing public
+   editor contracts upstream.
+4. Before releasing a changed surface, run the applicable browser scenarios
+   with the supported BlockNote version and schema. Compare the resulting
+   document, caret or selection, focus target, and popup state with the
+   reference. Record the results locally and revisit affected entries after
+   a BlockNote update.
+
+## Choosing the upstream source
+
+Mantine, shadcn, and Ariakit provide component maps to the shared
+`BlockNoteViewRaw`. For behavior that lives in a shared controller, use that
+controller and its tests. For DOM details, choose the renderer that fits the
+target component's focus and event model. For example, the shadcn suggestion
+item shows how a row preserves editor focus on pointer interaction and scrolls
+the active option into view. For `+`, use the vanilla example for the editor
+calls and the shared controller for menu-element registration and scrolling.
+[Mantine view](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/mantine/src/BlockNoteView.tsx) ·
+[shadcn view](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/shadcn/src/BlockNoteView.tsx) ·
+[Ariakit view](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/ariakit/src/BlockNoteView.tsx) ·
+[shadcn suggestion item](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/shadcn/src/suggestionMenu/SuggestionMenuItem.tsx)
+
+## Shared editor integration
+
+- Read editor and extension state for visibility, anchors, targets, and command
+  availability. Keep presentation state such as the active option or form draft
+  in the UI. Honor the editor's schema, extensions, dictionary, and editability.
+- Scope subscriptions, triggers, listeners, and overlays to one editor. Dispose
+  them when the UI is removed or the editor changes. For an overlay mounted
+  outside the editor subtree, pair `registerPortalElement()` with
+  `unregisterPortalElement()` on that editor.
+- Keep focus in the editor for suggestion menus. Move focus into forms when
+  they require text input, preserve the command's target selection, and restore
+  focus on close. Use one command path for keyboard and pointer selection.
+  [BlockNote editor API](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/editor/BlockNoteEditor.ts) ·
+  [Portal and submenu tests](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/tests/src/end-to-end/portals/floatingComponentMenus.test.tsx)
+
+## Slash menu
+
+**Behavior.** Typed `/` opens the menu at the trigger and subsequent text
+filters the items while focus stays in the editor. In a table cell, typed
+`/` stays text. The menu presents items in source order and labels consecutive
+groups. The active option resets to the first result on query changes. Up and
+Down wrap, Page Up and Page Down go to the ends, and Enter executes the active
+item outside IME composition. A pointer click executes the same action. Escape
+dismisses the menu and preserves the typed text. The empty state is localized.
+The stock wrapper also closes once an unmatched query exceeds the last
+matching query's length by more than three characters.
+[Default registration](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/editor/BlockNoteDefaultUI.tsx) ·
+[Menu renderer](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/SuggestionMenu.tsx) ·
+[Keyboard navigation](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/hooks/useSuggestionMenuKeyboardNavigation.ts) ·
+[Keyboard handler](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/hooks/useSuggestionMenuKeyboardHandler.ts) ·
+[Unmatched queries](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/hooks/useCloseSuggestionMenuNoItems.ts)
+
+**Implementation.** Get `SuggestionMenu` through `editor.getExtension()`.
+Register `/` with the stock `shouldOpen` predicate for `tableContent`. Read
+`show`, `query`, `triggerCharacter`, and `referencePos` from the extension
+store. The plugin recognizes text input, tracks the query range, and computes
+the anchor. Use `getDefaultSlashMenuItems()` and `filterSuggestionItems()`.
+If the UI ships a subset of commands, select by stable item key and preserve
+the returned order.
+Run `closeMenu()`, `clearQuery()`, then the item's `onItemClick()` for an
+accepted command. On Escape, call `closeMenu()` alone. Core callbacks own
+block insertion or replacement, including cursor placement.
+[Suggestion extension](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/SuggestionMenu/SuggestionMenu.ts) ·
+[Default commands and filtering](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/SuggestionMenu/getDefaultSlashMenuItems.ts) ·
+[Selection wrapper](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/SuggestionMenuWrapper.tsx)
+
+**Popup and input.** Handle navigation on the active editor in the capture
+phase. Keep editor focus when clicking an option and expose the active option
+with `aria-activedescendant` and an editor-specific ID. Anchor the popup to
+`referencePos`. Keep the chosen side stable while filtering, scroll long
+result lists to reveal the active item, and hide the popup when its anchor is
+clipped out of view. Use the upstream positioning rules to check behavior at
+viewport edges.
+[Suggestion popover](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/SuggestionMenuPopover.tsx) ·
+[Placement rules](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/suggestionMenuMiddleware.ts)
+
+**Verification.** In an inline block, type `/` and part of a command. Check
+that the menu stays anchored to the trigger and the editor keeps focus. Select
+a command by keyboard and pointer and compare the resulting document and
+caret. Press Escape and check that the text survives. In a table cell, verify
+that typing `/` leaves the menu closed. Also cover IME, empty results,
+selection announcement, scrolling, dialog placement, read-only, and editor
+replacement.
+[Upstream slash tests](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/tests/src/end-to-end/slashmenu/slashmenu.test.tsx) ·
+[Upstream placement tests](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/tests/src/end-to-end/slashmenu/suggestionMenuPlacement.test.tsx)
+
+## Block side menu and add button
+
+**Behavior.** The side menu follows the hovered block, and stays attached as the
+pointer moves from that block to the button. Clicking `+` in an empty inline
+block reuses the block. For other blocks, it inserts a paragraph immediately
+after the target. Both paths move the caret to the destination and open the
+same slash menu without inserting a literal slash.
+[AddBlockButton](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SideMenu/DefaultButtons/AddBlockButton.tsx) ·
+[Vanilla JS example](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/examples/vanilla-js/vanilla-custom-side-menu/src/App.tsx)
+
+**Implementation.** Read `SideMenuExtension.store` for the target block and
+visibility. The vanilla example positions the menu from the store rectangle.
+The shared controller anchors by block ID through `BlockPopover` and calls
+`hideMenuIfNotFrozen()` on ancestor scroll. Register the rendered menu element
+with `setMenuElement()` and clear it on teardown to reuse the extension's
+pointer tracking. Resolve the current target by ID before dispatch, gate the
+paragraph insertion branch against the editor schema, and use
+`insertBlocks()`, `setTextCursorPosition()`, and
+`SuggestionMenu.openSuggestionMenu('/')`. For this programmatic open, the
+suggestion extension normally uses the destination block as its reference.
+[Side-menu extension](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/SideMenu/SideMenu.ts) ·
+[Side-menu controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SideMenu/SideMenuController.tsx) ·
+[Block anchor](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/Popovers/BlockPopover.tsx)
+
+**Verification.** Exercise both insertion branches, pointer travel onto the
+button, adjacent and nested blocks, a schema without paragraph support, scroll,
+read-only, and replacement. Check the target block, caret, and document text
+before and after executing or dismissing the shared slash menu.
+[Upstream side-menu tests](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/tests/src/end-to-end/sidemenu/sideMenuHover.test.tsx)
+
+## Other surfaces
+
+Use these source paths for the next implementation reviews. Extend this
+reference with the shared behavior, editor operations, and browser scenarios
+for each surface as it is reviewed.
+
+| Surface | Behavior to preserve | Upstream logic and source |
+| --- | --- | --- |
+| Formatting toolbar | Follow the selection. Show valid controls and reflect the active styles. Preserve the selection when applying a style. | Subscribe to `FormattingToolbarExtension.store` and use `getSelectionBoundingBox()`, `getActiveStyles()`, and `toggleStyles()`. Match the schema and inline-content checks for each control. [Desktop controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/FormattingToolbar/DesktopFormattingToolbarController.tsx) · [Style button](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/FormattingToolbar/DefaultButtons/BasicTextStyleButton.tsx) |
+| Block type selector | Show the current type and valid replacements. Apply the choice to the intended selection. | Use `getDefaultBlockTypeItems()`, also used by the slash command list. Follow the selector's schema checks and grouped block updates through `editor.transact()` and `updateBlock()`. [Shared choices](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/blocks/defaultBlockTypeItems.ts) · [BlockTypeSelect](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/FormattingToolbar/DefaultSelects/BlockTypeSelect.tsx) |
+| Create, edit, open, and remove links | Preserve the target selection when opening a form. Resolve a link at the caret or under the pointer. Restore focus after dismissal. | Use `ShowSelectionExtension` for the selection highlight and `LinkToolbarExtension` for target lookup and edit/delete commands. Review the shared editor link operations and URL handling used by the form. [CreateLinkButton](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/FormattingToolbar/DefaultButtons/CreateLinkButton.tsx) · [Link toolbar controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/LinkToolbar/LinkToolbarController.tsx) · [Link form](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/LinkToolbar/EditLinkMenuItems.tsx) |
+| Block actions and drag | Keep the handle attached to its block while the action menu is open or a drag is active. Preserve the correct target on move, delete, drop, or cancellation. | Use the public editor commands for actions and `SideMenuExtension.freezeMenu()`, `unfreezeMenu()`, `blockDragStart()`, and `blockDragEnd()`. [DragHandleButton](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SideMenu/DefaultButtons/DragHandleButton.tsx) |
+| Additional formatting | Gate color, alignment, nesting, and media actions on schema and selection. | Follow the editor calls and visibility checks in the upstream toolbar buttons. [Default buttons](https://github.com/TypeCellOS/BlockNote/tree/v0.57.0/packages/react/src/components/FormattingToolbar/DefaultButtons) |
+| File panel | Open for the targeted media block, offer upload when configured, and support embedding a URL. | Use the block ID in `FilePanelExtension.store`, the editor's upload function, and block updates. The default media slash items open this same extension. [File panel controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/FilePanel/FilePanelController.tsx) · [File panel and tabs](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/FilePanel/FilePanel.tsx) |
+| Table handles | Follow the row or column under interaction. Offer supported insert, remove, drag, merge, and split actions. | Reuse `TableHandlesExtension` state, anchors, and commands. Check handle and submenu placement under scroll. [Table extension](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/TableHandles/TableHandles.ts) · [Table controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/TableHandles/TableHandlesController.tsx) |
+| Emoji picker | Open with `:` or the slash command. Filter by the typed query and insert the selected emoji while the editor keeps focus. | Reuse `SuggestionMenu`, `@blocknote/core/emoji-data`, and `insertInlineContent()`. Follow the picker for grid navigation and selection. [Picker controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/EmojiPicker/EmojiPickerController.tsx) · [Inline picker](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/EmojiPicker/InlineEmojiPicker.tsx) |
+| Touch formatting | Keep controls reachable above the software keyboard and preserve the editing selection. | Use the same editor commands as the desktop toolbar. Review the mobile controller's visual viewport, portal, and focus handling on touch devices. [Mobile formatting controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/FormattingToolbar/MobileFormattingToolbarController.tsx) |
+| Comments and attribution | Availability and review actions depend on collaboration scope and registered extensions. | If these surfaces are scheduled, start with the extension gates and controllers in the [default UI](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/editor/BlockNoteDefaultUI.tsx). |

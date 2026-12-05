@@ -17,9 +17,6 @@ The matrix records the integration baseline as of 2026-12-05. The
 these versions in Chrome. It uses `provideTaiga()` and `provideRouter([])`
 because Taiga's dialog close handling subscribes to router events. The packed
 consumer and peer-boundary checks will determine the ranges to publish.
-The project keeps its Apache-2.0
-license. Write the Angular UI against public APIs, using upstream UI behavior as
-a reference. [Adapter attribution](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.6/NOTICE)
 
 ## Editor and UI ownership
 
@@ -39,6 +36,27 @@ a reference. [Adapter attribution](https://github.com/r-zubkov/ngx-blocknote/blo
   registered extensions.
   [BlockNote 0.57.0 extension exports](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/index.ts)
 
+## Upstream reuse
+
+Use the public BlockNote implementation wherever it supplies an operation.
+For example, call `getDefaultSlashMenuItems()` and `filterSuggestionItems()`
+directly. For an accepted suggestion, follow the upstream order of
+`closeMenu()`, `clearQuery()`, and the item's `onItemClick()`.
+Angular can manage the active item with a signal and render it through Taiga.
+Use the same [behavior and implementation reference](UI_IMPLEMENTATION.md) for
+the editor calls, event ordering, and browser scenarios.
+
+This package's own code is Apache-2.0. BlockNote core and React UI at
+`0.57.0` declare MPL-2.0. Import the released core package and use the React
+source as a reference for the Angular integration. If a change incorporates
+upstream source, record its origin and keep the applicable license and notices
+with the covered files. When distributing those files or their compiled form,
+make the covered source available to recipients under its license.
+[Core manifest](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/package.json) ·
+[React UI manifest](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/package.json) ·
+[Mozilla Public License, sections 1 and 3](https://www.mozilla.org/en-US/MPL/2.0/) ·
+[Angular adapter attribution](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.6/NOTICE)
+
 ## State and lifecycle
 
 - Each UI host creates an Angular environment injector after browser render for
@@ -49,17 +67,24 @@ a reference. [Adapter attribution](https://github.com/r-zubkov/ngx-blocknote/blo
   that editor. Ignore completions from a stale editor. Missing extensions and
   unsupported schema actions suppress their dependent UI.
   [Adapter store bridge](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.6/src/to-block-note-signal.ts)
-- Read state from the active editor and its extensions. Local Angular state
-  covers UI concerns such as the active suggestion, open submenus, and form
-  drafts. Resolve the current target block before dispatch and preserve the
+- Use signals read by standalone OnPush templates so editor updates reach the
+  view in zoneless Angular. Use `computed()` for derived UI state such as the
+  filtered options. Keep active suggestions, open submenus, and form drafts in
+  Angular. Resolve the current target block before dispatch and preserve the
   relevant selection across pointer and keyboard interactions.
-- Use browser render hooks for editor DOM, measurements, and listeners. Keep
-  the server output stable for hydration. Hide editing controls when read-only
-  and dismiss existing popups when editing becomes unavailable.
+  [Angular zoneless compatibility](https://angular.dev/guide/zoneless#requirements-for-zoneless-compatibility)
+- Use browser render hooks for DOM integration once the adapter mounts the
+  editor. Keep server markup stable and verify the editor mount and interaction
+  after hydration. Exercise the surface's pointer and keyboard paths in the
+  zoneless consumer. Hide editing controls when read-only and dismiss existing
+  popups when editing becomes unavailable.
+  [Angular render effects](https://angular.dev/api/core/afterRenderEffect) ·
+  [Browser fixture](../tests/browser/README.md) ·
+  [Verification plan](DEVELOPMENT_PLAN.md#verification)
 
 ## Anchors, portals, and focus
 
-The suggestion extension supplies a caret rectangle, the side menu extension
+The suggestion extension supplies a trigger rectangle, the side menu extension
 supplies a block rectangle, and BlockNote exposes
 `editor.getSelectionBoundingBox()` for selection. Prototype Taiga UI dropdowns
 for submenus attached to buttons. `TuiDropdownSelection` works from a DOM range
@@ -76,12 +101,7 @@ clipping at the editor scrollport, and removing the anchor when it is stale.
 
 The fixture measures a collapsed DOM range for the caret, resolves the current
 DOM rectangle of the block identified by the side-menu store, and reads
-`getSelectionBoundingBox()` for an expanded selection. The slash menu reads
-visibility and query from the suggestion extension. The extension's rectangle
-tracks the slash decoration as the user types. The menu instead uses the
-collapsed DOM selection to follow the end of the query. It measures once per
-animation frame while the extension shows a slash query and clips the anchor
-to the viewport and overflow ancestors.
+`getSelectionBoundingBox()` for an expanded selection.
 See the [placement fixture](../tests/browser/README.md#floating-placement).
 [BlockNote editor API](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/editor/BlockNoteEditor.ts) ·
 [Taiga dropdown](https://taiga-ui.dev/directives/dropdown/) ·
@@ -97,6 +117,23 @@ editor. The adapter's `(focusChange)` observes the content area, so a blur may
 also mean focus moved into a toolbar.
 [BlockNote editor API](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/editor/BlockNoteEditor.ts) ·
 [Adapter usage guide](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.6/docs/usage.md#editor-api)
+
+## Taiga UI implementation notes
+
+The [UI implementation reference](UI_IMPLEMENTATION.md) applies across UI
+libraries. This project's [UI scope](../docs/ui-scope.md) defines which
+surfaces and commands ship with Taiga.
+
+- **Slash menu.** The current Taiga popup follows the live caret. Prototype
+  the suggestion extension's `referencePos` in the existing popup layer and
+  verify clipping, viewport edges, and dialog stacking before replacing the
+  caret measurement. [Task 05a](DEVELOPMENT_PLAN.md#slash-menu-parity) tracks
+  the known differences and browser cases.
+  [Slash component](../src/slash-menu.ts)
+- **Block side menu.** Start with a Taiga icon button positioned from the
+  extension's rectangle. Verify anchoring, ancestor scroll, and pointer
+  travel onto the rendered button before adding the block-action menu.
+  [Task 07](DEVELOPMENT_PLAN.md#2-slash-and-block-insertion)
 
 ## Packaging
 

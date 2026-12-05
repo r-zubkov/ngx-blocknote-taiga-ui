@@ -18,8 +18,42 @@ results as tasks land.
 | Task                             | Depends on | Done when                                                                                                                                                                                                                                                                                                     |
 | -------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 05. Render the slash menu        | 03, 04     | Typed `/` opens the menu at the caret. The extension query filters schema-supported commands by title and aliases. Groups and the empty state render in the current locale.                                                                                                                                   |
-| 06. Execute and dismiss commands | 05         | Arrows change the active option. Enter or pointer picks exactly one command, clears the trigger and query, and restores typing. Escape closes while preserving the text and editor focus. IME input continues to work, and the active option is exposed to assistive technology while the editor keeps focus. |
+| [05a. Align the slash menu with BlockNote](#slash-menu-parity) | 05 | The trigger predicate, popup anchor, item order, and unmatched-query dismissal follow the BlockNote reference. Browser tests cover the corrected behavior. |
+| 06. Execute and dismiss commands | 05a        | Arrows change the active option. Enter or pointer picks exactly one command, clears the trigger and query, and restores typing. Escape closes while preserving the text and editor focus. IME input continues to work, and the active option is exposed to assistive technology while the editor keeps focus. |
 | 07. Open the menu with `+`       | 06         | The side menu follows the hovered block. Its button opens the same command menu in an empty block or in a paragraph inserted after a non-empty block. Test both branches, cross-block hover, and dismissal.                                                                                                   |
+
+### Slash menu parity
+
+Task 05a follows up on the renderer completed in task 05. Keep using the
+BlockNote suggestion extension, default command callbacks and filter within the
+prerelease command scope. Use the
+[slash menu reference](UI_IMPLEMENTATION.md#slash-menu) for the expected
+behavior and upstream sources.
+
+- **Trigger registration.** Today the renderer registers only the trigger.
+  Add BlockNote's `shouldOpen` predicate for `tableContent`. Verify that typing
+  `/` opens the menu in an inline block and leaves it closed in a table cell
+  while inserting the literal slash.
+- **Popup anchor.** Today the renderer follows the live caret with a
+  per-frame DOM measurement. Connect the extension's `referencePos` to the
+  Taiga popup layer. Verify that the menu stays anchored to the trigger while
+  filtering, tracks the trigger on scroll, and hides when the trigger is clipped.
+  Check viewport edges and a Taiga dialog before removing the caret measurement.
+- **Item order and grouping.** Today the renderer merges all items with the
+  same group label. Preserve the order returned by the filter, with labels
+  marking consecutive groups. Verify the order when a group label recurs
+  after a different group.
+- **Unmatched queries.** Today the localized empty state stays visible as
+  the unmatched query grows. Follow BlockNote's dismissal rule when the query
+  becomes more than three characters longer than the last matching query.
+  Verify that the empty state first appears and that dismissal preserves the
+  query text and editor focus.
+
+Update the [slash-menu browser spec](../tests/browser/specs/slash-menu.spec.ts)
+to cover these cases, including replacing its current moving-caret assertion.
+Record the browser results in the [development log](DEVELOPMENT_LOG.md) and any
+Taiga-specific differences in the
+[architecture notes](ARCHITECTURE.md#taiga-ui-implementation-notes).
 
 ## 3. First prerelease
 

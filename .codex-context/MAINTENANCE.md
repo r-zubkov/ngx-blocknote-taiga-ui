@@ -22,9 +22,14 @@
 1. Confirm the package name and candidate version with the maintainer. Check
    npm versions and dist-tags. Update the matching changelog and compatibility
    documentation.
-2. Run the [release checks](DEVELOPMENT_PLAN.md#verification). Inspect the
+2. Review each new or changed editor surface against the
+   [UI implementation reference](UI_IMPLEMENTATION.md) and the
+   [Taiga implementation notes](ARCHITECTURE.md#taiga-ui-implementation-notes).
+   Confirm the behavior and reused APIs match the release candidate, account
+   for any recorded differences, and run the relevant browser checks.
+3. Run the [release checks](DEVELOPMENT_PLAN.md#verification). Inspect the
    tarball and install it in a clean Angular consumer. Verify the README
    example against that installation.
-3. Report the package name, version, tag, artifact, and verification results.
+4. Report the package name, version, tag, artifact, and verification results.
    The maintainer authorizes publication. Verify the published version with a
    clean registry install when publication is complete.
