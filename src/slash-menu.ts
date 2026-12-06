@@ -19,49 +19,19 @@ import {
   SuggestionMenu,
   type SuggestionMenuState,
 } from '@blocknote/core/extensions';
-import {
-  LucideDynamicIcon,
-  LucideHeading1,
-  LucideHeading2,
-  LucideHeading3,
-  LucideHeading4,
-  LucideHeading5,
-  LucideHeading6,
-  LucideList,
-  LucideListChecks,
-  LucideListCollapse,
-  LucideListOrdered,
-  LucideListTree,
-  LucidePilcrow,
-  type LucideIconData,
-} from '@lucide/angular';
+import {LucideDynamicIcon, type LucideIconData} from '@lucide/angular';
 import {injectBlockNoteEditor, toBlockNoteSignal} from '@r-zubkov/ngx-blocknote';
 import {TuiCell} from '@taiga-ui/core/components/cell';
 import {TuiTitle} from '@taiga-ui/core/components/title';
 import {TuiAppearance} from '@taiga-ui/core/directives/appearance';
 import {TuiDropdown} from '@taiga-ui/core/portals/dropdown';
 import {TUI_ANCHOR_SUPPORT} from '@taiga-ui/core/tokens';
+import {blockTypeIcons} from './block-type-icons';
 import {clipAnchor} from './clip-anchor';
 import {EditorUiScope} from './editor-ui-scope';
 
 const trigger = '/';
 let nextMenuId = 0;
-const commandIcons: Partial<Record<DefaultSuggestionItem['key'], LucideIconData>> = {
-  paragraph: LucidePilcrow.icon,
-  heading: LucideHeading1.icon,
-  heading_2: LucideHeading2.icon,
-  heading_3: LucideHeading3.icon,
-  heading_4: LucideHeading4.icon,
-  heading_5: LucideHeading5.icon,
-  heading_6: LucideHeading6.icon,
-  numbered_list: LucideListOrdered.icon,
-  bullet_list: LucideList.icon,
-  check_list: LucideListChecks.icon,
-  toggle_list: LucideListTree.icon,
-  toggle_heading: LucideListCollapse.icon,
-  toggle_heading_2: LucideListCollapse.icon,
-  toggle_heading_3: LucideListCollapse.icon,
-};
 
 @Component({
   selector: 'ngx-blocknote-taiga-slash-panel',
@@ -167,7 +137,7 @@ class SlashMenuPanel {
   readonly menuId = input.required<string>();
   readonly activeItem = input<DefaultSuggestionItem>();
   readonly pick = output<DefaultSuggestionItem>();
-  protected readonly icons = commandIcons;
+  protected readonly icons: Partial<Record<DefaultSuggestionItem['key'], LucideIconData>> = blockTypeIcons;
   protected readonly groups = computed(() => {
     const groups: {label: string | undefined; items: DefaultSuggestionItem[]}[] = [];
     for (const item of this.items()) {
@@ -319,7 +289,7 @@ export class SlashMenu {
         close();
       });
 
-      const commands = getDefaultSlashMenuItems(editor).filter(({key}) => key in commandIcons);
+      const commands = getDefaultSlashMenuItems(editor).filter(({key}) => key !== 'quote' && key in blockTypeIcons);
       const state = toBlockNoteSignal(extension.store, {
         injector,
         selector: (value) => value?.show && value.triggerCharacter === trigger ? value : undefined,

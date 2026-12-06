@@ -239,3 +239,28 @@
   callout whose non-editable label carries the same CSS class as its editable
   slot. The button aligns to the slot and keeps the 4 px gap. Both builds, the
   Node import, and all 25 Chrome scenarios passed.
+- Matched BlockNote 0.57.0's default toolbar order by putting the block type
+  selector first in the layout and keyboard order. Replaced text glyphs hidden
+  by Taiga icon buttons with Lucide icons. The controls use Taiga's grayscale
+  appearances in both themes and show an active style with a neutral background.
+- Verified the library and fixture builds, the package-root Node import, and
+  the dark toolbar in a clean Angular app installed from the tarball. The packed
+  toolbar rendered its icons without SVG requests and preserved the selection
+  when applying bold. In Chrome 158.0.8127.37, one focused run lost the block
+  type menu during keyboard navigation. Eight repetitions of that scenario
+  passed, followed by all 26 browser scenarios.
+- Replaced the deprecated Lucide bold alias with `LucideLetterB`. Confirmed
+  both exports use identical icon data. The library build and two Chrome
+  scenarios for rendering and applying formatting passed.
+- Added a leading icon to the formatting toolbar's block type button. The
+  toolbar and slash menu share the Lucide block icons. Verified the library
+  and production fixture builds, the Node import, and all 26 Chrome scenarios.
+  The toolbar test checks paragraph, heading, and checklist icons, as well as
+  editor focus and selection after changing the block type.
+- Added the same leading block icons to the type dropdown options. Both
+  builds and all 26 Chrome scenarios passed. The browser test checks that
+  every option has an icon and verifies pointer and keyboard selection.
+  Inspected the dropdown in the dark Taiga theme.
+- Increased the block type list's inline-end padding to `1rem`. Verified the
+  library build and all seven formatting toolbar scenarios in Chrome. In the
+  scrollable dark dropdown, the longest label ended 22 px from the popup edge.

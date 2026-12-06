@@ -19,8 +19,10 @@
   inside its editable content. The menu shows Lucide icons, localized
   descriptions, and available shortcuts.
 - Select text to apply bold, italic, underline, strikethrough, or inline code
-  from the floating toolbar. Buttons show the current styles and respect the
-  editor schema. Press `Alt+F10` to enter the toolbar with the keyboard.
-- Change the type of selected blocks from the floating toolbar. The dropdown
-  shows the first selected block's type and offers choices supported by the
-  editor schema. Undo a conversion across multiple blocks in one step.
+  from the floating toolbar. Icons follow the Taiga theme, reflect the current
+  styles, and respect the editor schema. Press `Alt+F10` to enter the toolbar
+  with the keyboard.
+- Change the type of selected blocks from the first button in the floating
+  toolbar. The button shows the first selected block's type with an icon and
+  label. Its dropdown shows an icon for each type supported by the editor
+  schema. Undo a conversion across multiple blocks in one step.

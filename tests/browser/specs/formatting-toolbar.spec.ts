@@ -2,10 +2,49 @@ import { expect, test } from '@playwright/test';
 
 test.use({ reducedMotion: 'reduce' });
 
+test('shows block type first and renders neutral formatting icons in both themes', async ({ page }) => {
+  await page.goto('/');
+  const editor = page.locator('.bn-editor');
+  const toolbar = page.getByRole('toolbar', { name: 'Text formatting' });
+  const selector = toolbar.getByRole('button', { name: 'Paragraph', exact: true });
+  const buttons = toolbar.getByRole('button');
+
+  await editor.press('End');
+  await editor.press('Control+Shift+ArrowLeft');
+  await expect(buttons.first()).toHaveAccessibleName('Paragraph');
+  await expect(buttons).toHaveCount(6);
+  await expect(selector).toHaveAttribute('tabindex', '0');
+  await expect(selector.locator('svg').first()).toHaveClass(/\blucide-pilcrow\b/);
+  const icons = toolbar.locator('button > svg');
+  await expect(icons).toHaveCount(7);
+  for (const icon of await icons.all()) {
+    await expect(icon).toBeVisible();
+    await expect(icon.locator(':scope > :is(path, line, polyline)').first()).toBeAttached();
+  }
+
+  const lightColor = await toolbar.evaluate((element) => getComputedStyle(element).color);
+  await expect(selector).toHaveCSS('color', lightColor);
+  await page.locator('tui-root').evaluate((element) => element.setAttribute('tuiTheme', 'dark'));
+  await expect(toolbar).not.toHaveCSS('color', lightColor);
+  const darkColor = await toolbar.evaluate((element) => getComputedStyle(element).color);
+  for (const button of await buttons.all()) {
+    await expect(button).toHaveCSS('color', darkColor);
+  }
+
+  const bold = toolbar.getByRole('button', { name: 'Bold', exact: true });
+  await expect(bold).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await bold.click();
+  await page.mouse.move(0, 0);
+  await expect(bold).toHaveAttribute('aria-pressed', 'true');
+  await expect(bold).toHaveCSS('color', darkColor);
+  await expect(bold).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+});
+
 test('formats the same selection by pointer and keyboard', async ({ page }) => {
   await page.goto('/');
   const editor = page.locator('.bn-editor');
   const toolbar = page.getByRole('toolbar', { name: 'Text formatting' });
+  const selector = toolbar.getByRole('button', { name: 'Paragraph', exact: true });
   const bold = toolbar.getByRole('button', { name: 'Bold', exact: true });
   const italic = toolbar.getByRole('button', { name: 'Italic', exact: true });
   const selectedText = () => page.evaluate(() => getSelection()?.toString());
@@ -23,6 +62,12 @@ test('formats the same selection by pointer and keyboard', async ({ page }) => {
   await expect.poll(selectedText).toBe('document');
 
   await page.keyboard.press('Alt+F10');
+  await expect(selector).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(toolbar.getByRole('button', { name: 'Code', exact: true })).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(selector).toBeFocused();
+  await page.keyboard.press('ArrowRight');
   await expect(bold).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(italic).toBeFocused();
@@ -37,7 +82,7 @@ test('formats the same selection by pointer and keyboard', async ({ page }) => {
   await expect(bold).toHaveAttribute('aria-pressed', 'false');
 
   await page.keyboard.press('Alt+F10');
-  await expect(bold).toBeFocused();
+  await expect(selector).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(toolbar).toHaveCount(0);
   await expect(editor).toBeFocused();
@@ -107,6 +152,8 @@ test('changes block types by pointer and keyboard and preserves the selected tex
   const selector = toolbar.locator('[aria-haspopup="listbox"]');
   const list = page.getByRole('listbox');
   const paragraph = list.getByRole('option', { name: 'Paragraph', exact: true });
+  const heading = list.getByRole('option', { name: 'Heading 2', exact: true });
+  const checkList = list.getByRole('option', { name: 'Check List', exact: true });
 
   await editor.press('End');
   await editor.press('Control+Shift+ArrowLeft');
@@ -114,19 +161,23 @@ test('changes block types by pointer and keyboard and preserves the selected tex
   await selector.click();
   await expect(editor).toBeFocused();
   await expect(paragraph).toHaveAttribute('aria-selected', 'true');
+  await expect(list.locator('button > svg[aria-hidden="true"]')).toHaveCount(await list.getByRole('option').count());
+  await expect(paragraph.locator('svg.lucide-pilcrow')).toBeVisible();
+  await expect(heading.locator('svg.lucide-heading-2')).toBeVisible();
+  await expect(checkList.locator('svg.lucide-list-checks')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(list).toHaveCount(0);
   await expect(editor).toBeFocused();
   await selector.click();
-  await list.getByRole('option', { name: 'Heading 2', exact: true }).click();
+  await heading.click();
   await expect(editor.locator('h2')).toHaveText('Editable document');
   await expect(editor).toBeFocused();
   await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe('document');
 
   await page.keyboard.press('Alt+F10');
-  await page.keyboard.press('End');
   await expect(selector).toBeFocused();
   await expect(selector).toHaveText(/Heading 2/);
+  await expect(selector.locator('svg').first()).toHaveClass(/\blucide-heading-2\b/);
   await page.keyboard.press('Enter');
   await expect(list).toBeVisible();
   await page.keyboard.press('ArrowDown');
@@ -141,6 +192,13 @@ test('changes block types by pointer and keyboard and preserves the selected tex
   await page.keyboard.press('Enter');
   await expect(editor.locator('p')).toHaveText('Editable document');
   await expect(editor).toBeFocused();
+
+  await selector.click();
+  await checkList.click();
+  await expect(selector).toHaveAccessibleName('Check List');
+  await expect(selector.locator('svg').first()).toHaveClass(/\blucide-list-checks\b/);
+  await expect(editor).toBeFocused();
+  await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe('document');
 });
 
 test('changes all selected blocks together and undoes the change in one step', async ({ page }) => {

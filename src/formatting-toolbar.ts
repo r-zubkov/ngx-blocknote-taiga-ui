@@ -10,27 +10,37 @@ import {
 } from '@angular/core';
 import {getDefaultBlockTypeItems, type DefaultBlockTypeItem} from '@blocknote/core';
 import {FormattingToolbarExtension} from '@blocknote/core/extensions';
+import {
+  LucideChevronDown,
+  LucideCode,
+  LucideDynamicIcon,
+  LucideItalic,
+  LucideLetterB,
+  LucideStrikethrough,
+  LucideUnderline,
+} from '@lucide/angular';
 import {injectBlockNoteEditor, toBlockNoteSignal} from '@r-zubkov/ngx-blocknote';
 import {TuiButton} from '@taiga-ui/core/components/button';
 import {TuiDataList} from '@taiga-ui/core/components/data-list';
 import {TuiDropdown} from '@taiga-ui/core/portals/dropdown';
 import {TUI_ANCHOR_SUPPORT} from '@taiga-ui/core/tokens';
+import {blockTypeIcons} from './block-type-icons';
 import {clipAnchor} from './clip-anchor';
 import {EditorUiScope} from './editor-ui-scope';
 
 const styles = [
-  {key: 'bold', glyph: 'B'},
-  {key: 'italic', glyph: 'I'},
-  {key: 'underline', glyph: 'U'},
-  {key: 'strike', glyph: 'S'},
-  {key: 'code', glyph: '</>'},
+  {key: 'bold', icon: LucideLetterB.icon},
+  {key: 'italic', icon: LucideItalic.icon},
+  {key: 'underline', icon: LucideUnderline.icon},
+  {key: 'strike', icon: LucideStrikethrough.icon},
+  {key: 'code', icon: LucideCode.icon},
 ] as const;
 
 type BasicStyle = (typeof styles)[number]['key'];
 
 @Component({
   selector: 'ngx-blocknote-taiga-formatting-toolbar',
-  imports: [TuiButton, TuiDataList, TuiDropdown],
+  imports: [LucideChevronDown, LucideDynamicIcon, TuiButton, TuiDataList, TuiDropdown],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{provide: TUI_ANCHOR_SUPPORT, useValue: false}],
   styles: `
@@ -45,11 +55,9 @@ type BasicStyle = (typeof styles)[number]['key'];
       padding: 0.25rem;
     }
 
-    .bold { font-weight: bold; }
-    .italic { font-style: italic; }
-    .underline { text-decoration: underline; }
-    .strike { text-decoration: line-through; }
-    .code { font-family: monospace; }
+    .block-types {
+      padding-inline-end: 1rem;
+    }
   `,
   template: `
     @if (anchor(); as rect) {
@@ -74,42 +82,56 @@ type BasicStyle = (typeof styles)[number]['key'];
           (mousedown)="keepEditorFocus($event)"
           (keydown)="navigate($event, toolbar)"
         >
-          @for (control of controls(); track control.key; let first = $first) {
-            <button
-              tuiIconButton
-              type="button"
-              size="xs"
-              [attr.tabindex]="first ? 0 : -1"
-              [appearance]="control.active ? 'secondary' : 'flat'"
-              [attr.aria-label]="control.label"
-              [attr.aria-pressed]="control.active"
-              [title]="control.label"
-              (click)="toggle(control.key)"
-            ><span aria-hidden="true" [class]="control.key">{{ control.glyph }}</span></button>
-          }
           @if (blockType(); as current) {
             <button
               #blockTypeButton
               tuiButton
               type="button"
               size="xs"
-              appearance="flat"
-              [attr.tabindex]="controls().length ? -1 : 0"
+              appearance="flat-grayscale"
+              tabindex="0"
               [tuiDropdown]="choices"
               [(tuiDropdownOpen)]="blockTypesOpen"
-            >{{ current.label }} <span aria-hidden="true">▾</span></button>
+            >
+              <svg [lucideIcon]="current.icon" size="16" aria-hidden="true"></svg>
+              {{ current.label }}
+              <svg lucideChevronDown size="12" aria-hidden="true"></svg>
+            </button>
             <ng-template #choices>
-              <tui-data-list #blockTypeList size="s" (keydown.escape)="closeBlockTypes($event, blockTypeButton)">
+              <tui-data-list
+                #blockTypeList
+                class="block-types"
+                size="s"
+                (keydown.escape)="closeBlockTypes($event, blockTypeButton)"
+              >
                 @for (item of blockTypes(); track item.key) {
                   <button
                     tuiOption
                     type="button"
                     [attr.aria-selected]="item.key === current.key"
                     (click)="changeBlockType(item)"
-                  >{{ item.label }}</button>
+                  >
+                    <svg [lucideIcon]="item.icon" size="16" aria-hidden="true"></svg>
+                    {{ item.label }}
+                  </button>
                 }
               </tui-data-list>
             </ng-template>
+          }
+          @for (control of controls(); track control.key; let first = $first) {
+            <button
+              tuiIconButton
+              type="button"
+              size="xs"
+              [attr.tabindex]="first && !blockType() ? 0 : -1"
+              [appearance]="control.active ? 'secondary-grayscale' : 'flat-grayscale'"
+              [attr.aria-label]="control.label"
+              [attr.aria-pressed]="control.active"
+              [title]="control.label"
+              (click)="toggle(control.key)"
+            >
+              <svg [lucideIcon]="control.icon" size="16" aria-hidden="true"></svg>
+            </button>
           }
         </div>
       </ng-template>
@@ -142,6 +164,7 @@ export class FormattingToolbar {
     return getDefaultBlockTypeItems(editor).map((item) => ({
       ...item,
       label: editor.dictionary.slash_menu[item.key].title,
+      icon: blockTypeIcons[item.key],
     }));
   });
   protected readonly blockType = computed(() => {
