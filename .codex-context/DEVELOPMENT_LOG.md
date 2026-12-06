@@ -360,3 +360,24 @@
 - Installed the fresh library tarball with adapter `0.1.9` in a clean Angular
   consumer using strict npm peer resolution. The production build, package-root
   import in Node, and link editing and removal smoke test in Chrome passed.
+- Completed task 12. Verified read-only transitions, custom schemas and
+  disabled extensions, editor isolation and replacement, focus handoffs,
+  scroll and dialog placement, and both Taiga themes. With the suggestion,
+  formatting, link toolbar, and selection highlight extensions disabled,
+  the editor accepts plain text and a neighboring editor still opens the
+  slash menu.
+- Fixed the block type dropdown's intermittent Escape and focus failures.
+  The toolbar and list now register with the editor when their views bind,
+  and Escape closes the list through Taiga's dropdown API. The library and
+  production browser fixture built successfully. All 35 Playwright scenarios
+  and 30 additional runs of the block type selection scenario passed in
+  Chrome 158.0.8127.108 on Windows.
+- Installed the new tarball in a clean Angular consumer with strict npm peer
+  resolution and checked that its installed bundle matched the build. The
+  production build, package-root import in Node, and Chrome smoke tests for
+  dropdown focus and link actions passed.
+- Gave the formatting portal directive and the slash menu panel their own
+  source files and recorded the file layout convention in `AGENTS.md`.
+  The library and production browser fixture built successfully. The public
+  bundle imported in Node with its expected export, and all 35 Playwright
+  scenarios passed in Chrome.

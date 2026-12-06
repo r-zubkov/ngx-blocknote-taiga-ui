@@ -204,7 +204,11 @@ placeholder text.
   inset to keep option labels clear of the scrollbar. Pointer activation
   preserves editor focus. Keyboard users can move from the button into the
   list with the arrow keys.
-  The list is registered as a separate portal owned by the active editor.
+  The toolbar and list register with the active editor as their views are
+  created, so BlockNote recognizes focus on the first keyboard interaction.
+  Escape closes the list through `TuiDropdownOpen.toggle(false)`, which lets
+  Taiga return focus from an option to the trigger. Escape from the editor
+  closes a pointer-opened list while keeping the editor focused.
   The create-link form uses a separate Taiga dropdown anchored to the link
   button and prefers placement below the toolbar. The second portal is
   registered to the same editor.

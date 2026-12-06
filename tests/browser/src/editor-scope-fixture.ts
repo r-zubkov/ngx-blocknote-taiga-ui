@@ -144,6 +144,11 @@ class ScopeProbe {
         <ngx-blocknote [editor]="editor"><ngx-blocknote-taiga-ui /></ngx-blocknote>
       </section>
     }
+    @if (withoutUiExtensions(); as editor) {
+      <section aria-label="Editor without UI extensions">
+        <ngx-blocknote [editor]="editor"><ngx-blocknote-taiga-ui /></ngx-blocknote>
+      </section>
+    }
     <button type="button" (mousedown)="$event.preventDefault()" (click)="replaceFirst()">
       Replace first editor
     </button>
@@ -154,6 +159,7 @@ class ScopeProbe {
     <button type="button" (click)="showRetired()">Mount retired editor</button>
     <button type="button" (click)="showHeadingOnly()">Mount heading-only editor</button>
     <button type="button" (click)="showCallout()">Mount custom block editor</button>
+    <button type="button" (click)="showWithoutUiExtensions()">Mount editor without UI extensions</button>
     <button type="button" (click)="selectAndOpenLink()">Select first document and press Ctrl+K</button>
     <button type="button" (mousedown)="$event.preventDefault()" (click)="readTriggerState()">
       Read trigger state
@@ -177,6 +183,7 @@ export class EditorScopeFixture {
     BlockNoteEditor<Pick<DefaultBlockSchema, 'paragraph'> & { callout: typeof calloutConfig }> | undefined
   >(undefined);
   protected readonly showUi = signal(true);
+  protected readonly withoutUiExtensions = signal<BlockNoteEditor | undefined>(undefined);
   protected readonly firstEditable = signal(true);
   protected readonly triggerState = signal('');
   private previous: BlockNoteEditor | undefined;
@@ -241,6 +248,16 @@ export class EditorScopeFixture {
         },
       }),
       initialContent: [{ id: 'callout', type: 'callout', content: 'Editable callout' }],
+    }));
+  }
+
+  protected showWithoutUiExtensions(): void {
+    this.withoutUiExtensions.set(BlockNoteEditor.create({
+      disableExtensions: ['suggestionMenu', 'formattingToolbar', 'linkToolbar', 'showSelection'],
+      initialContent: [{
+        type: 'paragraph',
+        content: ['Read the ', { type: 'link', href: 'https://example.com', content: 'guide' }],
+      }],
     }));
   }
 

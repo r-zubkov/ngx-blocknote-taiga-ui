@@ -26,6 +26,8 @@
   toolbar. The button shows the first selected block's type with an icon and
   label. Its dropdown shows an icon for each type supported by the editor
   schema. Undo a conversion across multiple blocks in one step.
+  Escape closes the list and keeps focus in the editor after a pointer open,
+  or returns focus to the type button when navigating the options.
 - Select text and choose **Create link** or press `Ctrl+K` (`Cmd+K` on Mac).
   The URL field opens below the toolbar. Press Enter to link the selection,
   or press Escape or click outside to dismiss. Addresses without a scheme

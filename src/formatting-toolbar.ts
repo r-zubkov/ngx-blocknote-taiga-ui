@@ -33,11 +33,12 @@ import {TuiButton} from '@taiga-ui/core/components/button';
 import {TuiDataList} from '@taiga-ui/core/components/data-list';
 import {TuiInputDirective} from '@taiga-ui/core/components/input';
 import {TuiTextfieldComponent, TuiTextfieldOptionsDirective} from '@taiga-ui/core/components/textfield';
-import {TuiDropdown} from '@taiga-ui/core/portals/dropdown';
+import {TuiDropdown, TuiDropdownOpen} from '@taiga-ui/core/portals/dropdown';
 import {TUI_ANCHOR_SUPPORT} from '@taiga-ui/core/tokens';
 import {blockTypeIcons} from './block-type-icons';
 import {clipAnchor} from './clip-anchor';
 import {EditorUiScope} from './editor-ui-scope';
+import {FormattingPortal} from './formatting-portal';
 import {normalizeLinkUrl} from './link-url';
 import {toolbarFormStyles} from './toolbar-form-styles';
 
@@ -54,7 +55,7 @@ const linkHighlight = 'ngx-blocknote-taiga-create-link';
 
 @Component({
   selector: 'ngx-blocknote-taiga-formatting-toolbar',
-  imports: [LucideChevronDown, LucideDynamicIcon, LucideLink, TuiButton, TuiDataList,
+  imports: [FormattingPortal, LucideChevronDown, LucideDynamicIcon, LucideLink, TuiButton, TuiDataList,
     TuiDropdown, TuiInputDirective, TuiTextfieldComponent, TuiTextfieldOptionsDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{provide: TUI_ANCHOR_SUPPORT, useValue: false}],
@@ -91,6 +92,7 @@ const linkHighlight = 'ngx-blocknote-taiga-create-link';
       <ng-template #panel>
         <div
           #toolbar
+          [formattingPortal]="activeEditor()"
           role="toolbar"
           aria-label="Text formatting"
           aria-keyshortcuts="Alt+F10"
@@ -114,10 +116,10 @@ const linkHighlight = 'ngx-blocknote-taiga-create-link';
             </button>
             <ng-template #choices>
               <tui-data-list
-                #blockTypeList
+                [formattingPortal]="activeEditor()"
                 class="block-types"
                 size="s"
-                (keydown.escape)="closeBlockTypes($event, blockTypeButton)"
+                (keydown.escape)="closeBlockTypes($event)"
               >
                 @for (item of blockTypes(); track item.key) {
                   <button
@@ -188,10 +190,10 @@ const linkHighlight = 'ngx-blocknote-taiga-create-link';
   `,
 })
 export class FormattingToolbar {
-  private readonly activeEditor = injectBlockNoteEditor();
+  protected readonly activeEditor = injectBlockNoteEditor();
   private readonly scope = inject(EditorUiScope);
   private readonly toolbar = viewChild<ElementRef<HTMLElement>>('toolbar');
-  private readonly blockTypeList = viewChild('blockTypeList', {read: ElementRef<HTMLElement>});
+  private readonly blockTypeDropdown = viewChild('blockTypeButton', {read: TuiDropdownOpen});
   private readonly readVisibility = signal<(() => boolean) | undefined>(undefined);
   private readonly revision = signal(0);
   private readonly linkButton = viewChild<ElementRef<HTMLButtonElement>>('linkButton');
@@ -314,27 +316,6 @@ export class FormattingToolbar {
         tree.removeEventListener('scroll', updateAnchor, true);
         win.removeEventListener('resize', updateAnchor);
       });
-    });
-
-    afterRenderEffect((onCleanup) => {
-      const editor = this.activeEditor();
-      const root = editor.domElement;
-      const toolbar = this.toolbar()?.nativeElement;
-      if (!root || !toolbar || !this.scope.injectorFor(editor)) {
-        return;
-      }
-
-      editor.registerPortalElement(toolbar);
-      onCleanup(() => editor.unregisterPortalElement(toolbar));
-    });
-
-    afterRenderEffect((onCleanup) => {
-      const editor = this.activeEditor();
-      const list = this.blockTypeList()?.nativeElement;
-      if (list && this.scope.injectorFor(editor)) {
-        editor.registerPortalElement(list);
-        onCleanup(() => editor.unregisterPortalElement(list));
-      }
     });
 
     afterRenderEffect(() => {
@@ -511,11 +492,10 @@ export class FormattingToolbar {
     });
   }
 
-  protected closeBlockTypes(event: Event, button?: HTMLElement): void {
+  protected closeBlockTypes(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
-    button?.focus({preventScroll: true});
-    this.blockTypesOpen.set(false);
+    this.blockTypeDropdown()?.toggle(false);
   }
 
   protected navigate(event: KeyboardEvent, toolbar: HTMLElement): void {

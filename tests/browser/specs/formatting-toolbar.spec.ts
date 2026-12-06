@@ -38,6 +38,17 @@ test('shows block type first and renders neutral formatting icons in both themes
   await expect(bold).toHaveAttribute('aria-pressed', 'true');
   await expect(bold).toHaveCSS('color', darkColor);
   await expect(bold).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+  await page.keyboard.press('Alt+F10');
+  await expect(selector).toBeFocused();
+  await page.keyboard.press('Enter');
+  const list = page.getByRole('listbox');
+  await expect(list).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await expect(list.getByRole('option', { name: 'Paragraph', exact: true })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(list).toHaveCount(0);
+  await expect(selector).toBeFocused();
 });
 
 test('formats the same selection by pointer and keyboard', async ({ page }) => {

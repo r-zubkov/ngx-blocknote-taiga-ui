@@ -66,3 +66,38 @@ test('isolates two editors and releases UI resources on replacement and removal'
   await expect(second.getByRole('status')).toHaveText('beta');
   expect(errors).toEqual([]);
 });
+
+test('keeps editing available when UI extensions are disabled', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open editor scope fixture' }).click();
+  await page.getByRole('button', { name: 'Mount editor without UI extensions' }).click();
+  const region = page.getByRole('region', { name: 'Editor without UI extensions' });
+  const editor = region.locator('.bn-editor');
+  const link = editor.getByRole('link', { name: 'guide' });
+
+  await link.hover();
+  await expect(region.locator('ngx-blocknote-taiga-block-side-menu button')).toHaveCount(0);
+  await editor.press('End');
+  await editor.press('ArrowLeft');
+  await expect(page.getByRole('toolbar', { name: 'Link actions' })).toHaveCount(0);
+  await editor.press('Shift+Home');
+  await expect(page.getByRole('toolbar', { name: 'Text formatting' })).toHaveCount(0);
+  await editor.press('Control+k');
+  await expect(page.getByRole('form', { name: 'Create link' })).toHaveCount(0);
+  await expect(editor).toBeFocused();
+
+  await editor.press('Control+End');
+  await editor.press('Enter');
+  await editor.pressSequentially('/plain text');
+  await expect(editor.locator('p').last()).toHaveText('/plain text');
+  await expect(page.locator('ngx-blocknote-taiga-slash-panel')).toHaveCount(0);
+  await expect(editor).toBeFocused();
+
+  const first = page.getByRole('region', { name: 'First editor' }).locator('.bn-editor');
+  await first.press('End');
+  await first.pressSequentially(' /heading');
+  await expect(page.locator('ngx-blocknote-taiga-slash-panel')).toBeVisible();
+  expect(errors).toEqual([]);
+});

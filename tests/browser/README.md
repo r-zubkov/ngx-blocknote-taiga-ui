@@ -45,6 +45,10 @@ while leaving the editor mounted. The Playwright scenario checks two independent
 scopes, trigger removal, listener cleanup on a detached popup, and removal of the
 Taiga popup and its BlockNote portal registration.
 
+Mount the editor without UI extensions to check that disabling the suggestion
+menu, formatting toolbar, link toolbar, and selection highlight leaves text
+editing available. The neighboring editor still opens its slash menu.
+
 Type `/` to open the slash menu. The browser test checks caret tracking while
 typing, filtering by title and alias, editor focus, a read-only transition,
 localization in a paragraph-only schema, and removal on editor replacement.

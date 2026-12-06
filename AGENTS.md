@@ -16,6 +16,10 @@
 - Use standalone OnPush components, strict TypeScript, and signals for view
   state. Preserve the editor's schema types at public boundaries. Scope stores,
   listeners, and portals to the active editor and tear them down on replacement.
+- Give each Angular component, directive, pipe, and service in the library its
+  own kebab-case TypeScript file. Keep small helpers and types beside the
+  declaration that uses them. Import internal declarations directly from their
+  files and reserve `src/public-api.ts` for supported consumer exports.
 - Use Taiga UI components and theme tokens. Verify keyboard interaction, focus,
   and selection in a browser. Keep package imports safe on the server and
   initialize DOM-dependent behavior after browser render.
