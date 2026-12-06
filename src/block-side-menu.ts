@@ -8,7 +8,13 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import {getBlockElementForNode, getNodeById} from '@blocknote/core';
+import {
+  type BlockInfo,
+  type BlockNoteEditor,
+  getBlockElementForNode,
+  getBlockInfoFromNode,
+  getNodeById,
+} from '@blocknote/core';
 import {SideMenuExtension, SuggestionMenu} from '@blocknote/core/extensions';
 import {LucidePlus} from '@lucide/angular';
 import {injectBlockNoteEditor, toBlockNoteSignal} from '@r-zubkov/ngx-blocknote';
@@ -107,9 +113,8 @@ export class BlockSideMenu {
         const view = editor.prosemirrorView;
         const node = getNodeById(id, view.state.doc);
         const block = node && getBlockElementForNode(view, node.posBeforeNode, id);
-        const content = block?.querySelector('.bn-inline-content');
-        const inline = content && content.closest('[data-node-type][data-id]') === block
-          ? content
+        const inline = node && block
+          ? getBlockInlineElement(view, block, getBlockInfoFromNode(node.node, node.posBeforeNode))
           : undefined;
         const updateAnchor = () => {
           const rect = block?.getBoundingClientRect() ?? target.referencePos;
@@ -194,6 +199,26 @@ export class BlockSideMenu {
   private canReuse(block: {content: unknown}): boolean {
     return Array.isArray(block.content) && block.content.length === 0;
   }
+}
+
+function getBlockInlineElement(
+  view: BlockNoteEditor['prosemirrorView'],
+  block: Element,
+  info: BlockInfo,
+): Element | undefined {
+  if (!info.hasContent || (info.contentKind !== 'inline' && info.contentKind !== 'plain') ||
+      !info.content.node.inlineContent) {
+    return undefined;
+  }
+
+  // Use the shallow DOM position at the start of the block's own editable content.
+  const {node, offset} = view.domAtPos(info.contentStart, 0);
+  if (node.nodeType !== 1 || !block.contains(node) ||
+      view.posAtDOM(node, offset) !== info.contentStart) {
+    return undefined;
+  }
+
+  return node as Element;
 }
 
 function getSideMenuAnchor(

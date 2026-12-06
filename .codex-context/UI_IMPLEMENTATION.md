@@ -160,12 +160,28 @@ headings with top padding and blocks that wrap across several lines.
 [Side-menu controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SideMenu/SideMenuController.tsx) ·
 [Block anchor](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/Popovers/BlockPopover.tsx)
 
+To resolve the hovered block's own inline content, use
+`getBlockInfoFromNode(node, posBeforeNode)` and check its `hasContent` and
+`contentKind` fields. On the mounted view, `domAtPos(info.contentStart, 0)`
+maps the start of `block.content` to a DOM position. In the supported versions,
+the returned element is the editable slot for built-in text blocks and custom
+node views with `contentDOM`. Check that the element belongs to the target block
+and that `posAtDOM(node, offset)` maps back to `contentStart`. Keep the block
+rectangle as a fallback when an editable position is unavailable.
+`nodeDOM(info.content.beforePos)` can return a wrapper around the slot.
+`coordsAtPos(info.contentStart, 1)` gives a viewport caret rectangle. Use the
+editable element's rendered line geometry when aligning to the CSS line box.
+[Block information](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/api/getBlockInfoFromPos.ts) ·
+[ProseMirror EditorView](https://prosemirror.net/docs/ref/#view.EditorView)
+
 **Verification.** Exercise both insertion branches, pointer travel onto the
 button, adjacent and nested blocks, a schema without paragraph support, scroll,
 read-only, and replacement. Check the target block, caret, and document text
 before and after executing or dismissing the shared slash menu.
 Check the button position on a wrapped heading and pointer travel from its
-first line into the gutter.
+first line into the gutter. When verifying the content lookup, include a nested
+empty paragraph and a custom node view with an editable slot below a
+non-editable label.
 [Upstream side-menu tests](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/tests/src/end-to-end/sidemenu/sideMenuHover.test.tsx)
 
 ## Other surfaces

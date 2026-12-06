@@ -113,6 +113,26 @@ test('reuses an empty block and resumes typing there after Escape', async ({ pag
   await expect(empty).toHaveText('New text');
 });
 
+test('aligns the add button with the editable slot of a custom Angular block', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open editor scope fixture' }).click();
+  await page.getByRole('button', { name: 'Mount custom block editor' }).click();
+  const region = page.getByRole('region', { name: 'Custom block editor' });
+  const callout = region.locator(`${block}[data-id="callout"]`);
+  const slot = callout.getByText('Editable callout');
+  const add = region.locator(button);
+
+  await slot.hover();
+  await expect(add).toBeVisible();
+  const firstLineCenter = await slot.evaluate((element) =>
+    element.getBoundingClientRect().top + parseFloat(getComputedStyle(element).lineHeight) / 2,
+  );
+  const bounds = (await add.boundingBox())!;
+  const outer = (await callout.boundingBox())!;
+  expect(bounds.y + bounds.height / 2).toBeCloseTo(firstLineCenter, 0);
+  expect(outer.x - (bounds.x + bounds.width)).toBeCloseTo(4, 0);
+});
+
 test('reuses an empty nested block when the schema has no paragraph', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Open editor scope fixture' }).click();

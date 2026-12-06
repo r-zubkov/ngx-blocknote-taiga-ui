@@ -224,3 +224,18 @@
   icons in a Taiga dialog. The packed quick start rendered both icons and
   inserted a heading without requesting SVG files. Its production JavaScript
   grew by 2,975 bytes with gzip compared with the copied icons.
+- Investigated the public ProseMirror mapping for the add button with
+  BlockNote Core 0.57.0, ngx-blocknote 0.1.7, and prosemirror-view 1.44.1.
+  In Chrome, `domAtPos(contentStart, 0)` returned the editable slot for a
+  paragraph, a wrapped heading, both parent and nested paragraphs, a nested
+  empty paragraph, and an Angular callout with a custom `findContentDOM`.
+  `coordsAtPos(contentStart, 1)` matched the first character's vertical
+  bounds in the nonempty cases. The library build and all six side-menu
+  scenarios passed with a temporary replacement for the selector. A
+  separate probe also verified button alignment on the callout. Recorded
+  the proposed lookup in the implementation reference.
+- Implemented the position-based lookup in the side menu for inline and
+  plain-text blocks. Added a Chrome regression test with a custom Angular
+  callout whose non-editable label carries the same CSS class as its editable
+  slot. The button aligns to the slot and keeps the 4 px gap. Both builds, the
+  Node import, and all 25 Chrome scenarios passed.

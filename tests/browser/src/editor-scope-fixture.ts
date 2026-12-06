@@ -5,6 +5,7 @@ import {
   Component,
   DestroyRef,
   DOCUMENT,
+  EnvironmentInjector,
   inject,
   input,
   signal,
@@ -21,6 +22,8 @@ import {
 import { SuggestionMenu } from '@blocknote/core/extensions';
 import { ru } from '@blocknote/core/locales';
 import {
+  type AngularBlockContext,
+  createAngularBlockSpec,
   injectBlockNoteEditor,
   NgxBlockNoteComponent,
   toBlockNoteSignal,
@@ -30,6 +33,22 @@ import { EditorUiScope } from '../../../src/editor-ui-scope';
 import { NgxBlockNoteTaigaUi } from '../../../src/public-api';
 
 const trigger = '@';
+
+const calloutConfig = { type: 'callout', propSchema: {}, content: 'inline' } as const;
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <aside>
+      <!-- Deliberately give the label the same class Core puts on the editable slot. -->
+      <div class="bn-inline-content" contenteditable="false">Callout label</div>
+      <div data-callout-content style="margin-top: 12px; line-height: 36px"></div>
+    </aside>
+  `,
+})
+class CalloutBlock {
+  readonly context = input.required<AngularBlockContext<typeof calloutConfig>>();
+}
 
 @Component({
   selector: 'scope-probe',
@@ -120,6 +139,11 @@ class ScopeProbe {
         <ngx-blocknote [editor]="editor"><ngx-blocknote-taiga-ui /></ngx-blocknote>
       </section>
     }
+    @if (callout(); as editor) {
+      <section aria-label="Custom block editor">
+        <ngx-blocknote [editor]="editor"><ngx-blocknote-taiga-ui /></ngx-blocknote>
+      </section>
+    }
     <button type="button" (mousedown)="$event.preventDefault()" (click)="replaceFirst()">
       Replace first editor
     </button>
@@ -129,6 +153,7 @@ class ScopeProbe {
     <button type="button" (click)="showUi.set(false)">Remove first UI</button>
     <button type="button" (click)="showRetired()">Mount retired editor</button>
     <button type="button" (click)="showHeadingOnly()">Mount heading-only editor</button>
+    <button type="button" (click)="showCallout()">Mount custom block editor</button>
     <button type="button" (mousedown)="$event.preventDefault()" (click)="readTriggerState()">
       Read trigger state
     </button>
@@ -136,6 +161,7 @@ class ScopeProbe {
   `,
 })
 export class EditorScopeFixture {
+  private readonly environmentInjector = inject(EnvironmentInjector);
   protected readonly first = signal<BlockNoteEditor | undefined>(undefined);
   protected readonly second =
     signal<BlockNoteEditor<
@@ -146,6 +172,9 @@ export class EditorScopeFixture {
   protected readonly retired = signal<BlockNoteEditor | undefined>(undefined);
   protected readonly headingOnly =
     signal<BlockNoteEditor<Pick<DefaultBlockSchema, 'heading'>> | undefined>(undefined);
+  protected readonly callout = signal<
+    BlockNoteEditor<Pick<DefaultBlockSchema, 'paragraph'> & { callout: typeof calloutConfig }> | undefined
+  >(undefined);
   protected readonly showUi = signal(true);
   protected readonly firstEditable = signal(true);
   protected readonly triggerState = signal('');
@@ -183,6 +212,22 @@ export class EditorScopeFixture {
         content: 'Parent heading',
         children: [{ type: 'heading', id: 'empty-child' }],
       }],
+    }));
+  }
+
+  protected showCallout(): void {
+    this.callout.set(BlockNoteEditor.create({
+      schema: BlockNoteSchema.create({
+        blockSpecs: {
+          paragraph: defaultBlockSpecs.paragraph,
+          callout: createAngularBlockSpec(calloutConfig, {
+            component: CalloutBlock,
+            environmentInjector: this.environmentInjector,
+            findContentDOM: host => host.querySelector('[data-callout-content]'),
+          }),
+        },
+      }),
+      initialContent: [{ id: 'callout', type: 'callout', content: 'Editable callout' }],
     }));
   }
 

@@ -15,7 +15,8 @@
 - Use the localized `+` button beside a hovered block to open the same command
   menu. It reuses an empty inline block or inserts a paragraph immediately
   after the hovered block. The button aligns with the first line and leaves a
-  small gap before the text. The menu shows Lucide icons, localized
+  small gap before the text. In a custom block, the first line is measured
+  inside its editable content. The menu shows Lucide icons, localized
   descriptions, and available shortcuts.
 - Select text to apply bold, italic, underline, strikethrough, or inline code
   from the floating toolbar. Buttons show the current styles and respect the

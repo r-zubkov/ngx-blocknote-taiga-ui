@@ -156,8 +156,10 @@ surfaces and commands ship with Taiga.
 - **Block side menu.** A Taiga icon button uses the imported Lucide plus
   icon and grayscale appearance. The menu resolves the hovered block
   through BlockNote's `getNodeById()` and `getBlockElementForNode()`.
-  A local helper measures the first-line anchor from the block's own
-  `.bn-inline-content` and falls back to the top of the block. CSS aligns
+  The menu resolves the start of the block's own text with
+  `getBlockInfoFromNode()` and maps it to the editable element using
+  ProseMirror's `domAtPos()`. A local helper measures the first-line anchor
+  from that element and falls back to the top of the block. CSS aligns
   the menu to the anchor using its own size. BlockNote's stored rectangle
   supplies the fallback if the block element is unavailable. A
   `ResizeObserver` refreshes the anchor when the block or inline content
