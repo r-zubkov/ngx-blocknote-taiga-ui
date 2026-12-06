@@ -29,8 +29,8 @@ test('filters schema-aware slash commands at the trigger and keeps focus in the 
   await first.press('End');
   await first.pressSequentially(' /');
   await expect(panel).toBeVisible();
-  await expect(panel.getByRole('option').filter({ hasText: /^Heading 1$/ })).toBeVisible();
-  await expect(panel.getByRole('option').filter({ hasText: /^Bullet List$/ })).toBeAttached();
+  await expect(panel.getByRole('option', { name: 'Heading 1', exact: true })).toBeVisible();
+  await expect(panel.getByRole('option', { name: 'Bullet List', exact: true })).toBeAttached();
   await expect(panel.getByRole('group').first()).toHaveAccessibleName('Headings');
   const firstMenuId = await first.getAttribute('aria-controls');
   expect(firstMenuId).toBeTruthy();
@@ -41,7 +41,7 @@ test('filters schema-aware slash commands at the trigger and keeps focus in the 
   const initialX = (await panel.boundingBox())!.x;
 
   await first.pressSequentially('BULLET');
-  await expect(panel.getByRole('option')).toHaveText(['Bullet List']);
+  await expect(panel.locator('.title')).toHaveText(['Bullet List']);
   expect(await anchor.boundingBox()).toEqual(initialAnchor);
   expect((await panel.boundingBox())!.x).toBeCloseTo(initialX);
 
@@ -49,8 +49,8 @@ test('filters schema-aware slash commands at the trigger and keeps focus in the 
     await first.press('Backspace');
   }
   await first.pressSequentially('ul');
-  await expect(panel.getByRole('option').filter({ hasText: /^Bullet List$/ })).toBeVisible();
-  await expect(panel.getByRole('option').filter({ hasText: /^Paragraph$/ })).toHaveCount(0);
+  await expect(panel.getByRole('option', { name: 'Bullet List', exact: true })).toBeVisible();
+  await expect(panel.getByRole('option', { name: 'Paragraph', exact: true })).toHaveCount(0);
   await first.pressSequentially('zzz');
   await expect(panel.getByRole('status')).toHaveText('No items found');
   await expect(first).toBeFocused();
@@ -70,7 +70,7 @@ test('filters schema-aware slash commands at the trigger and keeps focus in the 
 
   await second.press('End');
   await second.pressSequentially(' /');
-  await expect(panel.getByRole('option')).toHaveText(['Параграф']);
+  await expect(panel.locator('.title')).toHaveText(['Параграф']);
   await expect(panel.getByRole('group')).toHaveAccessibleName('Базовые блоки');
   const secondMenuId = await second.getAttribute('aria-controls');
   expect(secondMenuId).toBeTruthy();
@@ -83,7 +83,7 @@ test('filters schema-aware slash commands at the trigger and keeps focus in the 
   await expect(panel.getByRole('status')).toHaveText('ничего не найдено');
   await first.press('End');
   await first.pressSequentially(' /');
-  await expect(panel.getByRole('option').filter({ hasText: /^Heading 1$/ })).toBeVisible();
+  await expect(panel.getByRole('option', { name: 'Heading 1', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Replace first editor' }).click();
   await expect(panel).toHaveCount(0);
   await page.getByRole('button', { name: 'Mount retired editor' }).click();
@@ -107,12 +107,12 @@ test('preserves consecutive groups and leaves slashes in table cells as text', a
   await page.keyboard.type(' /');
   const groups = panel.getByRole('group');
   await expect(groups.nth(0)).toHaveAccessibleName('Headings');
-  await expect(groups.nth(0).getByRole('option')).toHaveText(['Heading 1', 'Heading 2', 'Heading 3']);
+  await expect(groups.nth(0).locator('.title')).toHaveText(['Heading 1', 'Heading 2', 'Heading 3']);
   await expect(groups.nth(1)).toHaveAccessibleName('Basic blocks');
-  await expect(groups.nth(1).getByRole('option')).toHaveText(['Toggle List', 'Numbered List']);
+  await expect(groups.nth(1).locator('.title')).toHaveText(['Toggle List', 'Numbered List']);
   await expect(groups.nth(2)).toHaveAccessibleName('Headings');
-  await expect(groups.nth(2).getByRole('option')).toHaveText(['Bullet List']);
-  await expect(groups.nth(3).getByRole('option')).toHaveText(['Check List', 'Paragraph']);
+  await expect(groups.nth(2).getByRole('option')).toHaveAccessibleName('Bullet List');
+  await expect(groups.nth(3).locator('.title')).toHaveText(['Check List', 'Paragraph']);
 
   const cell = fixture.getByRole('cell', { name: 'Table cell' });
   await cell.click();
@@ -132,23 +132,23 @@ test('navigates and executes a slash command while keeping the caret ready for t
 
   await editor.press('End');
   await editor.pressSequentially(' /');
-  await expect(active).toHaveText('Heading 1');
+  await expect(active).toHaveAccessibleName('Heading 1');
   await expect(editor).toHaveAttribute('aria-controls', (await listbox.getAttribute('id'))!);
   await expect(editor).toHaveAttribute('aria-expanded', 'true');
   await editor.press('ArrowUp');
   await expect(last).toHaveAttribute('aria-selected', 'true');
   await editor.press('ArrowDown');
-  await expect(active).toHaveText('Heading 1');
+  await expect(active).toHaveAccessibleName('Heading 1');
   await editor.press('PageDown');
   await expect(last).toHaveAttribute('aria-selected', 'true');
   await expect(active).toBeInViewport();
   await editor.press('PageUp');
-  await expect(active).toHaveText('Heading 1');
+  await expect(active).toHaveAccessibleName('Heading 1');
   await editor.press('PageDown');
   await editor.pressSequentially('head');
-  await expect(active).toHaveText('Heading 1');
+  await expect(active).toHaveAccessibleName('Heading 1');
   await editor.press('ArrowDown');
-  await expect(active).toHaveText('Heading 2');
+  await expect(active).toHaveAccessibleName('Heading 2');
   await expect(editor).toHaveAttribute('aria-activedescendant', (await active.getAttribute('id'))!);
   await expect(editor).toBeFocused();
   await editor.press('Enter');
@@ -234,7 +234,7 @@ test('tracks the slash trigger on both scroll axes and hides when clipped', asyn
     await page.keyboard.press('ArrowRight');
   }
   await page.keyboard.type(' /bullet');
-  await expect(panel.getByRole('option')).toHaveText(['Bullet List']);
+  await expect(panel.locator('.title')).toHaveText(['Bullet List']);
   const before = await box(anchor);
   const popup = await box(panel);
 

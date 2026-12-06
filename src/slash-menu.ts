@@ -19,7 +19,26 @@ import {
   SuggestionMenu,
   type SuggestionMenuState,
 } from '@blocknote/core/extensions';
+import {
+  LucideDynamicIcon,
+  LucideHeading1,
+  LucideHeading2,
+  LucideHeading3,
+  LucideHeading4,
+  LucideHeading5,
+  LucideHeading6,
+  LucideList,
+  LucideListChecks,
+  LucideListCollapse,
+  LucideListOrdered,
+  LucideListTree,
+  LucidePilcrow,
+  type LucideIconData,
+} from '@lucide/angular';
 import {injectBlockNoteEditor, toBlockNoteSignal} from '@r-zubkov/ngx-blocknote';
+import {TuiCell} from '@taiga-ui/core/components/cell';
+import {TuiTitle} from '@taiga-ui/core/components/title';
+import {TuiAppearance} from '@taiga-ui/core/directives/appearance';
 import {TuiDropdown} from '@taiga-ui/core/portals/dropdown';
 import {TUI_ANCHOR_SUPPORT} from '@taiga-ui/core/tokens';
 import {clipAnchor} from './clip-anchor';
@@ -27,40 +46,72 @@ import {EditorUiScope} from './editor-ui-scope';
 
 const trigger = '/';
 let nextMenuId = 0;
-const commandKeys = new Set<DefaultSuggestionItem['key']>([
-  'paragraph', 'heading', 'heading_2', 'heading_3', 'heading_4', 'heading_5',
-  'heading_6', 'numbered_list', 'bullet_list', 'check_list', 'toggle_list',
-  'toggle_heading', 'toggle_heading_2', 'toggle_heading_3',
-]);
+const commandIcons: Partial<Record<DefaultSuggestionItem['key'], LucideIconData>> = {
+  paragraph: LucidePilcrow.icon,
+  heading: LucideHeading1.icon,
+  heading_2: LucideHeading2.icon,
+  heading_3: LucideHeading3.icon,
+  heading_4: LucideHeading4.icon,
+  heading_5: LucideHeading5.icon,
+  heading_6: LucideHeading6.icon,
+  numbered_list: LucideListOrdered.icon,
+  bullet_list: LucideList.icon,
+  check_list: LucideListChecks.icon,
+  toggle_list: LucideListTree.icon,
+  toggle_heading: LucideListCollapse.icon,
+  toggle_heading_2: LucideListCollapse.icon,
+  toggle_heading_3: LucideListCollapse.icon,
+};
 
 @Component({
   selector: 'ngx-blocknote-taiga-slash-panel',
+  imports: [LucideDynamicIcon, TuiAppearance, TuiCell, TuiTitle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: block;
       box-sizing: border-box;
-      inline-size: min(18rem, calc(100vw - 1rem));
+      inline-size: min(22rem, calc(100vw - 1rem));
       padding: 0.375rem;
       font: var(--tui-typography-body-m);
       color: var(--tui-text-primary);
-    }
-
-    .group, .empty, li {
-      padding: 0.375rem 0.625rem;
+      container-type: inline-size;
     }
 
     .group, .empty {
+      padding: 0.375rem 0.75rem;
       color: var(--tui-text-secondary);
     }
 
+    .group {
+      font: var(--tui-typography-ui-s);
+    }
+
     li {
-      border-radius: var(--tui-radius-s);
       cursor: pointer;
     }
 
-    li:hover, li[aria-selected="true"] {
-      background: var(--tui-background-neutral-1-hover);
+    .command-icon {
+      flex-shrink: 0;
+    }
+
+    [tuiTitle] {
+      overflow-wrap: anywhere;
+    }
+
+    kbd {
+      color: var(--tui-text-secondary);
+      background: var(--tui-background-neutral-1);
+      border-radius: var(--tui-radius-xs);
+      padding: 0.125rem 0.375rem;
+      font: var(--tui-typography-ui-xs);
+      white-space: nowrap;
+    }
+
+    @container (width < 17rem) {
+      span[tuiAccessories] {
+        display: none;
+      }
     }
 
     ul {
@@ -77,12 +128,30 @@ const commandKeys = new Set<DefaultSuggestionItem['key']>([
         }
         <ul role="group" [attr.aria-label]="group.label || null">
           @for (item of group.items; track item.key) {
+            @let id = menuId() + '-' + item.key;
             <li
+              class="tui-interactive"
+              tuiCell="m"
+              tuiAppearance="flat-grayscale"
               role="option"
-              [id]="menuId() + '-' + item.key"
+              [id]="id"
+              [tuiAppearanceState]="item === activeItem() ? 'hover' : null"
+              [attr.aria-labelledby]="id + '-title'"
+              [attr.aria-describedby]="item.subtext ? id + '-description' : null"
               [attr.aria-selected]="item === activeItem()"
               (click)="pick.emit(item)"
-            >{{ item.title }}</li>
+            >
+              <svg class="command-icon" [lucideIcon]="icons[item.key] ?? null" aria-hidden="true"></svg>
+              <span tuiTitle>
+                <span class="title" [id]="id + '-title'">{{ item.title }}</span>
+                @if (item.subtext) {
+                  <span tuiSubtitle [id]="id + '-description'">{{ item.subtext }}</span>
+                }
+              </span>
+              @if (item.badge) {
+                <span tuiAccessories><kbd>{{ item.badge }}</kbd></span>
+              }
+            </li>
           }
         </ul>
       }
@@ -98,6 +167,7 @@ class SlashMenuPanel {
   readonly menuId = input.required<string>();
   readonly activeItem = input<DefaultSuggestionItem>();
   readonly pick = output<DefaultSuggestionItem>();
+  protected readonly icons = commandIcons;
   protected readonly groups = computed(() => {
     const groups: {label: string | undefined; items: DefaultSuggestionItem[]}[] = [];
     for (const item of this.items()) {
@@ -249,7 +319,7 @@ export class SlashMenu {
         close();
       });
 
-      const commands = getDefaultSlashMenuItems(editor).filter(({key}) => commandKeys.has(key));
+      const commands = getDefaultSlashMenuItems(editor).filter(({key}) => key in commandIcons);
       const state = toBlockNoteSignal(extension.store, {
         injector,
         selector: (value) => value?.show && value.triggerCharacter === trigger ? value : undefined,

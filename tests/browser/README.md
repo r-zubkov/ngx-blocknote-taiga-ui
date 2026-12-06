@@ -1,8 +1,8 @@
 # Editor integration fixture
 
-This standalone Angular application imports `NgxBlockNoteEditor` and
-`NgxBlockNoteTaigaView` from `@r-zubkov/ngx-blocknote-taiga-ui` and mounts the
-editor inside Taiga UI's `<tui-root>`. It uses the dependency versions in the
+This standalone Angular application creates a `BlockNoteEditor` from Core and
+projects `<ngx-blocknote-taiga-ui>` into the adapter's `<ngx-blocknote>` inside
+Taiga UI's `<tui-root>`. It uses the dependency versions in the
 [architecture baseline](../../.codex-context/ARCHITECTURE.md#dependency-baseline)
 and loads the editor stylesheet from `@blocknote/core`. Change detection uses
 Angular 22's zoneless default.
@@ -17,7 +17,7 @@ pnpm test
 ```
 
 The test starts the app on port 4310 and checks keyboard input, slash command
-execution, forwarded document changes, BlockNote and Taiga CSS, and the
+execution, document change events, BlockNote and Taiga CSS, and the
 absence of Zone.js.
 Set `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` to use an installed Google Chrome.
 Use `pnpm start` to open the fixture for manual testing.

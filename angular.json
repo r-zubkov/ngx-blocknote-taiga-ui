@@ -16,6 +16,7 @@
           "options": {
             "outputPath": "dist/ngx-blocknote-taiga-ui",
             "tsConfig": "tsconfig.lib.json",
+            "allowedNonPeerDependencies": ["^@lucide/angular$"],
             "assets": [
               {
                 "glob": "LICENSE",

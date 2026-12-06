@@ -16,8 +16,11 @@
   "peerDependencies": {
     "@angular/core": ">=22.0.0",
     "@blocknote/core": ">=0.57.0 <0.58.0",
-    "@r-zubkov/ngx-blocknote": "^0.1.6",
+    "@r-zubkov/ngx-blocknote": "^0.1.7",
     "@taiga-ui/core": "^5.35.0"
+  },
+  "dependencies": {
+    "@lucide/angular": "1.88.0"
   },
   "devDependencies": {
     "@angular/build": "22.3.0",
@@ -27,7 +30,7 @@
     "@angular/compiler-cli": "22.3.2",
     "@angular/core": "22.3.2",
     "@blocknote/core": "0.57.0",
-    "@r-zubkov/ngx-blocknote": "0.1.6",
+    "@r-zubkov/ngx-blocknote": "0.1.7",
     "@taiga-ui/core": "5.35.0",
     "rxjs": "7.8.2",
     "tslib": "2.9.1",

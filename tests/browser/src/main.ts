@@ -7,24 +7,28 @@ import {
 } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { NgxBlockNoteEditor, NgxBlockNoteTaigaView } from '@r-zubkov/ngx-blocknote-taiga-ui';
+import { BlockNoteEditor } from '@blocknote/core';
+import { NgxBlockNoteComponent } from '@r-zubkov/ngx-blocknote';
+import { NgxBlockNoteTaigaUi } from '@r-zubkov/ngx-blocknote-taiga-ui';
 import { provideTaiga, TuiDialog, TuiRoot } from '@taiga-ui/core';
 import { EditorScopeFixture } from './editor-scope-fixture';
 import { PlacementFixture } from './placement-fixture';
 
 @Component({
   selector: 'integration-app',
-  imports: [EditorScopeFixture, NgxBlockNoteTaigaView, PlacementFixture, TuiDialog, TuiRoot],
+  imports: [EditorScopeFixture, NgxBlockNoteComponent, NgxBlockNoteTaigaUi, PlacementFixture, TuiDialog, TuiRoot],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <tui-root>
       <main>
         <h1>Editor integration</h1>
         @if (editor(); as editor) {
-          <ngx-blocknote-taiga-view
+          <ngx-blocknote
             [editor]="editor"
             (contentChange)="markdown.set($event.editor.blocksToMarkdownLossy())"
-          />
+          >
+            <ngx-blocknote-taiga-ui />
+          </ngx-blocknote>
         }
         <output aria-label="Document markdown">{{ markdown() }}</output>
         <button type="button" (click)="showPlacement.set(true)">Open placement fixture</button>
@@ -47,13 +51,13 @@ class IntegrationApp {
   protected readonly showPlacement = signal(false);
   protected readonly showScope = signal(false);
   protected readonly dialog = signal(false);
-  protected readonly editor = signal<NgxBlockNoteEditor | null>(null);
+  protected readonly editor = signal<BlockNoteEditor | null>(null);
   protected readonly markdown = signal('');
 
   constructor() {
     afterNextRender(() => {
       this.editor.set(
-        NgxBlockNoteEditor.create({
+        BlockNoteEditor.create({
           initialContent: [{ type: 'paragraph', content: 'Editable document' }],
         }),
       );

@@ -8,9 +8,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { BlockNoteEditor } from '@blocknote/core';
 import { SideMenuExtension } from '@blocknote/core/extensions';
 import { en } from '@blocknote/core/locales';
-import { NgxBlockNoteComponent, NgxBlockNoteEditor } from '@r-zubkov/ngx-blocknote';
+import { NgxBlockNoteComponent } from '@r-zubkov/ngx-blocknote';
 import { TuiDropdown, tuiScrollbarOptionsProvider } from '@taiga-ui/core';
 import { TUI_ANCHOR_SUPPORT } from '@taiga-ui/core/tokens';
 import { NgxBlockNoteTaigaUi } from '../../../src/public-api';
@@ -92,7 +93,7 @@ export class PlacementFixture {
   private frame = 0;
 
   protected readonly kinds: readonly Anchor[] = ['Caret', 'Block', 'Selection'];
-  protected readonly editor = signal<NgxBlockNoteEditor | null>(null);
+  protected readonly editor = signal<BlockNoteEditor | null>(null);
   protected readonly mode = signal<Anchor | null>(null);
   protected readonly rect = signal<DOMRect | null>(null, {
     equal: (a, b) =>
@@ -103,7 +104,7 @@ export class PlacementFixture {
   constructor() {
     afterNextRender(() => {
       this.editor.set(
-        NgxBlockNoteEditor.create({
+        BlockNoteEditor.create({
           dictionary: {
             ...en,
             slash_menu: {
@@ -151,7 +152,7 @@ export class PlacementFixture {
     this.frame = requestAnimationFrame(() => this.measure());
   }
 
-  private readAnchor(mode: Anchor, editor: NgxBlockNoteEditor, root: HTMLElement): DOMRect | null {
+  private readAnchor(mode: Anchor, editor: BlockNoteEditor, root: HTMLElement): DOMRect | null {
     if (mode === 'Block') {
       const state = editor.getExtension(SideMenuExtension)?.store.state;
       if (!state?.show) {

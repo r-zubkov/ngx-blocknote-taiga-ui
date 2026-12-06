@@ -2,9 +2,9 @@
 
 Taiga UI toolbars and menus for Angular apps using
 [`@r-zubkov/ngx-blocknote`](https://github.com/r-zubkov/ngx-blocknote).
-The app supplies its BlockNote editor. The library mounts it with the Taiga UI
-slash menu. Type `/` or hover a block and use its `+` button to open the menu.
-Block actions, formatting, and link editing are on the development plan.
+The app creates the editor, `ngx-blocknote` mounts it, and this package adds
+the Taiga UI menus and toolbars. Type `/` or hover a block and use its `+`
+button to open the command menu.
 
 The Angular library lives at the repository root, with source under `src/`. The
 [UI scope](docs/ui-scope.md) and [development plan](.codex-context/DEVELOPMENT_PLAN.md)
@@ -14,22 +14,23 @@ describe the upcoming editor integration.
 
 | Angular  | `@r-zubkov/ngx-blocknote` | `@blocknote/core` | taiga ui |
 | -------- | ------------------------- | ----------------- | -------- |
-| `22.3.2` | `0.1.6`                   | `0.57.0`          | `5.35.0` |
+| `22.3.2` | `0.1.7`                   | `0.57.0`          | `5.35.0` |
 
 These versions form the editor integration baseline. The declared peer ranges
-are Angular `>=22.0.0`, `@r-zubkov/ngx-blocknote` `^0.1.6`, BlockNote core
+are Angular `>=22.0.0`, `@r-zubkov/ngx-blocknote` `^0.1.7`, BlockNote core
 `>=0.57.0 <0.58.0`, and Taiga UI core `^5.35.0`. Consumer verification will
 cover the Angular 22 minimum.
 
 ## Quick start
 
-For a local install, run `pnpm build` and `npm pack ./dist/ngx-blocknote-taiga-ui`
-from this repository. In your Angular app, install the tarball alongside
-the supporting packages at the listed compatibility versions.
+After the first release, install the package in your Angular app:
 
 ```sh
-pnpm add ./r-zubkov-ngx-blocknote-taiga-ui-0.1.0.tgz @r-zubkov/ngx-blocknote@0.1.6 @blocknote/core@0.57.0 @taiga-ui/core@5.35.0 @taiga-ui/styles@5.35.0
+npm i @r-zubkov/ngx-blocknote-taiga-ui
 ```
+
+The package is awaiting its first npm release. To try it now, see
+[Install from source](#install-from-source).
 
 Load both stylesheets globally.
 
@@ -38,34 +39,39 @@ Load both stylesheets globally.
 @import '@blocknote/core/style.css';
 ```
 
-Create an editor with `NgxBlockNoteEditor.create()` and render it with the
-`NgxBlockNoteTaigaView` component. If the app already has an editor instance,
-import the view and pass that instance to `[editor]`.
+The add button and command menu use Lucide icons with no app-level asset setup.
+
+Create an editor with `BlockNoteEditor.create()` from `@blocknote/core`, pass
+it to `<ngx-blocknote>`, and project `<ngx-blocknote-taiga-ui>` inside it.
 
 ```ts
 import {afterNextRender, ChangeDetectionStrategy, Component, signal} from '@angular/core';
 import {bootstrapApplication} from '@angular/platform-browser';
 import {provideRouter} from '@angular/router';
+import {BlockNoteEditor} from '@blocknote/core';
+import {NgxBlockNoteComponent} from '@r-zubkov/ngx-blocknote';
+import {NgxBlockNoteTaigaUi} from '@r-zubkov/ngx-blocknote-taiga-ui';
 import {provideTaiga, TuiRoot} from '@taiga-ui/core';
-import {NgxBlockNoteEditor, NgxBlockNoteTaigaView} from '@r-zubkov/ngx-blocknote-taiga-ui';
 
 @Component({
   selector: 'app-root',
-  imports: [TuiRoot, NgxBlockNoteTaigaView],
+  imports: [TuiRoot, NgxBlockNoteComponent, NgxBlockNoteTaigaUi],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <tui-root>
       @if (editor(); as instance) {
-        <ngx-blocknote-taiga-view [editor]="instance" />
+        <ngx-blocknote [editor]="instance">
+          <ngx-blocknote-taiga-ui />
+        </ngx-blocknote>
       }
     </tui-root>
   `,
 })
 export class App {
-  protected readonly editor = signal<NgxBlockNoteEditor | null>(null);
+  protected readonly editor = signal<BlockNoteEditor | null>(null);
 
   constructor() {
-    afterNextRender(() => this.editor.set(NgxBlockNoteEditor.create()));
+    afterNextRender(() => this.editor.set(BlockNoteEditor.create()));
   }
 }
 
@@ -78,10 +84,10 @@ The example disables Taiga's font scaling to avoid a Chrome startup error
 observed in the browser fixture. Use your existing router configuration if
 the app already has one.
 
-The component accepts `[editable]` and forwards the adapter's
-`(contentChange)`, `(selectionChange)`, and `(focusChange)` events. The package
-also re-exports the editor factory, editor options, `PartialBlock`, and the
-associated event types from `@r-zubkov/ngx-blocknote`.
+Bind `[editable]` and listen to `(contentChange)`, `(selectionChange)`, and
+`(focusChange)` on `<ngx-blocknote>`. For a single component,
+`<ngx-blocknote-taiga-view>` composes the same editor and UI and forwards
+those inputs and events.
 
 Select text to open the formatting toolbar. Press `Alt+F10` to focus it, use
 the arrow keys to choose a style, and press Enter to apply it and return to the
@@ -98,6 +104,20 @@ pnpm build
 ```
 
 The build produces `dist/ngx-blocknote-taiga-ui/`.
+
+### Install from source
+
+After building the library, create a tarball from this repository:
+
+```sh
+npm pack ./dist/ngx-blocknote-taiga-ui
+```
+
+Copy the tarball to your Angular app and install it there:
+
+```sh
+npm i ./r-zubkov-ngx-blocknote-taiga-ui-0.1.0.tgz
+```
 
 - [Editor integration fixture](tests/browser/README.md)
 - [Architecture](.codex-context/ARCHITECTURE.md)

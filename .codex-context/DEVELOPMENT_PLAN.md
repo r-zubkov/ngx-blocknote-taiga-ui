@@ -84,4 +84,4 @@ See the [slash-menu browser spec](../tests/browser/specs/slash-menu.spec.ts),
 
 The test layout and package checks follow the reference project's separation of
 library logic, real-browser fixtures, and a clean packed consumer.
-[ngx-blocknote tests](https://github.com/r-zubkov/ngx-blocknote/tree/v0.1.6/tests)
+[ngx-blocknote tests](https://github.com/r-zubkov/ngx-blocknote/tree/v0.1.7/tests)

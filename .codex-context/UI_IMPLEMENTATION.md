@@ -109,6 +109,14 @@ behavior at viewport edges.
 [Suggestion popover](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/SuggestionMenuPopover.tsx) ·
 [Placement rules](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/suggestionMenuMiddleware.ts)
 
+**Command presentation.** Default core items expose an optional localized
+`subtext` and a platform-formatted shortcut in `badge`. Use the item key to
+associate an icon from the UI library. Keep the title as the option's
+accessible name and expose the description separately when present.
+[Core item type](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/SuggestionMenu/DefaultSuggestionItem.ts) ·
+[Default commands](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/SuggestionMenu/getDefaultSlashMenuItems.ts) ·
+[Mantine suggestion item](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/mantine/src/suggestionMenu/SuggestionMenuItem.tsx)
+
 **Verification.** In an inline block, type `/` and part of a command. Check
 that the menu stays anchored to the trigger and the editor keeps focus. Select
 a command by keyboard and pointer and compare the resulting document and
@@ -141,9 +149,13 @@ paragraph insertion branch against the editor schema, and use
 suggestion extension normally uses the destination block as its reference.
 If the schema has no inline paragraph, keep the button available for an
 empty inline target and omit it where adding a paragraph is unavailable.
+The shared controller uses `getNodeById()` and `getBlockElementForNode()`
+to find the current block element. The side-menu store provides the fallback
+rectangle while the element is unavailable.
 Position the trailing edge of the button next to the block. When a document
 change occurs under the pointer, BlockNote probes just past that edge to
-resolve the target again.
+resolve the target again. Align the button to the first line of text, including
+headings with top padding and blocks that wrap across several lines.
 [Side-menu extension](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/SideMenu/SideMenu.ts) ·
 [Side-menu controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SideMenu/SideMenuController.tsx) ·
 [Block anchor](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/Popovers/BlockPopover.tsx)
@@ -152,6 +164,8 @@ resolve the target again.
 button, adjacent and nested blocks, a schema without paragraph support, scroll,
 read-only, and replacement. Check the target block, caret, and document text
 before and after executing or dismissing the shared slash menu.
+Check the button position on a wrapped heading and pointer travel from its
+first line into the gutter.
 [Upstream side-menu tests](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/tests/src/end-to-end/sidemenu/sideMenuHover.test.tsx)
 
 ## Other surfaces

@@ -1,5 +1,6 @@
 import {ChangeDetectionStrategy, Component, input, output} from '@angular/core';
 import type {
+  BlockNoteEditor,
   BlockSchema,
   DefaultBlockSchema,
   DefaultInlineContentSchema,
@@ -10,7 +11,6 @@ import type {
 import {
   NgxBlockNoteComponent,
   type NgxBlockNoteChangeEvent,
-  type NgxBlockNoteEditor,
   type NgxBlockNoteFocusChangeEvent,
   type NgxBlockNoteSelectionChangeEvent,
 } from '@r-zubkov/ngx-blocknote';
@@ -38,7 +38,7 @@ export class NgxBlockNoteTaigaView<
   I extends InlineContentSchema = DefaultInlineContentSchema,
   S extends StyleSchema = DefaultStyleSchema,
 > {
-  readonly editor = input.required<NgxBlockNoteEditor<B, I, S>>();
+  readonly editor = input.required<BlockNoteEditor<B, I, S>>();
   readonly editable = input<boolean>();
   readonly contentChange = output<NgxBlockNoteChangeEvent<B, I, S>>();
   readonly selectionChange = output<NgxBlockNoteSelectionChangeEvent<B, I, S>>();

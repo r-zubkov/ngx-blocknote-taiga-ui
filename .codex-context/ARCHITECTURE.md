@@ -4,15 +4,15 @@
 
 | Dependency                | Spike version | Basis                                                                                                                                                                                                                                                                                            |
 | ------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Angular framework and CDK | `22.3.2`      | The adapter declares Angular core and common `>=22.0.0`. Use matching Angular framework and CDK versions in the initial consumer. [Adapter manifest](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.6/package.json)                                                                         |
-| `@r-zubkov/ngx-blocknote` | `0.1.6`       | Published Angular Package Format library with a single public entry point. Its declared Node range is `^22.22.3 \|\| ^24.15.0 \|\| >=26.0.0`. [npm metadata](https://registry.npmjs.org/@r-zubkov%2fngx-blocknote/0.1.6)                                                                         |
+| Angular framework and CDK | `22.3.2`      | The adapter declares Angular core and common `>=22.0.0`. Use matching Angular framework and CDK versions in the initial consumer. [Adapter manifest](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.7/package.json)                                                                         |
+| `@r-zubkov/ngx-blocknote` | `0.1.7`       | Published Angular Package Format library with a single public entry point. Its declared Node range is `^22.22.3 \|\| ^24.15.0 \|\| >=26.0.0`. [npm metadata](https://registry.npmjs.org/@r-zubkov%2fngx-blocknote/0.1.7)                                                                         |
 | `@blocknote/core`         | `0.57.0`      | The adapter declares `>=0.57.0 <0.58.0`. The core package publishes extension types and editor styles through explicit entry points. [npm metadata](https://registry.npmjs.org/@blocknote%2fcore/0.57.0)                                                                                         |
 | Taiga UI                  | `5.35.0`      | Taiga UI Core and CDK declare Angular `>=19.0.0`. Use one matching version of the Taiga packages and verify their behavior in a zoneless Angular 22 app. [Core manifest](https://registry.npmjs.org/@taiga-ui%2fcore/5.35.0) · [CDK manifest](https://registry.npmjs.org/@taiga-ui%2fcdk/5.35.0) |
 
 The library declares `@angular/core >=22.0.0` as a peer, and the development setup
 pins the development framework to `22.3.2`.
 
-The matrix records the integration baseline as of 2026-12-05. The
+The matrix records the integration baseline as of 2026-12-06. The
 [browser fixture](../tests/browser/README.md) builds and edits a document with
 these versions in Chrome. It uses `provideTaiga()` and `provideRouter([])`
 because Taiga's dialog close handling subscribes to router events. The packed
@@ -20,31 +20,31 @@ consumer and peer-boundary checks will determine the ranges to publish.
 
 ## Editor and UI ownership
 
-- The application creates its editor through `NgxBlockNoteEditor`, the
-  adapter's re-export of `BlockNoteEditor`, with its schema, extensions,
-  dictionary, and optional upload callback. The adapter also exports the
-  `NgxBlockNoteEditorOptions` and `PartialBlock` types. BlockNote owns the
-  document, selection, history, and editing commands.
+- The application creates its editor through `BlockNoteEditor.create()`
+  from `@blocknote/core`, with its schema, extensions, dictionary, and
+  optional upload callback. BlockNote owns the document, selection, history,
+  and editing commands.
 - `<ngx-blocknote>` mounts the caller's editor and projects Angular children
   beside the editor's DOM mount. It exposes `[editable]`, content, selection,
   and focus events. `injectBlockNoteEditor()` gives a projected child access to
-  the current editor. [Adapter usage guide](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.6/docs/usage.md#editor-api)
-- `<ngx-blocknote-taiga-view>` composes the adapter and the Taiga UI host
-  for the standard integration. It forwards editability and editor events
-  with the supplied editor's schema types. The package root re-exports the
-  adapter's editor factory and types for options, partial blocks, and events.
+  the current editor. [Adapter usage guide](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.7/docs/usage.md#editor-api)
 - Project `<ngx-blocknote-taiga-ui>` inside `<ngx-blocknote>` to bind its UI
   to the nearest adapter's active editor. Design opt-outs and typed
   customization after the first working flows. Read public extensions through
   `editor.getExtension()` and invoke commands through the editor or its
   registered extensions.
   [BlockNote 0.57.0 extension exports](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/index.ts)
+- `<ngx-blocknote-taiga-view>` provides the same composition as a convenience.
+  It forwards editability and editor events with the supplied editor's schema types.
 
 ## Upstream reuse
 
-Use the public BlockNote implementation wherever it supplies an operation.
-For example, call `getDefaultSlashMenuItems()` and `filterSuggestionItems()`
-directly. For an accepted suggestion, follow the upstream order of
+Import the editor, schema types, and helpers from `@blocknote/core`, and
+extensions from `@blocknote/core/extensions`. Call editor methods on the
+editor instance. Import Angular components, context, signals, and events
+from `@r-zubkov/ngx-blocknote`.
+
+For an accepted suggestion, follow the upstream order of
 `closeMenu()`, `clearQuery()`, and the item's `onItemClick()`.
 Angular can manage the active item with a signal and render it through Taiga.
 Use the same [behavior and implementation reference](UI_IMPLEMENTATION.md) for
@@ -59,7 +59,7 @@ make the covered source available to recipients under its license.
 [Core manifest](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/package.json) ·
 [React UI manifest](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/package.json) ·
 [Mozilla Public License, sections 1 and 3](https://www.mozilla.org/en-US/MPL/2.0/) ·
-[Angular adapter attribution](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.6/NOTICE)
+[Angular adapter attribution](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.7/NOTICE)
 
 ## State and lifecycle
 
@@ -70,7 +70,7 @@ make the covered source available to recipients under its license.
   through the adapter with the host's schema types and obtain a scope only for
   that editor. Ignore completions from a stale editor. Missing extensions and
   unsupported schema actions suppress their dependent UI.
-  [Adapter store bridge](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.6/src/to-block-note-signal.ts)
+  [Adapter store bridge](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.7/src/to-block-note-signal.ts)
 - Use signals read by standalone OnPush templates so editor updates reach the
   view in zoneless Angular. Use `computed()` for derived UI state such as the
   filtered options. Keep active suggestions, open submenus, and form drafts in
@@ -120,7 +120,7 @@ UI-inclusive focus tracking. Register the overlay subtree for the specific
 editor. The adapter's `(focusChange)` observes the content area, so a blur may
 also mean focus moved into a toolbar.
 [BlockNote editor API](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/editor/BlockNoteEditor.ts) ·
-[Adapter usage guide](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.6/docs/usage.md#editor-api)
+[Adapter usage guide](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.7/docs/usage.md#editor-api)
 
 ## Taiga UI implementation notes
 
@@ -143,15 +143,38 @@ surfaces and commands ship with Taiga.
   Panel teardown restores the editor attributes. Pointer down on listbox rows
   preserves editor focus. The capture listener leaves composing keystrokes to
   the IME. The panel scrolls the active option within Taiga's dropdown.
+  Rows use Taiga Cell, Title, and Appearance. BlockNote supplies the
+  titles, descriptions, and shortcuts. The panel hides shortcut badges when
+  there is too little space for them. Taiga resolves its named icons from image
+  assets. The editor uses individual `@lucide/angular` exports from the same
+  icon set so consumers can install the package without configuring icon assets.
+  The browser fixture checks rendered icons in both the editor and a Taiga dialog.
+  [Taiga icon documentation](https://taiga-ui.dev/components/icon/#bundled)
+  [Lucide Angular documentation](https://lucide.dev/guide/angular)
   [Task 05a](DEVELOPMENT_PLAN.md#slash-menu-parity)
   [Slash component](../src/slash-menu.ts)
-- **Block side menu.** A fixed Taiga icon button sits immediately to the
-  left of the extension's block rectangle. The button uses a text plus glyph,
-  so the consumer needs no additional icon asset. Angular registers the
-  rendered button with BlockNote for pointer travel and focus ownership.
+- **Block side menu.** A Taiga icon button uses the imported Lucide plus
+  icon and grayscale appearance. The menu resolves the hovered block
+  through BlockNote's `getNodeById()` and `getBlockElementForNode()`.
+  A local helper measures the first-line anchor from the block's own
+  `.bn-inline-content` and falls back to the top of the block. CSS aligns
+  the menu to the anchor using its own size. BlockNote's stored rectangle
+  supplies the fallback if the block element is unavailable. A
+  `ResizeObserver` refreshes the anchor when the block or inline content
+  changes size. The fixed placement
+  fits this surface because it uses one side of the block and dismisses
+  on scroll and viewport resize. A browser
+  trial of `tuiDropdownSided` placed the button correctly but moved it from
+  the editor's DOM sequence into Taiga's root popup outlet. Shift+Tab from
+  the following control skipped the add button. Keeping the button by the
+  editor preserves that tab order. Angular registers the positioned menu
+  with BlockNote for pointer travel and focus ownership. Its 4 px padding
+  separates the button from the text and keeps the registered edge at the
+  block boundary for BlockNote's hover probe.
   Ancestor scroll, viewport resize, and read-only transitions dismiss the
   button. The active editor scope owns the store subscription and the
-  rendered button owns its registration and DOM observers.
+  rendered button owns its registration, position updates, and DOM observers.
+  [Tab order and insertion scenarios](../tests/browser/specs/block-side-menu.spec.ts)
   [Task 07](DEVELOPMENT_PLAN.md#2-slash-and-block-insertion)
 - **Formatting toolbar.** A manual Taiga dropdown prefers placement above the
   clipped selection rectangle and uses the same root popup outlet as the

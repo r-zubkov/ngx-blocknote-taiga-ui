@@ -12,7 +12,7 @@ test('edits a styled BlockNote document inside a zoneless Taiga root', async ({ 
   await page.goto('/');
 
   const root = page.locator('tui-root');
-  const editor = root.locator('ngx-blocknote-taiga-view .bn-editor[contenteditable="true"]');
+  const editor = root.locator('ngx-blocknote .bn-editor[contenteditable="true"]');
   await expect(editor).toHaveText('Editable document');
   await expect(editor).toHaveCSS('padding-inline-start', '54px');
   await expect(root).toHaveCSS('--tui-background-base', /\S/);

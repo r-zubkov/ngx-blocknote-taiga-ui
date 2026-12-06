@@ -138,3 +138,89 @@
   The block type checks cover pointer and keyboard selection, Escape, range
   preservation, a restricted schema, read-only and replacement teardown, and
   single-step undo for a multi-block conversion.
+- Aligned the add-block button with the first line of inline blocks and left
+  a gap beside the text. Added command icons, localized descriptions, and
+  BlockNote shortcut badges to the shared slash menu.
+- Verified the library build, production browser fixture build, and a Node
+  import of the library bundle with the Angular compiler. All 23 Playwright
+  scenarios passed against the production fixture in Chrome 158.0.8127.37
+  on Windows. The adjacent-block hover and insertion scenario passed five
+  additional runs. Checked menu presentation in both themes at 420 px and
+  verified that the menu fits and hides shortcut badges at 260 px.
+
+## 2026-12-06
+
+- Adopted Taiga's icon assets, Cell, Title, and Appearance for the add button
+  and slash menu. Documented the consumer's icon asset setup and the project
+  rule to prefer Taiga primitives and use focused libraries for missing
+  capabilities.
+- Tested Taiga's sided dropdown for the add button in Chrome. It aligned the
+  button beside the block but removed it from the editor's tab sequence.
+  Floating UI DOM now positions the button in place and preserves Shift+Tab
+  access. Taiga continues to position the slash dropdown.
+- Verified the library build and the production browser fixture. All 23
+  Playwright scenarios passed in Chrome 158.0.8127.37 on Windows. The browser
+  loaded the stock icons in light and dark themes at 420 px, and the menu fit
+  with shortcuts hidden at 260 px.
+- Installed the tarball in a clean Angular app using the README sample.
+  Verified its production build, package-root import in Node with the Angular
+  compiler, and add-button activation and command selection in Chrome.
+- Added a 4 px gap between the add button and the block text. The registered
+  side-menu element still reaches the block edge. The browser test checks
+  alignment and pointer travel across the gap. The adjacent-block test now
+  hovers visible text in its wide scroll fixture to avoid an incidental
+  horizontal scroll by Playwright. Both builds and all 23 Chrome scenarios
+  passed.
+- Removed Floating UI DOM from the library and fixture. A local helper now
+  measures the first line and a ResizeObserver updates placement. The
+  production JavaScript shrank by 12,696 bytes minified, 4,900 bytes with
+  gzip, and 4,032 bytes with Brotli. Production CSS matched byte for byte.
+- Verified both builds and all 24 Chrome scenarios, including live line-height
+  changes and the 4 px gap inside a Taiga dialog. Installed the tarball in a
+  clean Angular app and verified its production build, Node import, and
+  add-button-to-command flow in Chrome.
+- Bundled the 13 stock SVGs used by the add button and slash menu, published
+  their upstream license, and removed the asset-copy step from the quick
+  start. Each rendering component registers its icons with Taiga so the
+  icons resolve in a dialog as well as in an inline editor.
+- Verified both builds and all 24 Chrome scenarios. Installed the tarball in
+  a clean Angular app without `@taiga-ui/icons` or an asset-copy rule. Verified
+  its Node import, SVG decoding, and add-button-to-command flow without
+  network requests for editor icons.
+- Documented the one-package npm install for the first release and moved
+  tarball instructions to the source install section. The public registry
+  returned 404 for the package. Verified the equivalent one-command tarball
+  install in a clean Angular app with npm's peer resolution, then built the
+  README sample and exercised the add button and slash menu in Chrome.
+- Simplified side-menu positioning. Angular measures the first-line anchor
+  and CSS supplies the size-relative offset. Removed the menu size
+  measurements and observation. Both builds, the Node import, and all 24
+  Chrome scenarios passed.
+- Used one AbortController to release the side menu's scroll and resize
+  listeners on teardown. Both builds, the Node import, and all 24 Chrome
+  scenarios passed, including scroll dismissal and editor replacement.
+- Switched the add button's block lookup to the exported BlockNote helpers
+  `getNodeById()` and `getBlockElementForNode()`. The editor adapter already
+  exposes the editor instance. Both builds, the Node import, and all 24
+  Chrome scenarios passed, including nested blocks and placement in a dialog.
+- Recorded the rule to import standalone BlockNote helpers through the Angular
+  adapter. The published adapter lacks the block lookup exports, so the add
+  button uses rendered block attributes and the side-menu store fallback.
+  Recorded the missing exports for the side menu, slash menu, and block type
+  selector. Both builds, the Node import, and all 24 Chrome scenarios passed.
+- Updated the adapter to `0.1.7` and imported editor APIs and types from
+  BlockNote Core. The quick start and browser fixture now project the Taiga
+  host into the adapter component. The combined view still forwards the
+  adapter's events. The side menu again resolves its block through the
+  public Core helpers and still measures its first line from
+  `.bn-inline-content` when available.
+- Verified both builds, the package-root Node import, and all 24 Chrome
+  scenarios. Installed the tarball in a clean Angular app with npm peer
+  resolution, confirmed adapter `0.1.7`, and exercised the bundled add
+  icon and heading insertion through the README composition in Chrome.
+- Removed the copied SVG registry. The add button and slash menu now import
+  their icons from `@lucide/angular`, which npm installs with the UI package.
+  Verified both builds, the Node import, and all 24 Chrome scenarios, including
+  icons in a Taiga dialog. The packed quick start rendered both icons and
+  inserted a heading without requesting SVG files. Its production JavaScript
+  grew by 2,975 bytes with gzip compared with the copied icons.

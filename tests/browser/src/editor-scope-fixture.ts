@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import {
+  BlockNoteEditor,
   BlockNoteSchema,
   defaultBlockSpecs,
   defaultStyleSpecs,
@@ -22,7 +23,6 @@ import { ru } from '@blocknote/core/locales';
 import {
   injectBlockNoteEditor,
   NgxBlockNoteComponent,
-  NgxBlockNoteEditor,
   toBlockNoteSignal,
 } from '@r-zubkov/ngx-blocknote';
 import { TuiPopupService } from '@taiga-ui/core/portals/popup';
@@ -136,25 +136,25 @@ class ScopeProbe {
   `,
 })
 export class EditorScopeFixture {
-  protected readonly first = signal<NgxBlockNoteEditor | undefined>(undefined);
+  protected readonly first = signal<BlockNoteEditor | undefined>(undefined);
   protected readonly second =
-    signal<NgxBlockNoteEditor<
+    signal<BlockNoteEditor<
       Pick<DefaultBlockSchema, 'paragraph'>,
       DefaultInlineContentSchema,
       Pick<DefaultStyleSchema, 'bold'>
     > | undefined>(undefined);
-  protected readonly retired = signal<NgxBlockNoteEditor | undefined>(undefined);
+  protected readonly retired = signal<BlockNoteEditor | undefined>(undefined);
   protected readonly headingOnly =
-    signal<NgxBlockNoteEditor<Pick<DefaultBlockSchema, 'heading'>> | undefined>(undefined);
+    signal<BlockNoteEditor<Pick<DefaultBlockSchema, 'heading'>> | undefined>(undefined);
   protected readonly showUi = signal(true);
   protected readonly firstEditable = signal(true);
   protected readonly triggerState = signal('');
-  private previous: NgxBlockNoteEditor | undefined;
+  private previous: BlockNoteEditor | undefined;
 
   constructor() {
     afterNextRender(() => {
       this.first.set(this.createEditor('First document'));
-      this.second.set(NgxBlockNoteEditor.create({
+      this.second.set(BlockNoteEditor.create({
         schema: BlockNoteSchema.create({
           blockSpecs: { paragraph: defaultBlockSpecs.paragraph },
           styleSpecs: { bold: defaultStyleSpecs.bold },
@@ -176,7 +176,7 @@ export class EditorScopeFixture {
   }
 
   protected showHeadingOnly(): void {
-    this.headingOnly.set(NgxBlockNoteEditor.create({
+    this.headingOnly.set(BlockNoteEditor.create({
       schema: BlockNoteSchema.create({ blockSpecs: { heading: defaultBlockSpecs.heading } }),
       initialContent: [{
         type: 'heading',
@@ -187,12 +187,12 @@ export class EditorScopeFixture {
   }
 
   protected readTriggerState(): void {
-    const shown = (editor: NgxBlockNoteEditor | undefined) =>
+    const shown = (editor: BlockNoteEditor | undefined) =>
       String(editor?.getExtension(SuggestionMenu)?.shown());
     this.triggerState.set(`First: ${shown(this.first())}, retired: ${shown(this.retired())}`);
   }
 
-  private createEditor(content: string): NgxBlockNoteEditor {
-    return NgxBlockNoteEditor.create({ initialContent: [{ type: 'paragraph', content }] });
+  private createEditor(content: string): BlockNoteEditor {
+    return BlockNoteEditor.create({ initialContent: [{ type: 'paragraph', content }] });
   }
 }

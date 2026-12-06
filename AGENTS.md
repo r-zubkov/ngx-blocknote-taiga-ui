@@ -10,12 +10,21 @@
   [architecture notes](.codex-context/ARCHITECTURE.md#dependency-baseline).
   Use the public adapter and BlockNote APIs and keep React out of the dependency
   graph. Raise missing contracts against the relevant upstream package.
+- Import editor APIs, schema types, and extensions from public BlockNote
+  entry points. Import mounting, signals, and Angular integration APIs from
+  the public `@r-zubkov/ngx-blocknote` entry point.
 - Use standalone OnPush components, strict TypeScript, and signals for view
   state. Preserve the editor's schema types at public boundaries. Scope stores,
   listeners, and portals to the active editor and tear them down on replacement.
 - Use Taiga UI components and theme tokens. Verify keyboard interaction, focus,
   and selection in a browser. Keep package imports safe on the server and
   initialize DOM-dependent behavior after browser render.
+- Prefer Taiga UI's public components, icons, appearance, and positioning APIs
+  for editor surfaces. Use native browser APIs for simple editor-specific
+  placement. When Taiga lacks a broader capability required by BlockNote,
+  use a focused library that provides it.
+  Keep local code focused on editor integration and document the reason for
+  using another library and the browser scenario that verifies the choice.
 - Before implementing or changing an editor UI surface, review its BlockNote
   source and tests at the supported version. Keep the
   [UI implementation reference](.codex-context/UI_IMPLEMENTATION.md) applicable

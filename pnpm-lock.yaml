@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      '@lucide/angular':
+        specifier: 1.88.0
+        version: 1.88.0(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))
     devDependencies:
       '@angular/build':
         specifier: 22.3.0
@@ -30,8 +34,8 @@ importers:
         specifier: 0.57.0
         version: 0.57.0(@types/hast@3.0.5)
       '@r-zubkov/ngx-blocknote':
-        specifier: 0.1.6
-        version: 0.1.6(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@blocknote/core@0.57.0(@types/hast@3.0.5))
+        specifier: 0.1.7
+        version: 0.1.7(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@blocknote/core@0.57.0(@types/hast@3.0.5))
       '@taiga-ui/core':
         specifier: 5.35.0
         version: 5.35.0(464c1be52ca343716a37aba01f5a86fc)
@@ -679,6 +683,12 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@lucide/angular@1.88.0':
+    resolution: {integrity: sha512-4TZ7piTSVwQjYWrVDuLC7sQjfD7/2sortv+QWaOEBTWaEf/M3VkIcjTySNBPSNmcO9mhVntwxnTdU3XwKaKwuw==}
+    peerDependencies:
+      '@angular/common': '>=17.0.0'
+      '@angular/core': '>=17.0.0'
+
   '@modelcontextprotocol/core@2.4.0':
     resolution: {integrity: sha512-z8QBKqdfXLPzkLQuG4xp8hrVEMm1PZ1IgxMN2sMbJiFiAKOWXnAzogXn2W4aqIBlP1ea6U5yiqVquvUNM1Cj6Q==}
     engines: {node: '>=20'}
@@ -1100,8 +1110,8 @@ packages:
     resolution: {integrity: sha512-7FNeNl8NCE7aINx7WXiKQrPYZWC/hvrTsmk6zmxbI7LTXE7hVek/n8AfVgpe2y82zl3w0HvCHN0bVKMBoJcC0w==}
     engines: {node: '>= 10.0.0'}
 
-  '@r-zubkov/ngx-blocknote@0.1.6':
-    resolution: {integrity: sha512-aJQUIpIp8+qN1DacrikT9FgAQgOYKRXtGLrhmNxMoP3oc/6eNzbvaWq8EgKt5uPMhKwGqnfqg0BnW7XWUQLZzQ==}
+  '@r-zubkov/ngx-blocknote@0.1.7':
+    resolution: {integrity: sha512-OOIWTjm8QbeOEdtmsRj8tphFd2aRwNahkvAtdC+58yvHCP1xWKBsAzYJtStQL+gzFj+p/SCzKq5sgETbq5pcNg==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
     peerDependencies:
       '@angular/common': '>=22.0.0'
@@ -3326,6 +3336,12 @@ snapshots:
   '@lmdb/lmdb-win32-x64@3.5.9':
     optional: true
 
+  '@lucide/angular@1.88.0(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))':
+    dependencies:
+      '@angular/common': 22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/core': 22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)
+      tslib: 2.9.1
+
   '@modelcontextprotocol/core@2.4.0':
     dependencies:
       zod: 4.6.7
@@ -3605,7 +3621,7 @@ snapshots:
       '@parcel/watcher-win32-arm64': 2.6.0
       '@parcel/watcher-win32-x64': 2.6.0
 
-  '@r-zubkov/ngx-blocknote@0.1.6(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@blocknote/core@0.57.0(@types/hast@3.0.5))':
+  '@r-zubkov/ngx-blocknote@0.1.7(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@blocknote/core@0.57.0(@types/hast@3.0.5))':
     dependencies:
       '@angular/common': 22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)
       '@angular/core': 22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)
