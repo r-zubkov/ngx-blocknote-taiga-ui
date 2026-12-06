@@ -201,6 +201,25 @@ for additional surfaces.
 | Emoji picker | Open with `:` or the slash command. Filter by the typed query and insert the selected emoji while the editor keeps focus. | Reuse `SuggestionMenu`, `@blocknote/core/emoji-data`, and `insertInlineContent()`. Follow the picker for grid navigation and selection. [Picker controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/EmojiPicker/EmojiPickerController.tsx) · [Inline picker](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/EmojiPicker/InlineEmojiPicker.tsx) |
 | Touch formatting | Keep controls reachable above the software keyboard and preserve the editing selection. | Use the same editor commands as the desktop toolbar. Review the mobile controller's visual viewport, portal, and focus handling on touch devices. [Mobile formatting controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/FormattingToolbar/MobileFormattingToolbarController.tsx) |
 
+### Link creation
+
+For creation, open a URL-only popover from the link button and keep the
+formatting toolbar visible. Submit with Enter and dismiss with Escape or a
+click outside. Show the control for a text selection when the schema
+supports the built-in link mark. Exclude table cell range selections. Offer
+`Ctrl+K` or `Cmd+K` alongside the toolbar button. Prefill an existing URL with
+`getSelectedLinkUrl()`. Use `createLink(url)` without a text argument to add
+the mark to the current selection and preserve inline formatting. Check that
+the selection and document still match the form's target before submitting.
+Read `DEFAULT_LINK_PROTOCOL` and `VALID_LINK_PROTOCOLS` from Core extensions.
+Match supported schemes at the colon, default bare addresses to HTTPS, and
+save the parsed absolute URL so browser navigation is independent of the host
+page. Verify that the shortcut works as soon as the editor has a selection,
+including before the toolbar renders. Also verify native form submission,
+selection highlighting and focus restoration, and dismissal on editor
+replacement.
+[Upstream form submission tests](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/tests/src/end-to-end/mobile/linkSubmit.test.tsx)
+
 ### Selection formatting
 
 The formatting extension exposes a boolean store. It suppresses the toolbar

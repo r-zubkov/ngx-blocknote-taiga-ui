@@ -264,3 +264,45 @@
 - Increased the block type list's inline-end padding to `1rem`. Verified the
   library build and all seven formatting toolbar scenarios in Chrome. In the
   scrollable dark dropdown, the longest label ended 22 px from the popup edge.
+- Completed task 10. The formatting toolbar opens a Taiga URL form from its
+  link button or `Ctrl+K` / `Cmd+K`. BlockNote highlights the target while the
+  field has focus and applies the link without replacing the selected text.
+  Confirm and Escape restore the selection and editor focus. The form uses
+  BlockNote's protocol list, defaults bare addresses to HTTPS, and rejects
+  unsupported schemes. The text field omits Taiga's optional cleaner icon to
+  preserve the package's asset-free setup.
+- Built the library and production browser fixture. Installed the tarball in a
+  clean Angular app, verified the package-root Node import, and created a link
+  in the packed app in Chrome 158.0.8127.108 with focus and selection restored
+  and no SVG requests.
+- All 29 Playwright scenarios passed in Chrome. The link cases cover pointer
+  and keyboard submission, highlight cleanup, URL normalization and rejection,
+  Escape, editor replacement, and read-only transitions.
+- Moved the link shortcut listener to the active editor lifecycle so it can
+  use the live selection before the toolbar renders. The form now stores the
+  target document and selection and saves the parsed absolute URL, including
+  when the user enters shorthand such as `https:example.com`. Both builds
+  and all 30 Chrome scenarios passed. The packed consumer also passed the
+  Node import and shorthand URL smoke checks.
+- Moved the URL field into its own Taiga dropdown below the link button, so
+  the formatting toolbar stays visible. Enter submits, Escape discards, and
+  an outside press dismisses the dropdown without taking focus away from
+  the clicked control. The browser test checks the placement and confirms
+  the form has no visible buttons.
+- Both builds and all 31 Playwright scenarios passed in Chrome. Verified
+  the dark popover, Enter submission, and the Node import in the packed
+  Angular consumer.
+- Added the leading Lucide link icon and used Taiga's neutral focus color
+  for the URL field. Clarified task 11 to check the anchored hover toolbar
+  for existing links, including pointer travel into its actions. The library
+  and packed consumer builds passed. All 12 link and formatting scenarios
+  passed in Chrome. Verified the focus color and form submission in the packed
+  app and inspected the field in both themes.
+- Removed the inner outline from the URL field. The popup retains its outer
+  border and the focused field shows its caret. All five link scenarios passed
+  in Chrome. Verified the transparent outline in both themes and submitted
+  a URL in the packed consumer.
+- Shifted the URL text up by 2 px to align its visible center with the icon.
+  In the Chrome screenshot, the popover still measured 40 px high with 4 px
+  padding on either side of the field. The library build and packed consumer
+  smoke test passed.

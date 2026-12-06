@@ -35,6 +35,14 @@
         "./node_modules/@taiga-ui/core/components/icon/index.d.ts",
         "./node_modules/@taiga-ui/core/fesm2022/taiga-ui-core-components-icon.mjs"
       ],
+      "@taiga-ui/core/components/input": [
+        "./node_modules/@taiga-ui/core/components/input/index.d.ts",
+        "./node_modules/@taiga-ui/core/fesm2022/taiga-ui-core-components-input.mjs"
+      ],
+      "@taiga-ui/core/components/textfield": [
+        "./node_modules/@taiga-ui/core/components/textfield/index.d.ts",
+        "./node_modules/@taiga-ui/core/fesm2022/taiga-ui-core-components-textfield.mjs"
+      ],
       "@taiga-ui/core/components/title": [
         "./node_modules/@taiga-ui/core/components/title/index.d.ts",
         "./node_modules/@taiga-ui/core/fesm2022/taiga-ui-core-components-title.mjs"

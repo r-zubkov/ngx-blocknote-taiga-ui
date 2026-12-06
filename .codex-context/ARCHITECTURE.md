@@ -197,6 +197,18 @@ surfaces and commands ship with Taiga.
   preserves editor focus. Keyboard users can move from the button into the
   list with the arrow keys.
   The list is registered as a separate portal owned by the active editor.
+  The create-link form uses a separate Taiga dropdown anchored to the link
+  button and prefers placement below the toolbar. Its URL field takes focus
+  within a second portal registered to the same editor. The field has a
+  leading Lucide link icon. The outer dropdown supplies the boundary, and
+  the focused field shows its caret without a second outline.
+  The form closes if the document, selection, active editor, or editability
+  changes, or if the toolbar loses its visible anchor. Enter submits the
+  single-field form and Escape discards it. Both return focus to the editor.
+  A pointer press outside the form and trigger dismisses the form and leaves
+  the pointer's target free to take focus. BlockNote supplies the field label.
+  The active editor owns the keyboard listener, and the shortcut
+  measures the current selection even before the dropdown has rendered.
   [Formatting component](../src/formatting-toolbar.ts)
 
 ## Packaging

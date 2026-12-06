@@ -12,11 +12,11 @@ test('shows block type first and renders neutral formatting icons in both themes
   await editor.press('End');
   await editor.press('Control+Shift+ArrowLeft');
   await expect(buttons.first()).toHaveAccessibleName('Paragraph');
-  await expect(buttons).toHaveCount(6);
+  await expect(buttons).toHaveCount(7);
   await expect(selector).toHaveAttribute('tabindex', '0');
   await expect(selector.locator('svg').first()).toHaveClass(/\blucide-pilcrow\b/);
   const icons = toolbar.locator('button > svg');
-  await expect(icons).toHaveCount(7);
+  await expect(icons).toHaveCount(8);
   for (const icon of await icons.all()) {
     await expect(icon).toBeVisible();
     await expect(icon.locator(':scope > :is(path, line, polyline)').first()).toBeAttached();
@@ -51,7 +51,7 @@ test('formats the same selection by pointer and keyboard', async ({ page }) => {
 
   await editor.press('End');
   await editor.press('Control+Shift+ArrowLeft');
-  await expect(toolbar.getByRole('button')).toHaveCount(6);
+  await expect(toolbar.getByRole('button')).toHaveCount(7);
   await expect(bold).toHaveAttribute('aria-pressed', 'false');
   await expect.poll(selectedText).toBe('document');
 
@@ -64,7 +64,7 @@ test('formats the same selection by pointer and keyboard', async ({ page }) => {
   await page.keyboard.press('Alt+F10');
   await expect(selector).toBeFocused();
   await page.keyboard.press('End');
-  await expect(toolbar.getByRole('button', { name: 'Code', exact: true })).toBeFocused();
+  await expect(toolbar.getByRole('button', { name: 'Create link' })).toBeFocused();
   await page.keyboard.press('Home');
   await expect(selector).toBeFocused();
   await page.keyboard.press('ArrowRight');

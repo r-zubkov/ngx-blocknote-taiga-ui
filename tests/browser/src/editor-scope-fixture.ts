@@ -154,6 +154,7 @@ class ScopeProbe {
     <button type="button" (click)="showRetired()">Mount retired editor</button>
     <button type="button" (click)="showHeadingOnly()">Mount heading-only editor</button>
     <button type="button" (click)="showCallout()">Mount custom block editor</button>
+    <button type="button" (click)="selectAndOpenLink()">Select first document and press Ctrl+K</button>
     <button type="button" (mousedown)="$event.preventDefault()" (click)="readTriggerState()">
       Read trigger state
     </button>
@@ -198,6 +199,18 @@ export class EditorScopeFixture {
     this.previous = this.first();
     this.firstEditable.set(true);
     this.first.set(this.createEditor('Replacement document'));
+  }
+
+  protected selectAndOpenLink(): void {
+    const editor = this.first();
+    const root = editor?.domElement;
+    if (editor && root) {
+      editor.focus();
+      const [first] = editor.document;
+      const [end] = editor.insertBlocks([{ type: 'paragraph' }], first, 'after');
+      editor.setSelection(first, end);
+      root.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
+    }
   }
 
   protected showRetired(): void {
