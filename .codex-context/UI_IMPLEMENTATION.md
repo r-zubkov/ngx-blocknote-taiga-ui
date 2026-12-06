@@ -60,6 +60,14 @@ scrolling in the shared controller.
 - Read editor and extension state for visibility, anchors, targets, and command
   availability. Keep presentation state such as the active option or form draft
   in the UI. Honor the editor's schema, extensions, dictionary, and editability.
+- For a fixed formatting control, start with a native button. Update its
+  `aria-pressed` state from `getActiveStyles()` on `(selectionChange)` and
+  `(contentChange)`. Cancel the button's `mousedown` to preserve editor
+  focus during mouse interaction. Run `editor.focus()` and the style command
+  from the button's `click` handler so Enter and Space use the same path.
+  Verify that Tab reaches the button and activation applies the style to the
+  original selection. A floating toolbar also reads the extension's
+  visibility and follows the selection rectangle.
 - Scope subscriptions, triggers, listeners, and overlays to one editor. Dispose
   them when the UI is removed or the editor changes. For an overlay mounted
   outside the editor subtree, pair `registerPortalElement()` with

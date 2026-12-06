@@ -341,3 +341,9 @@
 - Updated the README title and development status and added a feature checklist
   based on the development plan and completed milestones. Verified the checklist
   links and checked the install and import names against the package manifest.
+- Removed `NgxBlockNoteTaigaView` and documented the projected Taiga UI as the
+  public integration. The library and production browser fixture built, and all
+  34 Playwright scenarios passed in Chrome. Stopped the fixture server manually
+  after the tests so the runner could exit. A clean Angular app installed the
+  tarball, built successfully, and passed the package-root export check in Node
+  and the link actions smoke test in Chrome.

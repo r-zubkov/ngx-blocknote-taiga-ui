@@ -34,8 +34,6 @@ consumer and peer-boundary checks will determine the ranges to publish.
   `editor.getExtension()` and invoke commands through the editor or its
   registered extensions.
   [BlockNote 0.57.0 extension exports](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/index.ts)
-- `<ngx-blocknote-taiga-view>` provides the same composition as a convenience.
-  It forwards editability and editor events with the supplied editor's schema types.
 
 ## Upstream reuse
 

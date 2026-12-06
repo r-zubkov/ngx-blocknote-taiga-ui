@@ -99,9 +99,7 @@ observed in the browser fixture. Use your existing router configuration if
 the app already has one.
 
 Bind `[editable]` and listen to `(contentChange)`, `(selectionChange)`, and
-`(focusChange)` on `<ngx-blocknote>`. For a single component,
-`<ngx-blocknote-taiga-view>` composes the same editor and UI and forwards
-those inputs and events.
+`(focusChange)` on `<ngx-blocknote>`.
 
 Select text to open the formatting toolbar. Press `Alt+F10` to focus it, use
 the arrow keys to choose a style, and press Enter to apply it and return to the
