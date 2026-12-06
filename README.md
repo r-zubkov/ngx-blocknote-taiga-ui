@@ -28,10 +28,10 @@ See the [UI scope](docs/ui-scope.md) and
 
 | Angular  | `@r-zubkov/ngx-blocknote` | `@blocknote/core` | taiga ui |
 | -------- | ------------------------- | ----------------- | -------- |
-| `22.3.2` | `0.1.7`                   | `0.57.0`          | `5.35.0` |
+| `22.3.2` | `0.1.9`                   | `0.57.0`          | `5.35.0` |
 
 These versions form the editor integration baseline. The declared peer ranges
-are Angular `>=22.0.0`, `@r-zubkov/ngx-blocknote` `^0.1.7`, BlockNote core
+are Angular `>=22.0.0`, `@r-zubkov/ngx-blocknote` `^0.1.9`, BlockNote core
 `>=0.57.0 <0.58.0`, and Taiga UI core `^5.35.0`. Consumer verification will
 cover the Angular 22 minimum.
 

@@ -347,3 +347,16 @@
   after the tests so the runner could exit. A clean Angular app installed the
   tarball, built successfully, and passed the package-root export check in Node
   and the link actions smoke test in Chrome.
+
+## 2026-12-07
+
+- Updated `@r-zubkov/ngx-blocknote` to `0.1.9` in the library and browser
+  fixture and raised the library's peer range to `^0.1.9`. The adapter's
+  Angular and BlockNote peer ranges are unchanged.
+- Verified both frozen-lockfile installs and production builds. All 34
+  Playwright scenarios passed in Chrome 158.0.8127.108 on Windows. The
+  Playwright runner exited successfully after stopping its dev server
+  manually. pnpm reported the existing optional Angular WASI peer warning.
+- Installed the fresh library tarball with adapter `0.1.9` in a clean Angular
+  consumer using strict npm peer resolution. The production build, package-root
+  import in Node, and link editing and removal smoke test in Chrome passed.

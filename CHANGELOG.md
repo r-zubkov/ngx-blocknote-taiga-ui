@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Requires `@r-zubkov/ngx-blocknote` `^0.1.7`. Import `BlockNoteEditor`,
+- Requires `@r-zubkov/ngx-blocknote` `^0.1.9`. Import `BlockNoteEditor`,
   `BlockNoteEditorOptions`, and `PartialBlock` from `@blocknote/core`. Import
   Angular editor events from `@r-zubkov/ngx-blocknote`.
 - Project `<ngx-blocknote-taiga-ui>` inside `<ngx-blocknote>` to add Taiga menus
