@@ -1,4 +1,6 @@
-# @r-zubkov/ngx-blocknote-taiga-ui
+# ngx-blocknote-taiga-ui
+
+**Status: In development**
 
 Taiga UI toolbars and menus for Angular apps using
 [`@r-zubkov/ngx-blocknote`](https://github.com/r-zubkov/ngx-blocknote).
@@ -6,9 +8,21 @@ The app creates the editor, `ngx-blocknote` mounts it, and this package adds
 the Taiga UI menus and toolbars. Type `/` or hover a block and use its `+`
 button to open the command menu.
 
-The Angular library lives at the repository root, with source under `src/`. The
-[UI scope](docs/ui-scope.md) and [development plan](.codex-context/DEVELOPMENT_PLAN.md)
-describe the upcoming editor integration.
+## Development progress
+
+- [x] Slash menu (`/`)
+- [x] Block insertion menu (`+`)
+- [x] Formatting toolbar with inline styles and block type selection
+- [x] Link creation and editing
+- [ ] Block actions and drag-to-reorder
+- [ ] Text colors, alignment, and indentation
+- [ ] File uploads and embeds
+- [ ] Table row and column controls
+- [ ] Emoji picker
+- [ ] Formatting controls for touch devices
+
+See the [UI scope](docs/ui-scope.md) and
+[development plan](.codex-context/DEVELOPMENT_PLAN.md) for details.
 
 ## Compatibility target
 

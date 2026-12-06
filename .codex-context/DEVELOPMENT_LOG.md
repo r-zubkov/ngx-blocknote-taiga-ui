@@ -338,3 +338,6 @@
 - Generalized the shared styles for compact toolbar forms. Both link forms
   use them, including the hidden submit style in the edit form. Verified
   the library and fixture builds and all eight link scenarios in Chrome.
+- Updated the README title and development status and added a feature checklist
+  based on the development plan and completed milestones. Verified the checklist
+  links and checked the install and import names against the package manifest.
