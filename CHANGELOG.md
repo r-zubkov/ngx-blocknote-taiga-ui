@@ -30,3 +30,6 @@
   The URL field opens below the toolbar. Press Enter to link the selection,
   or press Escape or click outside to dismiss. Addresses without a scheme
   use HTTPS.
+- Hover a link or move the caret into it to edit its address and text, open
+  it in a new tab, or remove it. Press `Alt+F10` from the caret to reach the
+  link actions with the keyboard.

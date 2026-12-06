@@ -306,3 +306,35 @@
   In the Chrome screenshot, the popover still measured 40 px high with 4 px
   padding on either side of the field. The library build and packed consumer
   smoke test passed.
+- Completed task 11. The Taiga link toolbar opens at the hovered link or
+  the link at the caret. It supports opening in a new tab, editing the URL
+  and text, and removing the link through BlockNote. The pointer can cross
+  into the toolbar, and `Alt+F10` gives keyboard access to the same actions.
+  Escape restores editor focus. Editor replacement and read-only transitions
+  discard a pending edit.
+- The library and production browser fixture built successfully. All 34
+  Playwright scenarios passed in Chrome 158.0.8127.108 on Windows. A clean
+  Angular app installed the tarball from a locked dependency set and passed
+  its production build, package-root Node import, and Chrome smoke test for
+  editing and keyboard removal without external SVG requests.
+- Aligned the link editor with the BlockNote form. The edit action shows
+  its localized label before the pencil. A popover under the action has
+  address and title fields with leading icons and a visually hidden native
+  submit control. Both link forms share transparent fields and compact
+  placeholder text. The link toolbar takes priority over the formatting
+  toolbar when their anchors overlap.
+- Inspected both forms in Chrome in the light and dark Taiga themes.
+  Verified the library and production fixture builds, the clean tarball
+  consumer build, package-root import in Node, and link editing and removal
+  in Chrome.
+- In the production fixture, 33 of 34 browser scenarios passed, including
+  all link scenarios. The block type dropdown scenario reproduced the
+  previously observed keyboard focus failure. All 34 scenarios passed in
+  the final development-fixture run.
+- Consolidated the UI review rules in the
+  [implementation reference](UI_IMPLEMENTATION.md#before-implementing-or-releasing-a-surface)
+  and the Taiga appearance rules in the
+  [architecture notes](ARCHITECTURE.md#taiga-ui-implementation-notes).
+- Generalized the shared styles for compact toolbar forms. Both link forms
+  use them, including the hidden submit style in the edit form. Verified
+  the library and fixture builds and all eight link scenarios in Chrome.

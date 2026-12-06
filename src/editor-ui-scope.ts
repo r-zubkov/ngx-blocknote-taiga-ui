@@ -10,6 +10,8 @@ import {injectBlockNoteEditor} from '@r-zubkov/ngx-blocknote';
 
 @Injectable()
 export class EditorUiScope {
+  readonly linkActionsOpen = signal(false);
+
   private readonly current = signal<{
     editor: object;
     injector: EnvironmentInjector;

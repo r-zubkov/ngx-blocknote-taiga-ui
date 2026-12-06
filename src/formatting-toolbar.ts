@@ -15,10 +15,8 @@ import {
   type DefaultBlockTypeItem,
 } from '@blocknote/core';
 import {
-  DEFAULT_LINK_PROTOCOL,
   FormattingToolbarExtension,
   ShowSelectionExtension,
-  VALID_LINK_PROTOCOLS,
 } from '@blocknote/core/extensions';
 import {
   LucideChevronDown,
@@ -40,6 +38,8 @@ import {TUI_ANCHOR_SUPPORT} from '@taiga-ui/core/tokens';
 import {blockTypeIcons} from './block-type-icons';
 import {clipAnchor} from './clip-anchor';
 import {EditorUiScope} from './editor-ui-scope';
+import {normalizeLinkUrl} from './link-url';
+import {toolbarFormStyles} from './toolbar-form-styles';
 
 const styles = [
   {key: 'bold', icon: LucideLetterB.icon},
@@ -52,26 +52,13 @@ const styles = [
 type BasicStyle = (typeof styles)[number]['key'];
 const linkHighlight = 'ngx-blocknote-taiga-create-link';
 
-function normalizeLinkUrl(value: string): string | undefined {
-  const address = value.trim();
-  const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(address);
-  const hasBarePort = /^(?:localhost|[\w.-]+\.[\w-]+):\d+(?:[/?#]|$)/i.test(address);
-  try {
-    const url = new URL(hasScheme && !hasBarePort ? address : `${DEFAULT_LINK_PROTOCOL}://${address}`);
-    // Saving the parsed URL keeps shorthand like https:example.com independent of the page URL.
-    return VALID_LINK_PROTOCOLS.some((protocol) => url.protocol === `${protocol}:`) ? url.href : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 @Component({
   selector: 'ngx-blocknote-taiga-formatting-toolbar',
   imports: [LucideChevronDown, LucideDynamicIcon, LucideLink, TuiButton, TuiDataList,
     TuiDropdown, TuiInputDirective, TuiTextfieldComponent, TuiTextfieldOptionsDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{provide: TUI_ANCHOR_SUPPORT, useValue: false}],
-  styles: `
+  styles: [toolbarFormStyles, `
     .anchor {
       position: fixed;
       pointer-events: none;
@@ -86,35 +73,7 @@ function normalizeLinkUrl(value: string): string | undefined {
     .block-types {
       padding-inline-end: 1rem;
     }
-
-    form {
-      display: grid;
-      padding: 0.25rem;
-      inline-size: min(18rem, calc(100vw - 1rem));
-      box-sizing: border-box;
-    }
-
-    .url-field {
-      grid-area: 1 / 1;
-      --tui-border-normal: transparent;
-      --tui-background-accent-1: transparent;
-    }
-
-    .url-field input {
-      padding-block: 0 0.25rem;
-      padding-inline-start: 2rem;
-    }
-
-    .url-icon {
-      grid-area: 1 / 1;
-      align-self: center;
-      justify-self: start;
-      margin-inline-start: 0.5rem;
-      z-index: 1;
-      color: var(--tui-text-secondary);
-      pointer-events: none;
-    }
-  `,
+  `],
   template: `
     @if (anchor(); as rect) {
       <span
@@ -207,16 +166,18 @@ function normalizeLinkUrl(value: string): string | undefined {
             </button>
             <ng-template #linkForm>
               @if (linkTarget(); as target) {
-                <form [attr.aria-label]="dictionary().formatting_toolbar.link.tooltip"
+                <form class="toolbar-form" [attr.aria-label]="dictionary().formatting_toolbar.link.tooltip"
                   (submit)="submitLink($event, url)" (keydown)="onLinkKeydown($event)">
-                  <tui-textfield class="url-field" tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
-                    <input #url tuiInput type="text" inputmode="url" name="url" required
-                      enterkeyhint="go"
-                      [attr.aria-label]="dictionary().link_toolbar.form.url_placeholder"
-                      [placeholder]="dictionary().link_toolbar.form.url_placeholder"
-                      [value]="target.url" (input)="url.setCustomValidity('')" />
-                  </tui-textfield>
-                  <svg class="url-icon" lucideLink size="16" aria-hidden="true"></svg>
+                  <div class="toolbar-form-field">
+                    <tui-textfield tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
+                      <input #url tuiInput type="text" inputmode="url" name="url" required
+                        enterkeyhint="go"
+                        [attr.aria-label]="dictionary().link_toolbar.form.url_placeholder"
+                        [placeholder]="dictionary().link_toolbar.form.url_placeholder"
+                        [value]="target.url" (input)="url.setCustomValidity('')" />
+                    </tui-textfield>
+                    <svg lucideLink size="16" aria-hidden="true"></svg>
+                  </div>
                 </form>
               }
             </ng-template>
@@ -251,7 +212,8 @@ export class FormattingToolbar {
   private readonly selectedBlocks = computed(() => {
     this.revision();
     const editor = this.activeEditor();
-    return this.scope.injectorFor(editor) && this.readVisibility()?.() && editor.isEditable
+    return this.scope.injectorFor(editor) && this.readVisibility()?.() && editor.isEditable &&
+      !this.scope.linkActionsOpen()
       ? editor.getSelection()?.blocks ?? [editor.getTextCursorPosition().block]
       : [];
   });

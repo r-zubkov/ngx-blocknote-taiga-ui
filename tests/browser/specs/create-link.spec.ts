@@ -18,6 +18,8 @@ test('creates a link on the selected text and preserves its formatting and range
   const form = page.getByRole('form', { name: 'Create link' });
   await expect(form.getByRole('button')).toHaveCount(0);
   await expect(form.locator('svg.lucide-link')).toBeVisible();
+  expect(await url.evaluate((input) => parseFloat(getComputedStyle(input, '::placeholder').fontSize)))
+    .toBeLessThan(await url.evaluate((input) => parseFloat(getComputedStyle(input).fontSize)));
   await expect.poll(async () => {
     const [barBounds, formBounds] = await Promise.all([toolbar.boundingBox(), form.boundingBox()]);
     return !!barBounds && !!formBounds && formBounds.y >= barBounds.y + barBounds.height;

@@ -15,7 +15,12 @@ achieve those outcomes. The source baseline is
    relevant UI variants or vanilla example to see which code is shared.
    [Default UI](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/editor/BlockNoteDefaultUI.tsx) ·
    [Upstream browser tests](https://github.com/TypeCellOS/BlockNote/tree/v0.57.0/tests/src/end-to-end)
-2. Update this guide when the review reveals missing or incorrect shared
+2. Match the reference's visible elements and interaction sequence. Keep
+   localized action labels visible wherever BlockNote shows text. Preserve
+   the order of actions, form fields, and how popovers open from their
+   trigger. Add visible controls only when the reference has them or the
+   user requests them.
+3. Update this guide when the review reveals missing or incorrect shared
    behavior, public BlockNote API guidance, or reusable verification scenarios.
    Cite the relevant upstream source at the supported version.
    Import public functions, commands, stores, and data from `@blocknote/core`
@@ -23,15 +28,17 @@ achieve those outcomes. The source baseline is
    installed declarations. Preserve the order of editor operations, the
    focus target, and selection when connecting the UI library.
    [Core extension exports](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/index.ts)
-3. Keep project-specific feature availability, component choices, event
+4. Keep project-specific feature availability, component choices, event
    wiring, and deviations in the implementing project's documentation.
    Record the reason and a browser case for each deviation. Raise missing
    public editor contracts upstream.
-4. Before releasing a changed surface, run the applicable browser scenarios
-   with the supported BlockNote version and schema. Compare the resulting
-   document, caret or selection, focus target, and popup state with the
-   reference. Record the results in the project's development log and
-   revisit affected entries after a BlockNote update.
+5. Before calling a change complete, open the surface in a browser and
+   compare its visible labels, controls, order, and popup placement with
+   the reference. Run the applicable browser scenarios with the supported
+   BlockNote version and schema. Compare the resulting document, caret or
+   selection, focus target, and dismissal. Record the results in the
+   project's development log and revisit affected entries after a BlockNote
+   update.
 
 ## Choosing the upstream source
 
@@ -219,6 +226,34 @@ including before the toolbar renders. Also verify native form submission,
 selection highlighting and focus restoration, and dismissal on editor
 replacement.
 [Upstream form submission tests](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/tests/src/end-to-end/mobile/linkSubmit.test.tsx)
+
+### Existing links
+
+Use `LinkToolbarExtension.getLinkAtSelection()` for a collapsed selection and
+`getLinkAtElement()` for a hovered link. The caret target takes priority.
+Anchor to the element returned by `getLinkElementAtPos(range.from)`. With a
+pointer, allow travel across the gap between the link and toolbar. The
+reference delays pointer opening and closing by 250 ms and uses a safe
+polygon to keep the popup open during that travel.
+
+The toolbar shows the localized `link_toolbar.edit.text` label, followed by
+the open and remove actions. The edit action opens a separate popover while
+the toolbar stays visible. The form preloads the URL and link text, uses
+leading link and text icons, takes focus in the URL field, and freezes the
+target. Enter submits through the form's visually hidden submit control.
+Call the extension's
+`editLink(url, text, range.from)` and `deleteLink(range.from)` so pointer
+actions apply to the designated link even when the editor caret is elsewhere.
+Resolve existing relative addresses against the document base when opening
+them and check the protocol before navigation. Give keyboard users access
+from the caret to the same actions. Revalidate the editor, document, and
+editability before saving. Close on editor replacement and read-only
+transitions. Verify immediate typing after clicking Edit, pointer travel,
+keyboard dismissal and removal, and read-only hover.
+[Controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/LinkToolbar/LinkToolbarController.tsx)
+· [Edit form](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/LinkToolbar/EditLinkMenuItems.tsx)
+· [Read-only tests](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/LinkToolbar/LinkToolbarController.browser.test.tsx)
+· [Form focus tests](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/tests/src/end-to-end/linktoolbar/linkToolbar.test.tsx)
 
 ### Selection formatting
 

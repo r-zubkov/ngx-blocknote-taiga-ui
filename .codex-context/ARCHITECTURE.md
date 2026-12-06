@@ -128,6 +128,16 @@ The [UI implementation reference](UI_IMPLEMENTATION.md) applies across UI
 libraries. This project's [UI scope](../docs/ui-scope.md) defines which
 surfaces and commands ship with Taiga.
 
+Use the closest existing Taiga editor surface as the visual baseline for
+related controls. Reuse its theme tokens and styles for spacing, typography,
+corner radii, and active, hover, and focus states. Use neutral focus colors
+for editor controls and keep keyboard focus visible. Before handing off a
+UI change, compare the rendered surface with that baseline in both light
+and dark themes. Open each changed popup and focus its fields and actions
+with the keyboard. Check corner radii, borders and focus outlines, hover
+and active colors, icon alignment, and the legibility of labels and
+placeholder text.
+
 - **Slash menu.** Taiga positions its manual dropdown from a fixed element
   that represents the visible portion of the suggestion store's
   `referencePos`. BlockNote updates the rectangle on editor transactions and
@@ -198,10 +208,8 @@ surfaces and commands ship with Taiga.
   list with the arrow keys.
   The list is registered as a separate portal owned by the active editor.
   The create-link form uses a separate Taiga dropdown anchored to the link
-  button and prefers placement below the toolbar. Its URL field takes focus
-  within a second portal registered to the same editor. The field has a
-  leading Lucide link icon. The outer dropdown supplies the boundary, and
-  the focused field shows its caret without a second outline.
+  button and prefers placement below the toolbar. The second portal is
+  registered to the same editor.
   The form closes if the document, selection, active editor, or editability
   changes, or if the toolbar loses its visible anchor. Enter submits the
   single-field form and Escape discards it. Both return focus to the editor.
@@ -210,6 +218,22 @@ surfaces and commands ship with Taiga.
   The active editor owns the keyboard listener, and the shortcut
   measures the current selection even before the dropdown has rendered.
   [Formatting component](../src/formatting-toolbar.ts)
+- **Existing links.** A manual Taiga dropdown prefers placement above the
+  clipped anchor element returned by BlockNote. Entering the dropdown cancels
+  the pointer close timer. At the caret, `Alt+F10` enters the toolbar and the
+  arrow keys, Home, and End move among its controls. The pencil icon follows
+  the edit label. A second Taiga dropdown prefers placement below the edit
+  button. The editor owns both portals. The editor scope gives the link
+  actions priority over the formatting toolbar while the link popup is open.
+  [Link component](../src/link-toolbar.ts)
+- **Toolbar forms.** Use the shared styles for Taiga dropdown forms with
+  the same compact layout. The dropdown supplies the single outer boundary.
+  Fields stay transparent in both themes, and the text caret indicates
+  focus. Lucide icons sit at the leading edge. Placeholders use `0.8125rem`,
+  and entered text uses the default Taiga size. The link creation and
+  editing forms both use this style. A form can also use the shared
+  visually hidden submit style when its reference calls for it.
+  [Shared styles](../src/toolbar-form-styles.ts)
 
 ## Packaging
 
