@@ -51,7 +51,15 @@ jobs:
       - run: pnpm --dir tests/browser install --frozen-lockfile
       - run: pnpm --dir tests/browser exec playwright install --with-deps chromium firefox webkit
       - run: pnpm --dir tests/browser build
-      - run: pnpm --dir tests/browser test
+      - name: Test editor behavior in Chromium
+        id: browser
+        run: pnpm --dir tests/browser test --trace=retain-on-failure
+      - name: Upload browser failure diagnostics
+        if: ${{ failure() && steps.browser.conclusion == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-test-results-${{ github.run_attempt }}
+          path: tests/browser/test-results/
       - run: npm run test:ssr
       - name: Check and save the release tarball
         run: PACK_CHECK_TARBALL="$RUNNER_TEMP/ngx-blocknote-taiga-ui.tgz" npm run pack:check

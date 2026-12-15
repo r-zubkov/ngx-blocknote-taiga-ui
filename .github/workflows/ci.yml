@@ -31,7 +31,14 @@ jobs:
       - name: Build the browser fixture
         run: pnpm --dir tests/browser build
       - name: Test editor behavior in Chromium
-        run: pnpm --dir tests/browser test
+        id: browser
+        run: pnpm --dir tests/browser test --trace=retain-on-failure
+      - name: Upload browser failure diagnostics
+        if: ${{ failure() && steps.browser.conclusion == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-test-results-${{ github.run_attempt }}
+          path: tests/browser/test-results/
       - name: Check SSR and hydration
         run: npm run test:ssr
       - name: Check the packed package in three browsers

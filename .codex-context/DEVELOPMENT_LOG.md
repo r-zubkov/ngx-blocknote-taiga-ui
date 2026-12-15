@@ -421,3 +421,19 @@
   Stopped the fixture dev server manually after the browser suite to let
   Playwright exit. Used the previously recorded Firefox workaround only
   for the local run.
+- The first stable-release run timed out in the slash menu scenario after CI
+  passed on the same commit. Reproduced a 30-second timeout locally at
+  560 × 520, where the open popup intercepted the read-only fixture button.
+  The test now uses that viewport and activates the read-only and replacement
+  controls programmatically while checking menu teardown and focus. Both
+  workflows retain Playwright traces and upload browser results on failure.
+  The production fixture build, strict TypeScript check of the scenario, and
+  Actionlint passed. On Windows, all 35 bundled Chromium scenarios and 12
+  additional runs of the updated scenario passed with two Playwright workers.
+- Shortened the README Quick Start to a single npm package. The packed Quick
+  Start check now lets npm install the editor and Taiga UI peer dependencies,
+  then validates the installed dependency tree before building the example.
+  npm selected adapter `0.1.9`, BlockNote `0.57.1`, and Taiga UI Core and Styles
+  `5.37.0`. The packaged example passed in Chromium, Firefox, and WebKit with
+  Angular `22.3.2` and `22.0.0` on Windows. The separate strict-peer SSR and
+  hydration check also passed.

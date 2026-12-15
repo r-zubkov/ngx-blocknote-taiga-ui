@@ -90,6 +90,16 @@ if (quickStart) {
   console.log(`Verified package contents: ${artifact.filename} (${artifact.integrity})`);
 }
 const manifest = JSON.parse(readFileSync(new URL('package.json', fixture), 'utf8'));
+if (quickStart) {
+  // Let npm resolve the editor and Taiga peers from the packaged library.
+  for (const dependency of Object.keys(manifest.dependencies)) {
+    if (dependency === '@angular/cdk' || dependency === '@blocknote/core' ||
+        dependency === '@r-zubkov/ngx-blocknote' || dependency.startsWith('@taiga-ui/')) {
+      delete manifest.dependencies[dependency];
+    }
+  }
+  delete manifest.devDependencies['@lucide/angular'];
+}
 manifest.dependencies[name] = registry ? version : `file:./${artifact.filename}`;
 if (angularVersion) {
   for (const group of [manifest.dependencies, manifest.devDependencies]) {
@@ -103,18 +113,22 @@ if (!quickStart) {
   manifest.dependencies['@angular/platform-server'] = manifest.dependencies['@angular/core'];
   manifest.dependencies['@angular/ssr'] = manifest.devDependencies['@angular/build'];
   manifest.dependencies['@ng-web-apis/universal'] = '5.5.0';
+  // Angular's optional WASI parser pins an emnapi alpha outside its runtime's peer range.
+  manifest.overrides = {
+    '@oxc-parser/binding-wasm32-wasi@0.158.0': {
+      '@emnapi/core': '2.0.0-beta.3',
+      '@emnapi/runtime': '2.0.0-beta.3',
+    },
+  };
 }
 manifest.dependencies.express = '5.2.1';
-// Angular's optional WASI parser pins an emnapi alpha outside its runtime's peer range.
-manifest.overrides = {
-  '@oxc-parser/binding-wasm32-wasi@0.158.0': {
-    '@emnapi/core': '2.0.0-beta.3',
-    '@emnapi/runtime': '2.0.0-beta.3',
-  },
-};
 writeFileSync(join(consumer, 'package.json'), JSON.stringify(manifest, null, 2));
 
-run(npm, ['install', '--strict-peer-deps', '--no-audit', '--no-fund', '--prefer-online', ...npmCache]);
+const installOptions = quickStart ? [] : ['--strict-peer-deps'];
+run(npm, ['install', ...installOptions, '--no-audit', '--no-fund', '--prefer-online', ...npmCache]);
+if (quickStart) {
+  run(npm, ['ls', '--all', '--omit=optional'], { stdio: ['ignore', 'ignore', 'inherit'] });
+}
 run('--input-type=module', ['-e', `
   import '@angular/compiler';
   import { strict as assert } from 'node:assert';

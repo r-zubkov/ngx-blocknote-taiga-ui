@@ -83,6 +83,12 @@ scrolling in the shared controller.
   pointer selection.
   [BlockNote editor API](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/editor/BlockNoteEditor.ts) ·
   [Portal and submenu tests](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/tests/src/end-to-end/portals/floatingComponentMenus.test.tsx)
+- To test an application-driven change such as setting read-only mode or
+  replacing the editor, apply the change through the fixture while the popup
+  is open. Invoke the fixture action programmatically to bypass pointer hit
+  testing and keep focus in place until the application responds. Assert the
+  resulting editor state, popup visibility, and focus. Use actual pointer and
+  keyboard input to verify user interaction with the popup.
 
 ## Slash menu
 

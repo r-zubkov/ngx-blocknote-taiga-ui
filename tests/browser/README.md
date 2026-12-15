@@ -22,6 +22,12 @@ absence of Zone.js.
 Set `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` to use an installed Google Chrome.
 Use `pnpm start` to open the fixture for manual testing.
 
+When the Chromium suite fails in CI or before publication, download the
+`browser-test-results-<run attempt>` artifact from the workflow run. Open the
+failed scenario's `trace.zip` with `pnpm exec playwright show-trace <path>`
+from this directory. The trace shows the last action and its page state, and
+the accompanying `error-context.md` records the failure snapshot.
+
 ## Floating placement
 
 Open the placement fixture or the placement dialog. Choose **Caret** and move
@@ -75,8 +81,9 @@ editor and UI, and lets the user execute a slash command and resume typing.
 
 Install the browsers with `pnpm exec playwright install chromium firefox webkit`
 from this directory. From the repository root, run `npm run pack:check`.
-The runner builds and installs a fresh tarball with strict peer resolution,
-compiles the Quick Start code and styles from the README, and verifies a
-slash command in Chromium, Firefox, and WebKit. Set `PACK_CHECK_ANGULAR`
+The runner builds and installs a fresh tarball as the only editor dependency
+in a clean Angular app, validates the installed dependency tree, compiles the
+Quick Start code and styles from the README, and verifies a slash command in
+Chromium, Firefox, and WebKit. Set `PACK_CHECK_ANGULAR`
 to check a particular Angular version. After publication,
 `npm run test:registry` checks the same example against npm `latest`.

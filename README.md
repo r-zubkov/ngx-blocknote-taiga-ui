@@ -17,11 +17,15 @@ Start in a standalone Angular CLI app and check the
 [compatibility table](#compatibility).
 
 ```sh
-npm install @r-zubkov/ngx-blocknote-taiga-ui @r-zubkov/ngx-blocknote@0.1.9 @blocknote/core@0.57.0 @taiga-ui/core@5.35.0 @taiga-ui/styles@5.35.0
+npm install @r-zubkov/ngx-blocknote-taiga-ui
 ```
 
-To try a [local build](#build-a-tarball), install the tarball in place of
-`@r-zubkov/ngx-blocknote-taiga-ui` in the same command.
+To try a [local build](#build-a-tarball), copy the tarball to the root of your
+Angular app and run this command there.
+
+```sh
+npm install ./r-zubkov-ngx-blocknote-taiga-ui-0.1.0.tgz
+```
 
 ### Add global styles
 
@@ -108,15 +112,13 @@ directory.
 
 ## Compatibility
 
-| Package | Peer range | Tested baseline |
-| --- | --- | --- |
-| `@angular/core` | `>=22.0.0` | `22.3.2` |
-| `@r-zubkov/ngx-blocknote` | `^0.1.9` | `0.1.9` |
-| `@blocknote/core` | `>=0.57.0 <0.58.0` | `0.57.0` |
-| `@taiga-ui/core` | `^5.35.0` | `5.35.0` |
+| ngx-blocknote-taiga-ui | Angular | `@r-zubkov/ngx-blocknote` | `@blocknote/core` | Taiga UI |
+| --- | --- | --- | --- | --- |
+| `0.1.0` | `>=22.0.0` | `^0.1.9` | `>=0.57.0 <0.58.0` | `^5.35.0` |
 
-Use matching versions of the Angular framework and CDK and matching versions
-of the Taiga UI packages.
+Use matching versions of the Angular framework and CDK. The Taiga UI range
+applies to `@taiga-ui/core`, which requires matching versions of
+`@taiga-ui/cdk`, `@taiga-ui/i18n`, and `@taiga-ui/styles`.
 
 ## Development
 
@@ -144,8 +146,7 @@ pnpm build
 npm pack ./dist/ngx-blocknote-taiga-ui
 ```
 
-Copy `r-zubkov-ngx-blocknote-taiga-ui-0.1.0.tgz` to your Angular app and use
-the [local install instructions](#install).
+Then follow the [local install instructions](#install).
 
 ## Support
 

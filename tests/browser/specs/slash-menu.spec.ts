@@ -20,11 +20,13 @@ test('filters schema-aware slash commands at the trigger and keeps focus in the 
     }
   });
 
+  await page.setViewportSize({ width: 560, height: 520 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Open editor scope fixture' }).click();
   const first = page.getByRole('region', { name: 'First editor' }).locator('.bn-editor');
   const second = page.getByRole('region', { name: 'Second editor' }).locator('.bn-editor');
   const panel = page.locator('tui-dropdown ngx-blocknote-taiga-slash-panel');
+  const replaceFirst = page.getByRole('button', { name: 'Replace first editor' });
 
   await first.press('End');
   await first.pressSequentially(' /');
@@ -61,7 +63,10 @@ test('filters schema-aware slash commands at the trigger and keeps focus in the 
 
   await first.pressSequentially(' /');
   await expect(panel).toBeVisible();
-  await page.getByRole('button', { name: 'Make first editor read-only' }).click();
+  // Change fixture state while the editor keeps focus and the popup can cover the controls.
+  await page.getByRole('button', { name: 'Make first editor read-only' })
+    .evaluate((button: HTMLButtonElement) => button.click());
+  await expect(first).toHaveAttribute('contenteditable', 'false');
   await expect(panel).toHaveCount(0);
   await expect(first).toHaveText('First document /ulzzzz /');
   await page.getByRole('button', { name: 'Make first editor editable' }).click();
@@ -79,12 +84,15 @@ test('filters schema-aware slash commands at the trigger and keeps focus in the 
   await expect(panel.getByRole('status')).toHaveText('ничего не найдено');
   await expect(second).toBeFocused();
 
-  await page.getByRole('button', { name: 'Replace first editor' }).click();
+  await replaceFirst.evaluate((button: HTMLButtonElement) => button.click());
+  await expect(first).toHaveText('Replacement document');
   await expect(panel.getByRole('status')).toHaveText('ничего не найдено');
+  await expect(second).toBeFocused();
   await first.press('End');
   await first.pressSequentially(' /');
   await expect(panel.getByRole('option', { name: 'Heading 1', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Replace first editor' }).click();
+  await replaceFirst.evaluate((button: HTMLButtonElement) => button.click());
+  await expect(first).toHaveText('Replacement document');
   await expect(panel).toHaveCount(0);
   await page.getByRole('button', { name: 'Mount retired editor' }).click();
   const retired = page.getByRole('region', { name: 'Retired editor' }).locator('.bn-editor');
