@@ -36,8 +36,9 @@
   missing or incorrect shared behavior, public BlockNote API guidance, or reusable
   verification scenarios. Record Taiga-specific choices and differences in the
   [architecture notes](.codex-context/ARCHITECTURE.md#taiga-ui-implementation-notes).
-  Record task completion and verification results in the
-  [development log](.codex-context/DEVELOPMENT_LOG.md).
+  Record significant completed work and key verification results in the
+  [development log](.codex-context/DEVELOPMENT_LOG.md) using its entry and
+  grouping rules.
 
 ## Repository map
 

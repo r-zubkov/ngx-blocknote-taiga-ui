@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1 (2026-12-15)
+
+- Simplified the README Quick Start to a single `npm install` command. The
+  packed-package smoke test verifies npm's automatic peer installation and
+  runs the example in Chromium, Firefox, and WebKit.
+- Stabilized browser checks for slash-menu dismissal when the editor becomes
+  read-only or is replaced. CI and the release workflow now retain Playwright
+  traces on failure.
+
 ## 0.1.0 (2026-12-15)
 
 First stable release of the Taiga UI adapter for
