@@ -57,3 +57,16 @@ The fixture compiles the library source directly. Its TypeScript paths resolve
 Angular core, the adapter, and the BlockNote and Taiga UI subpaths used by the
 library to the fixture's dependencies. Dev-server prebundling is disabled so
 the source and fixture share those module instances.
+
+## Server rendering and hydration
+
+From the repository root, run `npm run test:ssr` with Playwright Chromium
+installed, or set `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` to use Google Chrome.
+The command builds and packs the library, installs the tarball with strict
+peer resolution into a fresh consumer under `.cache/`, and builds that
+Angular SSR app, then starts the production SSR bundle on an available
+loopback port for Playwright.
+
+The test holds the client bundle while it checks the server-rendered shell.
+It then verifies that hydration reuses a server-rendered node, mounts one
+editor and UI, and lets the user execute a slash command and resume typing.

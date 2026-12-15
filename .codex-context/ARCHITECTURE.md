@@ -83,6 +83,16 @@ make the covered source available to recipients under its license.
   [Angular render effects](https://angular.dev/api/core/afterRenderEffect) ·
   [Browser fixture](../tests/browser/README.md) ·
   [Verification plan](DEVELOPMENT_PLAN.md#verification)
+- The packed SSR consumer renders a Taiga editor shell on the server and
+  supplies `provideClientHydration()` to both Angular bootstraps. Its server
+  bootstrap uses `provideUniversal()` from `@ng-web-apis/universal`
+  for browser APIs read by Taiga initialization, including `matchMedia`. The caller
+  creates its BlockNote editor in `afterNextRender` and mounts the adapter
+  and its projected UI once the editor is available. The browser check
+  verifies that the server-rendered heading survives hydration and that
+  the hydrated editor executes a slash command.
+  [Taiga SSR guide](https://taiga-ui.dev/ssr/) ·
+  [Packed SSR fixture](../tests/browser/README.md#server-rendering-and-hydration)
 
 ## Anchors, portals, and focus
 

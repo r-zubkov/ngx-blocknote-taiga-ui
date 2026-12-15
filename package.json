@@ -8,7 +8,8 @@
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
-    "build": "ng build ngx-blocknote-taiga-ui"
+    "build": "ng build ngx-blocknote-taiga-ui",
+    "test:ssr": "npm run build && node tests/browser/ssr/run.mjs"
   },
   "exports": {
     ".": "./src/public-api.ts"

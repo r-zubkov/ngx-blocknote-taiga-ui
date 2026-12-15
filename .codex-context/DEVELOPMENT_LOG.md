@@ -381,3 +381,18 @@
   The library and production browser fixture built successfully. The public
   bundle imported in Node with its expected export, and all 35 Playwright
   scenarios passed in Chrome.
+
+## 2026-12-15
+
+- Completed task 13. Added `npm run test:ssr` to build and pack the library,
+  install the tarball into a clean Angular consumer with strict npm peer
+  resolution, build the production SSR bundle, and test it in Playwright.
+  The fixture uses Taiga's recommended `provideUniversal()` on the server
+  for browser APIs required during Taiga initialization. Its npm override
+  resolves the optional WASI parser's peer conflict within the test consumer.
+- The library and both production fixture builds passed. The SSR check passed
+  in Chrome 158.0.8127.108 on Windows with Node 24.20.0. The HTML contained the
+  editor shell, Angular reused its heading during hydration, and exactly one
+  editor and projected UI mounted. Typing `/h1` opened the slash menu, Enter
+  applied the heading, and typing continued in the editor without browser
+  errors.

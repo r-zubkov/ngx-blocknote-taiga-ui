@@ -72,6 +72,11 @@ scrolling in the shared controller.
   them when the UI is removed or the editor changes. For an overlay mounted
   outside the editor subtree, pair `registerPortalElement()` with
   `unregisterPortalElement()` on that editor.
+- For SSR, render the same shell on the server and on the first browser
+  render. Create and mount the editor in a browser render hook. In a consumer
+  of the built package, verify that hydration reuses a server-rendered node,
+  mounts one editable surface, and preserves command execution and focus.
+  [Angular hydration guide](https://angular.dev/guide/hydration)
 - Keep focus in the editor for suggestion menus. Move focus into forms when
   they require text input, preserve the command's target selection, and restore
   focus on close. Apply the same editor operation sequence for keyboard and

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "cli": { "analytics": false },
+  "projects": {
+    "packed-ssr": {
+      "projectType": "application",
+      "root": "",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "main.ts",
+            "server": "main.server.ts",
+            "index": "index.html",
+            "tsConfig": "tsconfig.json",
+            "styles": ["styles.css"],
+            "allowedCommonJsDependencies": ["fast-deep-equal"],
+            "security": { "allowedHosts": ["127.0.0.1"] },
+            "outputMode": "server",
+            "ssr": { "entry": "server.mjs" }
+          }
+        }
+      }
+    }
+  }
+}
