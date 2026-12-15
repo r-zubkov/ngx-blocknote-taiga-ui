@@ -1,62 +1,42 @@
 # ngx-blocknote-taiga-ui
 
-**Status: In development**
+**Editor controls for [`@r-zubkov/ngx-blocknote`](https://github.com/r-zubkov/ngx-blocknote), built with Taiga UI**
 
-Taiga UI toolbars and menus for Angular apps using
-[`@r-zubkov/ngx-blocknote`](https://github.com/r-zubkov/ngx-blocknote).
-The app creates the editor, `ngx-blocknote` mounts it, and this package adds
-the Taiga UI menus and toolbars. Type `/` or hover a block and use its `+`
-button to open the command menu.
+It provides a slash menu, a block insertion button, a formatting toolbar,
+and controls for creating and editing links.
 
-## Development progress
-
-- [x] Slash menu (`/`)
-- [x] Block insertion menu (`+`)
-- [x] Formatting toolbar with inline styles and block type selection
-- [x] Link creation and editing
-- [ ] Block actions and drag-to-reorder
-- [ ] Text colors, alignment, and indentation
-- [ ] File uploads and embeds
-- [ ] Table row and column controls
-- [ ] Emoji picker
-- [ ] Formatting controls for touch devices
-
-See the [UI scope](docs/ui-scope.md) and
-[development plan](.codex-context/DEVELOPMENT_PLAN.md) for details.
-
-## Compatibility target
-
-| Angular  | `@r-zubkov/ngx-blocknote` | `@blocknote/core` | taiga ui |
-| -------- | ------------------------- | ----------------- | -------- |
-| `22.3.2` | `0.1.9`                   | `0.57.0`          | `5.35.0` |
-
-These versions form the editor integration baseline. The declared peer ranges
-are Angular `>=22.0.0`, `@r-zubkov/ngx-blocknote` `^0.1.9`, BlockNote core
-`>=0.57.0 <0.58.0`, and Taiga UI core `^5.35.0`. Consumer verification will
-cover the Angular 22 minimum.
+[Quick start](#quick-start) · [Development progress](#development-progress) ·
+[Usage guide](#usage-guide) · [Compatibility](#compatibility) ·
+[Development](#development) · [Support](#support)
 
 ## Quick start
 
-After the first release, install the package in your Angular app:
+### Install
+
+Start in a standalone Angular CLI app and check the
+[compatibility table](#compatibility).
 
 ```sh
-npm i @r-zubkov/ngx-blocknote-taiga-ui
+npm install @r-zubkov/ngx-blocknote-taiga-ui @r-zubkov/ngx-blocknote@0.1.9 @blocknote/core@0.57.0 @taiga-ui/core@5.35.0 @taiga-ui/styles@5.35.0
 ```
 
-The package is awaiting its first npm release. To try it now, see
-[Install from source](#install-from-source).
+To try a [local build](#build-a-tarball), install the tarball in place of
+`@r-zubkov/ngx-blocknote-taiga-ui` in the same command.
 
-Load both stylesheets globally.
+### Add global styles
+
+Add both imports to `src/styles.css`.
 
 ```css
 @import '@taiga-ui/styles/taiga-ui-theme.css';
 @import '@blocknote/core/style.css';
 ```
 
-The add button and command menu use Lucide icons with no app-level asset setup.
+### Mount the editor
 
-Create an editor with `BlockNoteEditor.create()` from `@blocknote/core`, pass
-it to `<ngx-blocknote>`, and project `<ngx-blocknote-taiga-ui>` inside it.
+Use the following as `src/main.ts` with `<app-root></app-root>` in
+`src/index.html`. If your app already boots with `provideRouter` and
+`provideTaiga`, keep its existing providers.
 
 ```ts
 import {afterNextRender, ChangeDetectionStrategy, Component, signal} from '@angular/core';
@@ -85,7 +65,11 @@ export class App {
   protected readonly editor = signal<BlockNoteEditor | null>(null);
 
   constructor() {
-    afterNextRender(() => this.editor.set(BlockNoteEditor.create()));
+    afterNextRender(() => {
+      this.editor.set(BlockNoteEditor.create({
+        initialContent: [{type: 'paragraph', content: 'Hello BlockNote'}],
+      }));
+    });
   }
 }
 
@@ -94,16 +78,45 @@ void bootstrapApplication(App, {
 });
 ```
 
-The example disables Taiga's font scaling to avoid a Chrome startup error
-observed in the browser fixture. Use your existing router configuration if
-the app already has one.
-
-Bind `[editable]` and listen to `(contentChange)`, `(selectionChange)`, and
-`(focusChange)` on `<ngx-blocknote>`.
+Run `npx ng serve`. Click the paragraph and type `/` to open the command menu.
+The example disables Taiga's font scaling to avoid a ResizeObserver error
+observed in Chrome.
 
 Select text to open the formatting toolbar. Press `Alt+F10` to focus it, use
 the arrow keys to choose a style, and press Enter to apply it and return to the
 editor. Escape from the toolbar returns focus to the editor and dismisses it.
+
+## Development progress
+
+- [x] Slash menu (`/`)
+- [x] Block insertion menu (`+`)
+- [x] Formatting toolbar with inline styles and block type selection
+- [x] Link creation and editing
+- [ ] Block actions and drag-to-reorder
+- [ ] Text colors, alignment, and indentation
+- [ ] File uploads and embeds
+- [ ] Table row and column controls
+- [ ] Emoji picker
+- [ ] Formatting controls for touch devices
+
+## Usage guide
+
+The [usage guide](docs/usage.md) covers editor configuration, keyboard controls,
+themes, and server rendering. See the [UI scope](docs/ui-scope.md) for
+available and planned controls. Both documents ship in the package's `docs/`
+directory.
+
+## Compatibility
+
+| Package | Peer range | Tested baseline |
+| --- | --- | --- |
+| `@angular/core` | `>=22.0.0` | `22.3.2` |
+| `@r-zubkov/ngx-blocknote` | `^0.1.9` | `0.1.9` |
+| `@blocknote/core` | `>=0.57.0 <0.58.0` | `0.57.0` |
+| `@taiga-ui/core` | `^5.35.0` | `5.35.0` |
+
+Use matching versions of the Angular framework and CDK and matching versions
+of the Taiga UI packages.
 
 ## Development
 
@@ -112,31 +125,33 @@ later, and the pnpm version pinned in `package.json`.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm build
+pnpm --dir tests/browser install --frozen-lockfile
+pnpm --dir tests/browser exec playwright install chromium firefox webkit
+pnpm --dir tests/browser test
+npm run pack:check
+npm run test:ssr
 ```
 
-The build produces `dist/ngx-blocknote-taiga-ui/`.
+See the [browser fixture guide](https://github.com/r-zubkov/ngx-blocknote-taiga-ui/tree/main/tests/browser)
+for details on the checks.
 
-### Install from source
+### Build a tarball
 
-After building the library, create a tarball from this repository:
+Run these commands from the repository root.
 
 ```sh
+pnpm build
 npm pack ./dist/ngx-blocknote-taiga-ui
 ```
 
-Copy the tarball to your Angular app and install it there:
+Copy `r-zubkov-ngx-blocknote-taiga-ui-0.1.0.tgz` to your Angular app and use
+the [local install instructions](#install).
 
-```sh
-npm i ./r-zubkov-ngx-blocknote-taiga-ui-0.1.0.tgz
-```
+## Support
 
-- [Editor integration fixture](tests/browser/README.md)
-- [Architecture](.codex-context/ARCHITECTURE.md)
-- [Development log](.codex-context/DEVELOPMENT_LOG.md)
-- [Maintenance](.codex-context/MAINTENANCE.md)
-- [Changelog](CHANGELOG.md)
+For bug reports and feature requests, use
+[GitHub Issues](https://github.com/r-zubkov/ngx-blocknote-taiga-ui/issues).
 
 ## License
 
-[Apache-2.0](LICENSE)
+[Apache-2.0](LICENSE) · [Changelog](CHANGELOG.md)

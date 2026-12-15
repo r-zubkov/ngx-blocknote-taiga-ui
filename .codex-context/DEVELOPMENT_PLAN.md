@@ -43,7 +43,7 @@ See the [slash-menu browser spec](../tests/browser/specs/slash-menu.spec.ts),
 [development log](DEVELOPMENT_LOG.md), and
 [architecture notes](ARCHITECTURE.md#taiga-ui-implementation-notes).
 
-## 3. First prerelease
+## 3. First stable release
 
 | Task                                      | Depends on | Done when                                                                                                                                                                                                                                                                                                       |
 | ----------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -53,7 +53,7 @@ See the [slash-menu browser spec](../tests/browser/specs/slash-menu.spec.ts),
 | 11. Manage existing links                 | 10         | Hovering an existing link or moving the caret into it opens a toolbar anchored to that link with edit, open, and remove actions. The pointer can move from the link into the toolbar. Keyboard users can reach the same controls. Dismissal and editor swaps clear stale link targets. |
 | 12. Verify shared editor behavior         | 07, 09, 11 | Browser scenarios cover read-only transitions, custom schemas and missing extensions, two editors, instance replacement, focus handoffs, scroll and dialog placement, and light and dark themes.                                                                                                                |
 | 13. Verify server rendering and hydration | 12         | A server-rendered Angular consumer imports the package and hydrates the editor shell without browser global errors or duplicate DOM. Menus open normally after hydration.                                                                                                                                       |
-| 14. Document and pack the prerelease      | 13         | A runnable README example and `docs/usage.md` cover Taiga setup, the UI component, customization available in this version, and supported peers. A clean Angular app installs the tarball and runs the public quick start plus browser smoke checks. The changelog and declared peer ranges match the artifact. |
+| 14. Document and pack the stable release  | 13         | A runnable README example and `docs/usage.md` cover Taiga setup, the UI component, customization available in this version, and supported peers. A clean Angular app installs the tarball and runs the public quick start plus browser smoke checks. The changelog and declared peer ranges match the artifact. |
 
 ## 4. Extended editor UI
 

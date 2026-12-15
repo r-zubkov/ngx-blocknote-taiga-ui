@@ -15,8 +15,8 @@ pins the development framework to `22.3.2`.
 The matrix records the integration baseline as of 2026-12-07. The
 [browser fixture](../tests/browser/README.md) builds and edits a document with
 these versions in Chrome. It uses `provideTaiga()` and `provideRouter([])`
-because Taiga's dialog close handling subscribes to router events. The packed
-consumer and peer-boundary checks will determine the ranges to publish.
+because Taiga's dialog close handling subscribes to router events. The
+packed quick start also verifies the declared Angular minimum at `22.0.0`.
 
 ## Editor and UI ownership
 

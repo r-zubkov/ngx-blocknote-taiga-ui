@@ -19,8 +19,13 @@
             "allowedNonPeerDependencies": ["^@lucide/angular$"],
             "assets": [
               {
-                "glob": "LICENSE",
+                "glob": "{LICENSE,README.md,CHANGELOG.md}",
                 "input": "."
+              },
+              {
+                "glob": "{usage,ui-scope}.md",
+                "input": "docs",
+                "output": "docs"
               }
             ]
           }

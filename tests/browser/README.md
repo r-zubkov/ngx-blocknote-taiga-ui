@@ -70,3 +70,13 @@ loopback port for Playwright.
 The test holds the client bundle while it checks the server-rendered shell.
 It then verifies that hydration reuses a server-rendered node, mounts one
 editor and UI, and lets the user execute a slash command and resume typing.
+
+## Packed release check
+
+Install the browsers with `pnpm exec playwright install chromium firefox webkit`
+from this directory. From the repository root, run `npm run pack:check`.
+The runner builds and installs a fresh tarball with strict peer resolution,
+compiles the Quick Start code and styles from the README, and verifies a
+slash command in Chromium, Firefox, and WebKit. Set `PACK_CHECK_ANGULAR`
+to check a particular Angular version. After publication,
+`npm run test:registry` checks the same example against npm `latest`.

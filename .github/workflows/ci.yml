@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.20.0'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v4
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --dir tests/browser install --frozen-lockfile
+      - name: Install Playwright browsers
+        run: pnpm --dir tests/browser exec playwright install --with-deps chromium firefox webkit
+      - name: Build the browser fixture
+        run: pnpm --dir tests/browser build
+      - name: Test editor behavior in Chromium
+        run: pnpm --dir tests/browser test
+      - name: Check SSR and hydration
+        run: npm run test:ssr
+      - name: Check the packed package in three browsers
+        run: npm run pack:check

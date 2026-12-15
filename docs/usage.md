@@ -1,0 +1,48 @@
+# Usage guide
+
+Start with the [README quick start](../README.md#quick-start). Create and
+configure the editor with `BlockNoteEditor.create()` from `@blocknote/core`.
+Pass it to `<ngx-blocknote>` and project one `<ngx-blocknote-taiga-ui />`
+inside each editor that needs Taiga controls.
+
+## Configure the editor
+
+- Bind `[editable]` on `<ngx-blocknote>` to switch between editing and
+  read-only views. The Taiga controls dismiss when editing is disabled.
+- Listen to `(contentChange)`, `(selectionChange)`, and `(focusChange)`
+  on `<ngx-blocknote>`. For event types, document persistence, and custom
+  Angular renderers, see the [adapter usage guide](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.9/docs/usage.md).
+- Set the schema, dictionary, and extensions on the BlockNote editor. The
+  controls use the editor dictionary and offer actions supported by its
+  schema and enabled extensions. For example, disabling the suggestion menu
+  extension disables the slash and block insertion commands.
+- Apply your Taiga light or dark theme to the surrounding `<tui-root>`.
+  The controls use Taiga's theme tokens and ship their Lucide icons with the
+  library.
+
+The UI component binds to the active editor resolved from its host. The
+application owns the editor instance and can replace it through the adapter's
+`[editor]` input. The UI releases the old editor's subscriptions and popups
+on replacement. Omit the projected component when supplying your own controls.
+
+## Editing controls
+
+| Action | Interaction |
+| --- | --- |
+| Insert a block | Type `/` in an inline block or click the `+` beside a hovered block. Use arrows and Enter to choose an option. Escape dismisses the menu. |
+| Format selected text | Select text, then click a style or press `Alt+F10` to reach the toolbar by keyboard. |
+| Change block type | Open the first toolbar control and choose an available type. |
+| Create a link | Select text and use the link button, `Ctrl+K`, or `Cmd+K`. Submit with Enter or close with Escape. Bare addresses use HTTPS. |
+| Manage a link | Hover the link or move the caret into it. Press `Alt+F10` to reach the actions by keyboard. Open, edit, or remove the link from the toolbar. |
+
+See the [UI scope](ui-scope.md) for planned controls.
+
+## Server rendering and hydration
+
+Render the Angular shell on the server and create the BlockNote instance
+inside `afterNextRender`, as in the quick start. In an Angular SSR app,
+configure `provideClientHydration()` and add Taiga's `provideUniversal()`
+from `@ng-web-apis/universal` to the server providers. Install the universal
+package at a version compatible with your Taiga dependencies. Keep the
+same shell markup on the server and the browser so Angular can reuse it
+during hydration.

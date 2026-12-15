@@ -396,3 +396,28 @@
   editor and projected UI mounted. Typing `/h1` opened the slash menu, Enter
   applied the heading, and typing continued in the editor without browser
   errors.
+- Prepared task 14 for the first stable release, `0.1.0` on npm `latest`.
+  The tarball includes the executable README quick start, usage guide, UI
+  scope, changelog, and package metadata. Added the stable GitHub Actions
+  workflow and the maintenance recipes for dependency updates and releases.
+- Verified the production library and browser fixture builds, Angular
+  compilation without emit, frozen installs, and all 35 browser fixture
+  scenarios in Chrome. The clean tarball consumer passed the package-root
+  Node import with the Angular JIT compiler loaded, the SSR hydration check
+  in Chromium, and the quick start in Chromium, Firefox, and WebKit with
+  Angular `22.3.2` and `22.0.0`. Firefox needed
+  `MOZ_DISABLE_CONTENT_SANDBOX=1` for the local Playwright process on restricted
+  Windows, where it could not open a blank tab with the default launch.
+- Actionlint and the npm publication dry run passed. Publication, the
+  registry consumer check, and GitHub metadata changes are pending an
+  authenticated maintainer session and the release commit on `main`.
+- Added a standalone CI workflow for pull requests, pushes to `main`, and
+  manual runs. It installs both lockfiles, builds the browser fixture,
+  runs the Chromium suite, checks SSR and hydration, and exercises the
+  packed quick start in Chromium, Firefox, and WebKit.
+- Actionlint and both frozen installs passed. On Windows with Node
+  `24.20.0`, the production fixture build, all 35 bundled Chromium
+  scenarios, SSR hydration, and all three packed-browser checks passed.
+  Stopped the fixture dev server manually after the browser suite to let
+  Playwright exit. Used the previously recorded Firefox workaround only
+  for the local run.

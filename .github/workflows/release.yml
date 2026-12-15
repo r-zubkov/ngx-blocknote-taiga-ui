@@ -1,0 +1,147 @@
+name: Publish stable release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stable-release
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      artifact: stable-release-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.20.0'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v4
+      - name: Read version and release notes
+        id: release
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+          import { join } from 'node:path';
+
+          const { name, version } = JSON.parse(readFileSync('package.json', 'utf8'));
+          assert.equal(name, '@r-zubkov/ngx-blocknote-taiga-ui');
+          assert.match(version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
+          const sections = readFileSync('CHANGELOG.md', 'utf8').split(/^## /m).slice(1);
+          const section = sections.find((part) => part.startsWith(version + ' ('));
+          const notes = section?.split(/\r?\n/).slice(1).join('\n').trim();
+          assert.ok(notes, `Missing release notes for ${version}`);
+          appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`);
+          writeFileSync(join(process.env.RUNNER_TEMP, 'release-notes.md'), notes + '\n');
+          JS
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --dir tests/browser install --frozen-lockfile
+      - run: pnpm --dir tests/browser exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm --dir tests/browser build
+      - run: pnpm --dir tests/browser test
+      - run: npm run test:ssr
+      - name: Check and save the release tarball
+        run: PACK_CHECK_TARBALL="$RUNNER_TEMP/ngx-blocknote-taiga-ui.tgz" npm run pack:check
+      - name: Verify the Angular 22 minimum
+        env:
+          PACK_CHECK_ANGULAR: '22.0.0'
+        run: npm run pack:check
+      - uses: actions/upload-artifact@v7
+        with:
+          name: stable-release-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/ngx-blocknote-taiga-ui.tgz
+            ${{ runner.temp }}/release-notes.md
+          if-no-files-found: error
+      - name: Publish to npm as latest
+        env:
+          NPM_BOOTSTRAP_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
+        run: |
+          if [[ -n "$NPM_BOOTSTRAP_TOKEN" ]]; then
+            printf '%s\n' '//registry.npmjs.org/:_authToken=${NPM_BOOTSTRAP_TOKEN}' > "$RUNNER_TEMP/bootstrap.npmrc"
+            export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/bootstrap.npmrc"
+          fi
+          npm publish "$RUNNER_TEMP/ngx-blocknote-taiga-ui.tgz" --tag latest --access public --registry https://registry.npmjs.org
+  verify-npm:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.20.0'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v4
+      - run: pnpm --dir tests/browser install --frozen-lockfile
+      - run: pnpm --dir tests/browser exec playwright install --with-deps chromium firefox webkit
+      - name: Wait for npm latest
+        env:
+          VERSION: ${{ needs.publish.outputs.version }}
+        run: |
+          for attempt in {1..30}; do
+            if [[ "$(npm view @r-zubkov/ngx-blocknote-taiga-ui@latest version --prefer-online --fetch-retries=0 --fetch-timeout=10000 2>/dev/null)" == "$VERSION" ]]; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "npm latest did not resolve to $VERSION"
+          exit 1
+      - run: npm run test:registry
+
+  github-release:
+    needs: [publish, verify-npm]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.publish.outputs.artifact }}
+          path: ${{ runner.temp }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.20.0'
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com
+          scope: '@r-zubkov'
+      - name: Publish to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.publish.outputs.version }}
+        run: |
+          registry=https://npm.pkg.github.com
+          if [[ "$(npm view "@r-zubkov/ngx-blocknote-taiga-ui@$VERSION" version --registry "$registry" 2>/dev/null)" != "$VERSION" ]]; then
+            npm publish "$RUNNER_TEMP/ngx-blocknote-taiga-ui.tgz" --tag latest --registry "$registry"
+          fi
+      - name: Create the tag and release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: v${{ needs.publish.outputs.version }}
+        run: |
+          flags=()
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$RELEASE_TAG" --jq ".[] | select(.ref == \"refs/tags/$RELEASE_TAG\") | .ref")" == "refs/tags/$RELEASE_TAG" ]]; then
+            tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/$RELEASE_TAG" --jq .sha)
+            [[ "$tag_sha" == "$GITHUB_SHA" ]] || { echo "Tag $RELEASE_TAG points to $tag_sha"; exit 1; }
+            flags+=(--verify-tag)
+          fi
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "$RELEASE_TAG" --latest --notes-file "$RUNNER_TEMP/release-notes.md" \
+            "${flags[@]}" "$RUNNER_TEMP/ngx-blocknote-taiga-ui.tgz"
