@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Raised the minimum supported `@r-zubkov/ngx-blocknote` version to `0.1.10`.
+
 ## 0.1.2 (2026-12-16)
 
 - Renamed the GitHub Actions secret for first-time npm publishing to

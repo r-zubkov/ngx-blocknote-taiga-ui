@@ -4,6 +4,20 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Adapter 0.1.10 (2026-12-16)
+
+- Updated `@r-zubkov/ngx-blocknote` to `0.1.10` for the library build and
+  browser fixture and raised the consumer peer range to `^0.1.10`.
+  [Adapter changelog](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.10/CHANGELOG.md)
+- Passed both frozen-lockfile installs, both production builds, the Angular
+  no-emit check, all 35 Chromium scenarios, and the packed SSR and hydration
+  check with adapter `0.1.10`. The Windows fixture dev server required manual
+  shutdown after the Chromium scenarios finished.
+- Confirmed that npm automatically installs adapter `0.1.10` from the
+  packed library's peer range. The README quick start passed in Chromium,
+  Firefox, and WebKit on Angular `22.0.0` and `22.3.2`. The Windows Firefox
+  runs used `MOZ_DISABLE_CONTENT_SANDBOX=1`.
+
 ## 0.1.2 candidate (2026-12-16)
 
 - Prepared `r-zubkov-ngx-blocknote-taiga-ui-0.1.2.tgz` for npm `latest` and
