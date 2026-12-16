@@ -4,6 +4,20 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## 0.1.2 candidate (2026-12-16)
+
+- Prepared `r-zubkov-ngx-blocknote-taiga-ui-0.1.2.tgz` for npm `latest` and
+  the `v0.1.2` tag. The release follows the rename of the first-publish
+  GitHub Actions secret to `NPM_TOKEN`.
+- Passed both production builds, the Angular no-emit check, both lockfile
+  checks, Actionlint, all 35 Chromium scenarios, and the packed SSR and
+  hydration check. The packed README quick start passed in Chromium, Firefox,
+  and WebKit on Angular 22.3.2 and 22.0.0. Local Windows runs disabled the
+  Firefox content sandbox and stopped the fixture dev server after the
+  Chromium scenarios finished.
+- `npm publish --dry-run` passed. Publication through npm Trusted Publishing
+  and the clean registry install are pending.
+
 ## 0.1.1 candidate (2026-12-15)
 
 - Simplified the README install to one package and verified automatic peer

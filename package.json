@@ -1,6 +1,6 @@
 {
   "name": "@r-zubkov/ngx-blocknote-taiga-ui",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Taiga UI adapter for ngx-blocknote with slash commands, block insertion, formatting, and link controls.",
   "keywords": ["angular", "blocknote", "ngx-blocknote", "taiga-ui", "block-editor", "block-based", "rich-text-editor"],
   "repository": {

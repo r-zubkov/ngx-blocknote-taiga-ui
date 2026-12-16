@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 (2026-12-16)
+
+- Renamed the GitHub Actions secret for first-time npm publishing to
+  `NPM_TOKEN`.
+
 ## 0.1.1 (2026-12-15)
 
 - Simplified the README Quick Start to a single `npm install` command. The
