@@ -56,7 +56,7 @@ version in a clean Angular consumer. It then publishes the same tarball to
 GitHub Packages and creates the GitHub Release and tag with the changelog
 notes. The release page also includes the tarball.
 
-For the first publication, set the Actions secret `NPM_BOOTSTRAP_TOKEN` to
+For the first publication, set the Actions secret `NPM_TOKEN` to
 an [npm granular access token](https://docs.npmjs.com/creating-and-viewing-access-tokens/#creating-granular-access-tokens-on-the-website)
 with **Read and write (publish and stage)** access to the `@r-zubkov` scope.
 Enable **Bypass two-factor authentication** for this non-interactive CI

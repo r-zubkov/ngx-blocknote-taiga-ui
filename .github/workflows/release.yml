@@ -76,10 +76,10 @@ jobs:
           if-no-files-found: error
       - name: Publish to npm as latest
         env:
-          NPM_BOOTSTRAP_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          if [[ -n "$NPM_BOOTSTRAP_TOKEN" ]]; then
-            printf '%s\n' '//registry.npmjs.org/:_authToken=${NPM_BOOTSTRAP_TOKEN}' > "$RUNNER_TEMP/bootstrap.npmrc"
+          if [[ -n "$NPM_TOKEN" ]]; then
+            printf '%s\n' '//registry.npmjs.org/:_authToken=${NPM_TOKEN}' > "$RUNNER_TEMP/bootstrap.npmrc"
             export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/bootstrap.npmrc"
           fi
           npm publish "$RUNNER_TEMP/ngx-blocknote-taiga-ui.tgz" --tag latest --access public --registry https://registry.npmjs.org
