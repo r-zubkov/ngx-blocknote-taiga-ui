@@ -67,15 +67,5 @@ to allow `npm publish` from `r-zubkov/ngx-blocknote-taiga-ui` and
 `release.yml`. If a downstream job fails after npm publishes, re-run the
 failed jobs of the original run.
 
-Set the GitHub repository description and topics from the manifest and use
-the npm package page as the website.
-
-```sh
-gh repo edit r-zubkov/ngx-blocknote-taiga-ui \
-  --description "Taiga UI adapter for ngx-blocknote with slash commands, block insertion, formatting, and link controls." \
-  --homepage "https://www.npmjs.com/package/@r-zubkov/ngx-blocknote-taiga-ui" \
-  --add-topic angular,blocknote,ngx-blocknote,taiga-ui,block-editor,block-based,rich-text-editor
-```
-
 Set visibility to Public in GitHub Packages after the first publication
 if you want the package listed publicly there.

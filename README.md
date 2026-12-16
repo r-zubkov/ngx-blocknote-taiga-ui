@@ -1,9 +1,10 @@
 # ngx-blocknote-taiga-ui
 
-**Editor controls for [`@r-zubkov/ngx-blocknote`](https://github.com/r-zubkov/ngx-blocknote), built with Taiga UI**
+**Taiga UI editor controls for [`@r-zubkov/ngx-blocknote`](https://github.com/r-zubkov/ngx-blocknote)**
 
-It provides a slash menu, a block insertion button, a formatting toolbar,
-and controls for creating and editing links.
+Use a formatting toolbar, slash menu, block insertion menu, and link editing
+in your BlockNote editor. The [quick start](#quick-start) shows how to use
+the editor and its controls together in an Angular app.
 
 [Quick start](#quick-start) · [Development progress](#development-progress) ·
 [Usage guide](#usage-guide) · [Compatibility](#compatibility) ·
