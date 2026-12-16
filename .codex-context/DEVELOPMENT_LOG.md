@@ -4,6 +4,17 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## 0.1.3 (2026-12-16)
+
+- Prepared `r-zubkov-ngx-blocknote-taiga-ui-0.1.3.tgz` locally with
+  `@r-zubkov/ngx-blocknote` `^0.1.10` as the supported adapter range.
+- Passed both frozen-lockfile installs, both production builds, the Angular
+  no-emit check, Actionlint, all 35 Chromium scenarios, and the packed SSR and
+  hydration check. The packed README quick start passed in Chromium, Firefox,
+  and WebKit on Angular `22.0.0` and `22.3.2`. The Windows Firefox runs used
+  `MOZ_DISABLE_CONTENT_SANDBOX=1`. The fixture dev server required manual
+  shutdown after the Chromium scenarios finished.
+
 ## Adapter 0.1.10 (2026-12-16)
 
 - Updated `@r-zubkov/ngx-blocknote` to `0.1.10` for the library build and

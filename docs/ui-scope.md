@@ -1,6 +1,6 @@
 # Editor UI scope
 
-Version `0.1.2` covers typing `/` or clicking the block's `+` to open a
+Version `0.1.3` covers typing `/` or clicking the block's `+` to open a
 command menu, formatting selected text, and editing links in a desktop Angular
 app. Additional surfaces follow in the order recorded in the
 [development plan](https://github.com/r-zubkov/ngx-blocknote-taiga-ui/blob/main/.codex-context/DEVELOPMENT_PLAN.md).
@@ -29,7 +29,7 @@ editor to retain focus for query typing, so test the focus model early. Taiga
 button and list styling can also be used with an editor-controlled active option.
 [Taiga UI 5.35.0 DataList source](https://github.com/taiga-family/taiga-ui/blob/v5.35.0/projects/core/components/data-list/data-list.component.ts)
 
-## Slash commands in 0.1.2
+## Slash commands in 0.1.3
 
 Use the core's localized, schema-aware commands and choose the initially offered
 items by their stable keys. Start with paragraph, headings, lists, and checklists

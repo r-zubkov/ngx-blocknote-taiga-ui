@@ -55,6 +55,9 @@
 
 ## Public documentation and verification
 
+Follow the [local release procedure](.codex-context/MAINTENANCE.md#prepare-a-stable-release)
+when preparing a version.
+
 Keep technical docs in English, matching the reference repository. When the
 package is ready, keep the README quick start executable and its compatibility
 table aligned with the package manifest. Document public configuration in the

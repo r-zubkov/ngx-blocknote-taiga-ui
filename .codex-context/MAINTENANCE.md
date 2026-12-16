@@ -32,13 +32,14 @@ latest stable release.
 
 ## Prepare a stable release
 
-Use `Prepare stable release [version]` in Codex. Stable releases use npm
-`latest` and the Git tag `v<version>`.
+Use `Prepare stable release [version]` in Codex. A release request covers
+local version changes, verification, and the tested tarball. Codex must never
+publish to npm or GitHub, push release commits or tags, or dispatch the
+publishing workflow.
 
-1. Check npm versions and dist-tags and confirm the candidate version is
-   available. Update the manifest, README install example and compatibility
-   table as needed. Add a `## X.Y.Z (YYYY-MM-DD)` heading and release notes
-   to the changelog.
+1. Update the manifest, README install example and compatibility table as
+   needed. Add a `## X.Y.Z (YYYY-MM-DD)` heading and release notes to the
+   changelog.
 2. Review each new or changed editor surface against the
    [UI implementation reference](UI_IMPLEMENTATION.md) and the
    [Taiga implementation notes](ARCHITECTURE.md#taiga-ui-implementation-notes).
@@ -50,18 +51,18 @@ Use `Prepare stable release [version]` in Codex. Stable releases use npm
    an absolute path to keep the tested artifact, and `PACK_CHECK_ANGULAR`
    to exercise a specific Angular version. Run `npm run test:ssr` for the
    packed SSR and hydration check.
-4. Report the package name, version, tag, artifact, and verification results.
-   The maintainer authorizes publication. Verify the published version with a
-   clean registry install when publication is complete.
+4. Report the package name, version, local artifact, and verification results.
 
-## Publish and verify
+## Publish and verify manually
 
-Dispatch [Publish stable release](../.github/workflows/release.yml) from
-`main` after the release commit lands. The workflow tests the candidate,
-publishes the tested tarball to npm under `latest`, and installs the published
-version in a clean Angular consumer. It then publishes the same tarball to
-GitHub Packages and creates the GitHub Release and tag with the changelog
-notes. The release page also includes the tarball.
+The maintainer checks npm versions and dist-tags to confirm the candidate
+version is available, then dispatches
+[Publish stable release](../.github/workflows/release.yml) from `main` after
+the release commit lands. The workflow tests the candidate, publishes the
+tested tarball to npm under `latest`, and installs the published version in a
+clean Angular consumer. It then publishes the same tarball to GitHub Packages
+and creates the GitHub Release and `v<version>` tag with the changelog notes.
+The release page also includes the tarball.
 
 For the first publication, set the Actions secret `NPM_TOKEN` to
 an [npm granular access token](https://docs.npmjs.com/creating-and-viewing-access-tokens/#creating-granular-access-tokens-on-the-website)
