@@ -38,7 +38,7 @@ import {TUI_ANCHOR_SUPPORT} from '@taiga-ui/core/tokens';
 import {blockTypeIcons} from './block-type-icons';
 import {clipAnchor} from './clip-anchor';
 import {EditorUiScope} from './editor-ui-scope';
-import {FormattingPortal} from './formatting-portal';
+import {EditorPortal} from './editor-portal';
 import {normalizeLinkUrl} from './link-url';
 import {toolbarFormStyles} from './toolbar-form-styles';
 
@@ -55,7 +55,7 @@ const linkHighlight = 'ngx-blocknote-taiga-create-link';
 
 @Component({
   selector: 'ngx-blocknote-taiga-formatting-toolbar',
-  imports: [FormattingPortal, LucideChevronDown, LucideDynamicIcon, LucideLink, TuiButton, TuiDataList,
+  imports: [EditorPortal, LucideChevronDown, LucideDynamicIcon, LucideLink, TuiButton, TuiDataList,
     TuiDropdown, TuiInputDirective, TuiTextfieldComponent, TuiTextfieldOptionsDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{provide: TUI_ANCHOR_SUPPORT, useValue: false}],
@@ -92,7 +92,7 @@ const linkHighlight = 'ngx-blocknote-taiga-create-link';
       <ng-template #panel>
         <div
           #toolbar
-          [formattingPortal]="activeEditor()"
+          [editorPortal]="activeEditor()"
           role="toolbar"
           aria-label="Text formatting"
           aria-keyshortcuts="Alt+F10"
@@ -116,7 +116,7 @@ const linkHighlight = 'ngx-blocknote-taiga-create-link';
             </button>
             <ng-template #choices>
               <tui-data-list
-                [formattingPortal]="activeEditor()"
+                [editorPortal]="activeEditor()"
                 class="block-types"
                 size="s"
                 (keydown.escape)="closeBlockTypes($event)"

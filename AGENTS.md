@@ -29,8 +29,16 @@
   use a focused library that provides it.
   Keep local code focused on editor integration and document the reason for
   using another library and the browser scenario that verifies the choice.
-- Before implementing or changing an editor UI surface, review its BlockNote
-  source and tests at the supported version. Keep the
+- For each editor UI change, follow the
+  [upstream review and parity checks](.codex-context/UI_IMPLEMENTATION.md#before-implementing-or-releasing-a-surface).
+  Before editing, trace the default surface at the supported BlockNote tag
+  through the component that assembles its controls and the handlers for the
+  affected interactions. Derive test expectations from that reference, an
+  explicit user requirement, or a documented project difference. Before
+  reporting completion, compare the affected visible state and interaction in
+  a browser with the reference. In the completion report, name the reference
+  and the behavior checked, along with any new differences or unverified checks.
+- Keep the
   [UI implementation reference](.codex-context/UI_IMPLEMENTATION.md) applicable
   to Angular integrations across UI libraries. Update it when the review reveals
   missing or incorrect shared behavior, public BlockNote API guidance, or reusable

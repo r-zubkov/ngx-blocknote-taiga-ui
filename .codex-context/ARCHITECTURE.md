@@ -186,16 +186,26 @@ placeholder text.
   on scroll and viewport resize. A browser
   trial of `tuiDropdownSided` placed the button correctly but moved it from
   the editor's DOM sequence into Taiga's root popup outlet. Shift+Tab from
-  the following control skipped the add button. Keeping the button by the
-  editor preserves that tab order. Angular registers the positioned menu
-  with BlockNote for pointer travel and focus ownership. Its 4 px padding
-  separates the button from the text and keeps the registered edge at the
-  block boundary for BlockNote's hover probe.
+  the following control skipped the add button. Keeping the controls by the
+  editor preserves their tab order. Angular renders `+` before the handle
+  in the DOM and registers the positioned menu with BlockNote for pointer
+  travel and focus ownership. Its 4 px padding separates the handle from the
+  text and keeps the registered edge at the block boundary for BlockNote's
+  hover probe.
   Ancestor scroll, viewport resize, and read-only transitions dismiss the
   button. The active editor scope owns the store subscription and the
   rendered button owns its registration, position updates, and DOM observers.
   [Tab order and insertion scenarios](../tests/browser/specs/block-side-menu.spec.ts)
   [Task 07](DEVELOPMENT_PLAN.md#2-slash-and-block-insertion)
+- **Block actions.** The side menu includes a Taiga dropdown with move and
+  delete actions. Its data list registers with the active editor for focus
+  ownership. Opening the dropdown freezes the hovered block. Dismissal,
+  ancestor scroll, viewport resize, read-only changes, target removal, and
+  editor replacement release the freeze. The add button separately checks
+  whether slash insertion is supported. The handle and Delete labels come from
+  the BlockNote dictionary. Move up and Move down use English labels because
+  the dictionary has no entries for those actions.
+  [Block actions scenarios](../tests/browser/specs/block-side-menu.spec.ts)
 - **Formatting toolbar.** A manual Taiga dropdown prefers placement above the
   clipped selection rectangle and uses the same root popup outlet as the
   slash menu. The buttons render imported Lucide icons with BlockNote's

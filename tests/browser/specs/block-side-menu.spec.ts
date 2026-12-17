@@ -1,7 +1,8 @@
 import { expect, test, type Locator } from '@playwright/test';
 
 const block = '.bn-block[data-node-type="blockContainer"]';
-const button = 'ngx-blocknote-taiga-block-side-menu button';
+const button = 'ngx-blocknote-taiga-block-side-menu button[aria-label="Add block"]';
+const handleButton = { name: 'Open block menu' };
 const panel = 'ngx-blocknote-taiga-slash-panel';
 
 async function caretBlock(editor: Locator) {
@@ -14,10 +15,10 @@ async function caretBlock(editor: Locator) {
 async function expectRenderedIcon(control: Locator, name: string) {
   const icon = control.locator('svg.lucide-' + name);
   await expect(icon).toBeVisible();
-  await expect(icon.locator('path, line, polyline').first()).toBeAttached();
+  await expect(icon.locator('path, line, polyline, circle').first()).toBeAttached();
 }
 
-test('centers the add button on the first line of a wrapped heading', async ({ page }) => {
+test('places Add block before the handle on the first line of a wrapped heading', async ({ page }) => {
   await page.setViewportSize({ width: 420, height: 640 });
   await page.goto('/');
   await page.addStyleTag({ content: '.bn-editor .bn-block-content { transition: none; }' });
@@ -31,17 +32,22 @@ test('centers the add button on the first line of a wrapped heading', async ({ p
   await page.keyboard.type('A long heading that wraps onto several lines');
   const heading = editor.locator('h1');
   const add = page.locator(button);
+  const handle = page.getByRole('button', handleButton);
   await heading.hover({ position: { x: 10, y: 15 } });
   await expect(add).toBeVisible();
   await expectRenderedIcon(add, 'plus');
+  await expectRenderedIcon(handle, 'grip-vertical');
   const line = await heading.evaluate((element) => {
     const { left, top, height } = element.getBoundingClientRect();
     return { left, top, height, lineHeight: parseFloat(getComputedStyle(element).lineHeight) };
   });
   expect(line.height).toBeGreaterThan(line.lineHeight);
   const bounds = (await add.boundingBox())!;
-  expect(line.left - (bounds.x + bounds.width)).toBeCloseTo(4, 0);
+  const handleBounds = (await handle.boundingBox())!;
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(handleBounds.x + 0.5);
+  expect(line.left - (handleBounds.x + handleBounds.width)).toBeCloseTo(4, 0);
   expect(bounds.y + bounds.height / 2).toBeCloseTo(line.top + line.lineHeight / 2, 0);
+  expect(handleBounds.y + handleBounds.height / 2).toBeCloseTo(line.top + line.lineHeight / 2, 0);
 
   const typography = await page.addStyleTag({
     content: `.bn-editor h1 { line-height: ${line.lineHeight + 16}px; }`,
@@ -72,11 +78,14 @@ test('keeps the first-line gap and renders editor icons inside a Taiga dialog', 
   const paragraph = dialog.getByText(/^Placement paragraph 1 with/);
   await paragraph.hover({ position: { x: 16, y: 12 } });
   const add = dialog.locator(button);
+  const handle = dialog.getByRole('button', handleButton);
   await expect(add).toBeVisible();
   await expectRenderedIcon(add, 'plus');
   const line = (await paragraph.boundingBox())!;
   const bounds = (await add.boundingBox())!;
-  expect(line.x - (bounds.x + bounds.width)).toBeCloseTo(4, 0);
+  const handleBounds = (await handle.boundingBox())!;
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(handleBounds.x + 0.5);
+  expect(line.x - (handleBounds.x + handleBounds.width)).toBeCloseTo(4, 0);
   expect(bounds.y + bounds.height / 2).toBeCloseTo(line.y + line.height / 2, 0);
   await add.click();
   const menu = page.locator(panel);
@@ -98,6 +107,8 @@ test('reuses an empty block and resumes typing there after Escape', async ({ pag
   const add = page.locator(button);
   await expect(add).toHaveAccessibleName('Add block');
   await page.getByRole('button', { name: 'Open placement fixture' }).focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('button', handleButton)).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(add).toBeFocused();
   await page.keyboard.press('Enter');
@@ -121,6 +132,7 @@ test('aligns the add button with the editable slot of a custom Angular block', a
   const callout = region.locator(`${block}[data-id="callout"]`);
   const slot = callout.getByText('Editable callout');
   const add = region.locator(button);
+  const handle = region.getByRole('button', handleButton);
 
   await slot.hover();
   await expect(add).toBeVisible();
@@ -128,9 +140,10 @@ test('aligns the add button with the editable slot of a custom Angular block', a
     element.getBoundingClientRect().top + parseFloat(getComputedStyle(element).lineHeight) / 2,
   );
   const bounds = (await add.boundingBox())!;
+  const handleBounds = (await handle.boundingBox())!;
   const outer = (await callout.boundingBox())!;
   expect(bounds.y + bounds.height / 2).toBeCloseTo(firstLineCenter, 0);
-  expect(outer.x - (bounds.x + bounds.width)).toBeCloseTo(4, 0);
+  expect(outer.x - (handleBounds.x + handleBounds.width)).toBeCloseTo(4, 0);
 });
 
 test('reuses an empty nested block when the schema has no paragraph', async ({ page }) => {
@@ -221,4 +234,115 @@ test('cleans up the button for read-only mode and editor replacement', async ({ 
   await expect(page.locator(button)).toHaveCount(0);
   await first.getByText('Replacement document').hover();
   await expect(add).toBeVisible();
+});
+
+test('keeps the action menu on the hovered block and moves it with the keyboard', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open placement fixture' }).click();
+  const editor = page.locator('placement-fixture .bn-editor');
+  const blocks = editor.locator(block);
+  const first = blocks.nth(0);
+  const second = blocks.nth(1);
+  const firstId = await first.getAttribute('data-id');
+  const secondId = await second.getAttribute('data-id');
+  await first.click({ position: { x: 16, y: 12 } });
+  await second.hover({ position: { x: 16, y: 12 } });
+  const handle = page.getByRole('button', handleButton);
+  await handle.focus();
+  await page.keyboard.press('Enter');
+  const menu = page.getByRole('menu');
+  await expect(menu).toBeVisible();
+  const position = await handle.boundingBox();
+  await first.hover({ position: { x: 16, y: 12 } });
+  expect(await handle.boundingBox()).toEqual(position);
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('menuitem', { name: 'Move up' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(menu).toHaveCount(0);
+  await expect(first).toHaveAttribute('data-id', secondId!);
+  await expect(second).toHaveAttribute('data-id', firstId!);
+  await expect(editor).toBeFocused();
+
+  await first.hover({ position: { x: 16, y: 12 } });
+  await handle.click();
+  await menu.getByRole('menuitem', { name: 'Move down' }).click();
+  await expect(second).toHaveAttribute('data-id', secondId!);
+});
+
+test('dismisses the action menu on Escape and deletes the hovered block by pointer', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open placement dialog' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Placement dialog' });
+  const first = dialog.getByText(/^Placement paragraph 1 with/);
+  const second = dialog.getByText(/^Placement paragraph 2 with/);
+  await first.click({ position: { x: 16, y: 12 } });
+  await second.hover({ position: { x: 16, y: 12 } });
+  const handle = dialog.getByRole('button', handleButton);
+  const menu = page.getByRole('menu');
+  await handle.click();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  await expect(second).toBeVisible();
+  await expect(dialog.locator('.bn-editor')).toBeFocused();
+  await first.hover({ position: { x: 16, y: 12 } });
+  await second.hover({ position: { x: 16, y: 12 } });
+  await handle.click();
+  await menu.getByRole('menuitem', { name: 'Delete' }).click();
+  await expect(second).toHaveCount(0);
+  await expect(first).toBeVisible();
+});
+
+test('releases the action menu when its editor becomes read-only or is replaced', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open editor scope fixture' }).click();
+  const first = page.getByRole('region', { name: 'First editor' });
+  const handle = first.getByRole('button', handleButton);
+  const menu = page.getByRole('menu');
+  await first.getByText('First document').hover();
+  await handle.click();
+  await expect(menu).toBeVisible();
+  await page.getByRole('button', { name: 'Make first editor read-only' }).evaluate((element) => element.click());
+  await expect(menu).toHaveCount(0);
+  await expect(handle).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Make first editor editable' }).click();
+  await first.getByText('First document').hover();
+  await handle.click();
+  await expect(menu).toBeVisible();
+  await page.getByRole('button', { name: 'Replace first editor' }).evaluate((element) => element.click());
+  await expect(menu).toHaveCount(0);
+  await expect(first.getByText('Replacement document')).toBeVisible();
+  await first.getByText('Replacement document').hover();
+  await handle.click();
+  await expect(menu).toBeVisible();
+});
+
+test('deletes the selected blocks by keyboard when the handle is in the selection', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open placement fixture' }).click();
+  const editor = page.locator('placement-fixture .bn-editor');
+  const first = editor.getByText(/^Placement paragraph 1 with/);
+  const second = editor.getByText(/^Placement paragraph 2 with/);
+  const third = editor.getByText(/^Placement paragraph 3 with/);
+  await first.click({ position: { x: 16, y: 12 } });
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Shift+ArrowDown');
+  await page.keyboard.press('Shift+End');
+  await expect.poll(() => page.evaluate(() => getSelection()?.toString()))
+    .toContain('Placement paragraph 2');
+
+  await second.hover({ position: { x: 16, y: 12 } });
+  const handle = page.getByRole('button', handleButton);
+  await handle.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menu')).toBeVisible();
+  await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('menuitem', { name: 'Delete' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(first).toHaveCount(0);
+  await expect(second).toHaveCount(0);
+  await expect(third).toBeVisible();
+  await expect(editor).toBeFocused();
 });

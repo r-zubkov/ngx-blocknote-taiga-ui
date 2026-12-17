@@ -253,7 +253,7 @@ export class EditorScopeFixture {
 
   protected showWithoutUiExtensions(): void {
     this.withoutUiExtensions.set(BlockNoteEditor.create({
-      disableExtensions: ['suggestionMenu', 'formattingToolbar', 'linkToolbar', 'showSelection'],
+      disableExtensions: ['sideMenu', 'suggestionMenu', 'formattingToolbar', 'linkToolbar', 'showSelection'],
       initialContent: [{
         type: 'paragraph',
         content: ['Read the ', { type: 'link', href: 'https://example.com', content: 'guide' }],

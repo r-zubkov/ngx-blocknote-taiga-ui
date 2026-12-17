@@ -16,10 +16,15 @@ import {
   getNodeById,
 } from '@blocknote/core';
 import {SideMenuExtension, SuggestionMenu} from '@blocknote/core/extensions';
-import {LucidePlus} from '@lucide/angular';
+import {LucideGripVertical, LucidePlus} from '@lucide/angular';
 import {injectBlockNoteEditor, toBlockNoteSignal} from '@r-zubkov/ngx-blocknote';
 import {TuiButton} from '@taiga-ui/core/components/button';
+import {TuiDataList} from '@taiga-ui/core/components/data-list';
+import {TuiDropdown} from '@taiga-ui/core/portals/dropdown';
 import {EditorUiScope} from './editor-ui-scope';
+import {EditorPortal} from './editor-portal';
+
+type BlockAction = 'up' | 'down' | 'delete';
 
 interface HoveredBlock {
   show: boolean;
@@ -29,7 +34,7 @@ interface HoveredBlock {
 
 @Component({
   selector: 'ngx-blocknote-taiga-block-side-menu',
-  imports: [LucidePlus, TuiButton],
+  imports: [EditorPortal, LucideGripVertical, LucidePlus, TuiButton, TuiDataList, TuiDropdown],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .menu {
@@ -51,36 +56,73 @@ interface HoveredBlock {
         [style.top.px]="anchor()?.y"
         [style.visibility]="anchor() ? null : 'hidden'"
       >
+        @if (canAdd()) {
+          <button
+            tuiIconButton
+            type="button"
+            size="xs"
+            appearance="flat-grayscale"
+            aria-haspopup="listbox"
+            [attr.aria-label]="label()"
+            (mousedown)="$event.preventDefault()"
+            (click)="addBlock(target.block.id)"
+          >
+            <svg lucidePlus size="16" aria-hidden="true"></svg>
+          </button>
+        }
         <button
           tuiIconButton
           type="button"
           size="xs"
           appearance="flat-grayscale"
-          aria-haspopup="listbox"
-          [attr.aria-label]="label()"
-          (mousedown)="$event.preventDefault()"
-          (click)="addBlock(target.block.id)"
+          [attr.aria-label]="actionsLabel()"
+          [tuiDropdown]="actions"
+          tuiDropdownRole="menu"
+          [tuiDropdownOpen]="!!actionTarget()"
+          (tuiDropdownOpenChange)="toggleActions($event, target.block.id)"
         >
-          <svg lucidePlus size="16" aria-hidden="true"></svg>
+          <svg lucideGripVertical size="16" aria-hidden="true"></svg>
         </button>
+        <ng-template #actions>
+          <tui-data-list
+            [editorPortal]="activeEditor()"
+            size="s"
+          >
+            <button tuiOption role="menuitem" (click)="runAction('up')">Move up</button>
+            <button tuiOption role="menuitem" (click)="runAction('down')">Move down</button>
+            <button tuiOption role="menuitem" (click)="runAction('delete')">{{ deleteLabel() }}</button>
+          </tui-data-list>
+        </ng-template>
       </div>
     }
   `,
 })
 export class BlockSideMenu {
-  private readonly activeEditor = injectBlockNoteEditor();
+  protected readonly activeEditor = injectBlockNoteEditor();
   private readonly scope = inject(EditorUiScope);
   private readonly menu = viewChild<ElementRef<HTMLDivElement>>('menu');
   private readonly readState = signal<(() => HoveredBlock | undefined) | undefined>(undefined);
 
   protected readonly label = computed(() => this.activeEditor().dictionary.side_menu.add_block_label);
+  protected readonly actionsLabel = computed(() => this.activeEditor().dictionary.side_menu.drag_handle_label);
+  protected readonly deleteLabel = computed(() => this.activeEditor().dictionary.drag_handle.delete_menuitem);
+  private readonly opened = signal<{editor: BlockNoteEditor; id: string} | undefined>(undefined);
+  protected readonly actionTarget = computed(() => {
+    const opened = this.opened();
+    return opened?.editor === this.activeEditor() && opened.id === this.target()?.block.id
+      ? opened
+      : undefined;
+  });
+  protected readonly canAdd = computed(() => {
+    const editor = this.activeEditor();
+    const block = this.target()?.block;
+    return !!block && !!editor.getExtension(SuggestionMenu) &&
+      (this.canReuse(block) || editor.schema.blockSchema.paragraph?.content === 'inline');
+  });
   protected readonly target = computed(() => {
     const editor = this.activeEditor();
     const state = this.scope.injectorFor(editor) && this.readState()?.();
-    return state?.show && editor.isEditable && editor.getExtension(SuggestionMenu) &&
-      (this.canReuse(state.block) || editor.schema.blockSchema.paragraph?.content === 'inline')
-      ? state
-      : undefined;
+    return state?.show && editor.isEditable ? state : undefined;
   });
   protected readonly anchor = signal<{x: number; y: number} | undefined>(undefined, {
     equal: (a, b) => a?.x === b?.x && a?.y === b?.y,
@@ -147,7 +189,10 @@ export class BlockSideMenu {
       sideMenu.setMenuElement(menu);
       editor.registerPortalElement(menu);
 
-      const hide = () => sideMenu.hideMenuIfNotFrozen();
+      const hide = () => {
+        this.closeActions(editor);
+        sideMenu.hideMenuIfNotFrozen();
+      };
       const listeners = new AbortController();
       const {signal} = listeners;
       root.getRootNode().addEventListener('scroll', (event) => {
@@ -163,12 +208,20 @@ export class BlockSideMenu {
         }
       });
       editability.observe(root, {attributes: true, attributeFilter: ['contenteditable']});
+      const unsubscribe = editor.onChange(() => {
+        const opened = this.opened();
+        if (opened?.editor === editor && !editor.getBlock(opened.id)) {
+          hide();
+        }
+      });
 
       onCleanup(() => {
+        unsubscribe();
         listeners.abort();
         editability.disconnect();
         sideMenu.setMenuElement(undefined);
         editor.unregisterPortalElement(menu);
+        this.closeActions(editor);
       });
     });
   }
@@ -184,6 +237,7 @@ export class BlockSideMenu {
       return;
     }
 
+    this.closeActions(editor);
     if (this.canReuse(block)) {
       editor.setTextCursorPosition(block);
     } else if (editor.schema.blockSchema.paragraph?.content === 'inline') {
@@ -194,6 +248,46 @@ export class BlockSideMenu {
     }
 
     suggestionMenu.openSuggestionMenu('/');
+  }
+
+  protected toggleActions(open: boolean, id: string): void {
+    const editor = this.activeEditor();
+    if (!open) {
+      this.closeActions(editor);
+      return;
+    }
+
+    const sideMenu = editor.getExtension(SideMenuExtension);
+    if (sideMenu && this.target()?.block.id === id && editor.getBlock(id)) {
+      this.opened.set({editor, id});
+      sideMenu.freezeMenu();
+    }
+  }
+
+  protected runAction(action: BlockAction): void {
+    const target = this.actionTarget();
+    if (!target || !target.editor.isEditable || !target.editor.getBlock(target.id)) {
+      return;
+    }
+
+    const {editor, id} = target;
+    this.closeActions(editor);
+    if (action === 'delete') {
+      const selected = editor.getSelection()?.blocks;
+      editor.removeBlocks(selected?.some((block) => block.id === id) ? selected : [id]);
+    } else if (action === 'up') {
+      editor.moveBlocksUp(id);
+    } else {
+      editor.moveBlocksDown(id);
+    }
+    editor.focus();
+  }
+
+  private closeActions(editor: BlockNoteEditor): void {
+    if (this.opened()?.editor === editor) {
+      this.opened.set(undefined);
+      editor.getExtension(SideMenuExtension)?.unfreezeMenu();
+    }
   }
 
   private canReuse(block: {content: unknown}): boolean {

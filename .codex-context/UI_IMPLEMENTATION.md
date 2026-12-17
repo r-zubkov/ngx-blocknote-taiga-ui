@@ -10,35 +10,47 @@ achieve those outcomes. The source baseline is
 ## Before implementing or releasing a surface
 
 1. Start at `BlockNoteDefaultUI` and follow the feature through its controller,
-   editor extension, and renderer. Read the upstream tests for the entry
-   points, focus and selection, dismissal, and document changes. Compare the
-   relevant UI variants or vanilla example to see which code is shared.
+   the component that assembles the default controls, the renderer, and the
+   editor extension. When changing a single control, read its parent surface
+   to see when and where the control appears. Review the upstream tests for
+   the affected entry points, focus and selection, dismissal, and document
+   changes. Compare UI variants or a vanilla example when the shared behavior
+   is unclear.
    [Default UI](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/editor/BlockNoteDefaultUI.tsx) ·
    [Upstream browser tests](https://github.com/TypeCellOS/BlockNote/tree/v0.57.0/tests/src/end-to-end)
-2. Match the reference's visible elements and interaction sequence. Keep
-   localized action labels visible wherever BlockNote shows text. Preserve
-   the order of actions, form fields, and how popovers open from their
-   trigger. Add visible controls only when the reference has them or the
+2. Before editing, establish the expected visible elements and interaction
+   sequence. Use the supported tag as the default. Apply explicit user
+   requirements and documented project differences where they specify a
+   different outcome. Check control availability, labels,
+   grouping, visible and keyboard order, and popup placement for the
+   affected state. Keep localized labels visible wherever BlockNote shows
+   text. Preserve the order of editor operations, focus, selection, and
+   dismissal. Add visible controls only when the reference has them or the
    user requests them.
 3. Update this guide when the review reveals missing or incorrect shared
    behavior, public BlockNote API guidance, or reusable verification scenarios.
    Cite the relevant upstream source at the supported version.
    Import public functions, commands, stores, and data from `@blocknote/core`
    and its exported entry points where available. Confirm each API in the
-   installed declarations. Preserve the order of editor operations, the
-   focus target, and selection when connecting the UI library.
+   installed declarations.
    [Core extension exports](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/index.ts)
 4. Keep project-specific feature availability, component choices, event
    wiring, and deviations in the implementing project's documentation.
-   Record the reason and a browser case for each deviation. Raise missing
-   public editor contracts upstream.
-5. Before calling a change complete, open the surface in a browser and
-   compare its visible labels, controls, order, and popup placement with
-   the reference. Run the applicable browser scenarios with the supported
-   BlockNote version and schema. Compare the resulting document, caret or
-   selection, focus target, and dismissal. Record the results in the
-   project's development log and revisit affected entries after a BlockNote
-   update.
+   Record the expected behavior, reason, and a browser case for each
+   deviation. Disclose new user-visible differences when reporting the work.
+   Raise missing public editor contracts upstream.
+5. Before calling a change complete, compare the affected rendered state
+   with the reference in a browser. Use the same trigger, editor state, and
+   viewport constraints where relevant. Check an upstream example or
+   screenshot when available. Run applicable browser scenarios with the
+   supported BlockNote version and schema. Check the resulting document,
+   caret or selection, focus target, and dismissal for the changed
+   interactions. Use expectations grounded in the reference or a documented
+   requirement. For regressions, add or update a focused assertion that
+   would catch the reported difference. For example, assert the positions
+   of `+` and the handle separately from their Tab order. Record the
+   results, reference used, and any unverified behavior in the project's
+   development log. Revisit affected entries after a BlockNote update.
 
 ## Choosing the upstream source
 
@@ -155,11 +167,14 @@ replacement.
 
 ## Block side menu and add button
 
-**Behavior.** The side menu follows the hovered block, and stays attached as the
-pointer moves from that block to the button. Clicking `+` in an empty inline
-block reuses the block. For other blocks, it inserts a paragraph immediately
-after the target. Both paths move the caret to the destination and open the
-same slash menu without inserting a literal slash.
+**Behavior.** The side menu follows the hovered block and stays attached as the
+pointer moves from that block to the controls. The default order puts `+`
+first and the handle next to the block. Use the same order for Tab navigation.
+Clicking `+` in an empty inline block reuses the block. For other blocks, it
+inserts a paragraph immediately after the target. Both paths move the caret
+to the destination and open the same slash menu without inserting a literal
+slash.
+[SideMenu](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SideMenu/SideMenu.tsx) ·
 [AddBlockButton](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SideMenu/DefaultButtons/AddBlockButton.tsx) ·
 [Vanilla JS example](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/examples/vanilla-js/vanilla-custom-side-menu/src/App.tsx)
 
@@ -178,9 +193,9 @@ empty inline target and omit it where adding a paragraph is unavailable.
 The shared controller uses `getNodeById()` and `getBlockElementForNode()`
 to find the current block element. The side-menu store provides the fallback
 rectangle while the element is unavailable.
-Position the trailing edge of the button next to the block. When a document
+Position the trailing edge of the menu next to the block. When a document
 change occurs under the pointer, BlockNote probes just past that edge to
-resolve the target again. Align the button to the first line of text, including
+resolve the target again. Align both buttons to the first line of text, including
 headings with top padding and blocks that wrap across several lines.
 [Side-menu extension](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/SideMenu/SideMenu.ts) ·
 [Side-menu controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SideMenu/SideMenuController.tsx) ·
@@ -209,6 +224,23 @@ first line into the gutter. When verifying the content lookup, include a nested
 empty paragraph and a custom node view with an editable slot below a
 non-editable label.
 [Upstream side-menu tests](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/tests/src/end-to-end/sidemenu/sideMenuHover.test.tsx)
+
+## Block actions
+
+Freeze the hovered target with `SideMenuExtension.freezeMenu()` while the
+menu is open. Release it with `unfreezeMenu()` when dismissing the menu or
+disposing the editor binding. Use `moveBlocksUp(id)` and
+`moveBlocksDown(id)` for block-specific moves. For deletion, pass the
+selected blocks to `removeBlocks()` when the hovered block belongs to the
+selection. Otherwise pass only the hovered block.
+
+Verify that moving the pointer across blocks with the menu open preserves
+the target. Cover deletion within and outside a multi-block selection,
+nested blocks, and restoration of editor focus after using the menu.
+[Drag handle](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SideMenu/DefaultButtons/DragHandleButton.tsx)
+[Delete item](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SideMenu/DragHandleMenu/DefaultItems/RemoveBlockItem.tsx)
+[Browser scenarios](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/tests/src/end-to-end/draghandle/draghandle.test.tsx)
+[Move command tests](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/api/blockManipulation/commands/moveBlocks/moveBlocks.test.ts)
 
 ## Other surfaces
 

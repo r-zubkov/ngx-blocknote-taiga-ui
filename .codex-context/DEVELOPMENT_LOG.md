@@ -4,6 +4,18 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Block actions (task 15)
+
+- Matched the BlockNote side-menu order by placing `+` before the handle
+  in the DOM. Checked the visual order, first-line alignment, and keyboard
+  traversal in Chromium.
+- Added a Taiga menu for moving and deleting the hovered block. The menu
+  keeps its target while open, applies BlockNote's selection rules for
+  deletion, and returns focus to the editor after a command.
+- Passed all 39 Chromium scenarios, the production library build, the Angular
+  no-emit check, and the packed consumer's SSR and hydration check. The
+  Windows fixture dev server required manual shutdown after the tests.
+
 ## 0.1.3 (2026-12-16)
 
 - Prepared `r-zubkov-ngx-blocknote-taiga-ui-0.1.3.tgz` locally with

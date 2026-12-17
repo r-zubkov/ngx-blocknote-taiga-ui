@@ -15,7 +15,8 @@ inside each editor that needs Taiga controls.
 - Set the schema, dictionary, and extensions on the BlockNote editor. The
   controls use the editor dictionary and offer actions supported by its
   schema and enabled extensions. For example, disabling the suggestion menu
-  extension disables the slash and block insertion commands.
+  extension disables the slash and block insertion commands. Disabling the
+  side menu extension hides the block menu and the `+` button.
 - Apply your Taiga light or dark theme to the surrounding `<tui-root>`.
   The controls use Taiga's theme tokens and ship their Lucide icons with the
   library.
@@ -30,6 +31,7 @@ on replacement. Omit the projected component when supplying your own controls.
 | Action | Interaction |
 | --- | --- |
 | Insert a block | Type `/` in an inline block or click the `+` beside a hovered block. Use arrows and Enter to choose an option. Escape dismisses the menu. |
+| Move or delete a block | Open the block menu beside the hovered block. Use the arrow keys and Enter or click an action. Delete applies to the selection when it includes the hovered block. Escape dismisses the menu. |
 | Format selected text | Select text, then click a style or press `Alt+F10` to reach the toolbar by keyboard. |
 | Change block type | Open the first toolbar control and choose an available type. |
 | Create a link | Select text and use the link button, `Ctrl+K`, or `Cmd+K`. Submit with Enter or close with Escape. Bare addresses use HTTPS. |

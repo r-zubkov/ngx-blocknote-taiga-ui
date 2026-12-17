@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added a block menu for moving and deleting blocks by pointer or keyboard.
+
 ## 0.1.3 (2026-12-16)
 
 - Raised the minimum supported `@r-zubkov/ngx-blocknote` version to `0.1.10`.
