@@ -4,6 +4,22 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Alignment and nesting (task 17)
+
+- Added left, center, and right alignment and block nesting to the formatting
+  toolbar. Alignment follows schema support and applies to selected blocks or
+  table cells. Nesting buttons reflect the editor's command availability.
+- Compared the default BlockNote Mantine v0.57.0 toolbar with Taiga in
+  Chromium. Both showed the controls in the same relative order, applied
+  paragraph alignment while preserving the selection, and nested and
+  unnested the targeted block while returning focus to the editor. Both
+  aligned a table cell and returned the cursor to the table. Taiga reads the
+  pressed alignment state from the first selected table cell.
+- Passed all 45 Chromium scenarios on rerun after an initial side-menu test
+  timed out. The suite exercised keyboard activation, disabled controls,
+  localized labels, and schema restrictions. The production library build,
+  TypeScript no-emit check, and packed consumer SSR and hydration check passed.
+
 ## 0.1.4 (2026-12-18)
 
 - Prepared `r-zubkov-ngx-blocknote-taiga-ui-0.1.4.tgz` with block move and

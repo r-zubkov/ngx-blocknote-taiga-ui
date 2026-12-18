@@ -268,6 +268,29 @@ for additional surfaces.
 | Emoji picker | Open with `:` or the slash command. Filter by the typed query and insert the selected emoji while the editor keeps focus. | Reuse `SuggestionMenu`, `@blocknote/core/emoji-data`, and `insertInlineContent()`. Follow the picker for grid navigation and selection. [Picker controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/EmojiPicker/EmojiPickerController.tsx) · [Inline picker](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SuggestionMenu/EmojiPicker/InlineEmojiPicker.tsx) |
 | Touch formatting | Keep controls reachable above the software keyboard and preserve the editing selection. | Use the same editor commands as the desktop toolbar. Review the mobile controller's visual viewport, portal, and focus handling on touch devices. [Mobile formatting controller](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/FormattingToolbar/MobileFormattingToolbarController.tsx) |
 
+### Alignment and nesting
+
+The default toolbar orders alignment left, center, and right before color,
+nesting, unnesting, and link creation. The first selected block determines
+alignment availability and the active button. Use `blockHasType()` with the
+default `textAlignment` prop contract. Apply alignment to the supported blocks
+in the selection through `updateBlock()`.
+
+For a single table, use `TableHandlesExtension.getCellSelection()` to resolve
+the target cells. Normalize the cells with `mapTableCell()` and retain the
+table metadata and untargeted cell props. After replacing the table content,
+return the cursor to the table as the reference does.
+
+Show nesting controls when a selected block has content. Use
+`canNestBlock()` and `canUnnestBlock()` for disabled states. Focus the editor
+and run `nestBlock()` or `unnestBlock()`. Verify the order and active states,
+pointer and keyboard activation, disabled controls, and the resulting block
+structure. Check that paragraph alignment preserves the selected text and
+that a schema without alignment omits those buttons.
+[Toolbar order](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/FormattingToolbar/FormattingToolbar.tsx) ·
+[Alignment](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/FormattingToolbar/DefaultButtons/TextAlignButton.tsx) ·
+[Nesting](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/FormattingToolbar/DefaultButtons/NestBlockButtons.tsx)
+
 ### Link creation
 
 For creation, open a URL-only popover from the link button and keep the

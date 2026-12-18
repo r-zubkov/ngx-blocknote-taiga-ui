@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added left, center, and right alignment and block nesting controls to the
+  formatting toolbar.
+
 ## 0.1.4 (2026-12-18)
 
 - Added a block menu for moving and deleting blocks by pointer or keyboard.

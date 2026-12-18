@@ -9,14 +9,20 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  blockHasType,
+  defaultProps,
+  formatKeyboardShortcut,
   getDefaultBlockTypeItems,
   isTableCellSelection,
+  mapTableCell,
   type BlockNoteEditor,
   type DefaultBlockTypeItem,
+  type DefaultProps,
 } from '@blocknote/core';
 import {
   FormattingToolbarExtension,
   ShowSelectionExtension,
+  TableHandlesExtension,
 } from '@blocknote/core/extensions';
 import {
   LucideChevronDown,
@@ -25,7 +31,12 @@ import {
   LucideItalic,
   LucideLetterB,
   LucideLink,
+  LucideListIndentDecrease,
+  LucideListIndentIncrease,
   LucideStrikethrough,
+  LucideTextAlignCenter,
+  LucideTextAlignEnd,
+  LucideTextAlignStart,
   LucideUnderline,
 } from '@lucide/angular';
 import {injectBlockNoteEditor, toBlockNoteSignal} from '@r-zubkov/ngx-blocknote';
@@ -51,6 +62,18 @@ const styles = [
 ] as const;
 
 type BasicStyle = (typeof styles)[number]['key'];
+type TextAlignment = DefaultProps['textAlignment'];
+const alignments = [
+  {key: 'left', icon: LucideTextAlignStart.icon},
+  {key: 'center', icon: LucideTextAlignCenter.icon},
+  {key: 'right', icon: LucideTextAlignEnd.icon},
+] as const;
+const nesting = [
+  {key: 'nest', icon: LucideListIndentIncrease.icon},
+  {key: 'unnest', icon: LucideListIndentDecrease.icon},
+] as const;
+type NestingAction = (typeof nesting)[number]['key'];
+const alignmentProps = {textAlignment: defaultProps.textAlignment};
 const linkHighlight = 'ngx-blocknote-taiga-create-link';
 
 @Component({
@@ -67,6 +90,7 @@ const linkHighlight = 'ngx-blocknote-taiga-create-link';
 
     [role="toolbar"] {
       display: flex;
+      flex-wrap: wrap;
       gap: 0.125rem;
       padding: 0.25rem;
     }
@@ -150,10 +174,33 @@ const linkHighlight = 'ngx-blocknote-taiga-create-link';
               <svg [lucideIcon]="control.icon" size="16" aria-hidden="true"></svg>
             </button>
           }
+          @for (control of alignmentControls(); track control.key; let first = $first) {
+            <button tuiIconButton type="button" size="xs"
+              [attr.tabindex]="first && !blockType() && !controls().length ? 0 : -1"
+              [appearance]="control.active ? 'secondary-grayscale' : 'flat-grayscale'"
+              [attr.aria-label]="control.label"
+              [attr.aria-pressed]="control.active"
+              [title]="control.label"
+              (click)="align(control.key)">
+              <svg [lucideIcon]="control.icon" size="16" aria-hidden="true"></svg>
+            </button>
+          }
+          @for (control of nestingControls(); track control.key) {
+            <button tuiIconButton type="button" size="xs" appearance="flat-grayscale"
+              [attr.tabindex]="control.key === firstAvailableNesting() && !blockType() &&
+                !controls().length && !alignmentControls().length ? 0 : -1"
+              [disabled]="control.disabled"
+              [attr.aria-label]="control.label"
+              [title]="control.hint"
+              (click)="changeNesting(control.key)">
+              <svg [lucideIcon]="control.icon" size="16" aria-hidden="true"></svg>
+            </button>
+          }
           @if (canCreateLink()) {
             <button #linkButton tuiIconButton type="button" size="xs"
               [appearance]="linkTarget() ? 'secondary-grayscale' : 'flat-grayscale'"
-              [attr.tabindex]="blockType() || controls().length ? -1 : 0"
+              [attr.tabindex]="blockType() || controls().length || alignmentControls().length ||
+                firstAvailableNesting() ? -1 : 0"
               [attr.aria-label]="dictionary().formatting_toolbar.link.tooltip"
               [attr.aria-expanded]="!!linkTarget()"
               [title]="dictionary().formatting_toolbar.link.tooltip"
@@ -255,6 +302,60 @@ export class FormattingToolbar {
       active: Object.hasOwn(activeStyles, style.key),
     }));
   });
+  private readonly tableAlignment = computed(() => {
+    const blocks = this.selectedBlocks();
+    const editor = this.activeEditor();
+    const [block] = blocks;
+    const content = block?.content;
+    if (blocks.length !== 1 || block.type !== 'table' || !content || Array.isArray(content)) {
+      return;
+    }
+
+    const selection = editor.getExtension(TableHandlesExtension)?.getCellSelection();
+    const first = selection && content.rows[selection.from.row]?.cells[selection.from.col];
+    if (selection && first !== undefined) {
+      return {block, content, cells: selection.cells, active: mapTableCell(first).props.textAlignment};
+    }
+    return undefined;
+  });
+  protected readonly alignmentControls = computed(() => {
+    const [first] = this.selectedBlocks();
+    if (!first) {
+      return [];
+    }
+
+    const editor = this.activeEditor();
+    const active = blockHasType(first, editor, first.type, alignmentProps)
+      ? first.props.textAlignment
+      : this.tableAlignment()?.active;
+    if (active === undefined) {
+      return [];
+    }
+
+    return alignments.map((control) => ({
+      ...control,
+      label: editor.dictionary.formatting_toolbar[`align_${control.key}`].tooltip,
+      active: active === control.key,
+    }));
+  });
+  protected readonly nestingControls = computed(() => {
+    if (!this.selectedBlocks().some((block) => block.content !== undefined)) {
+      return [];
+    }
+
+    const editor = this.activeEditor();
+    return nesting.map((control) => {
+      const {tooltip, secondary_tooltip} = editor.dictionary.formatting_toolbar[control.key];
+      return {
+        ...control,
+        label: tooltip,
+        hint: `${tooltip} (${formatKeyboardShortcut(secondary_tooltip, editor.dictionary.generic.ctrl_shortcut)})`,
+        disabled: control.key === 'nest' ? !editor.canNestBlock() : !editor.canUnnestBlock(),
+      };
+    });
+  });
+  protected readonly firstAvailableNesting = computed(() =>
+    this.nestingControls().find((control) => !control.disabled)?.key);
   protected readonly canCreateLink = computed(() => {
     const editor = this.activeEditor();
     return this.selectedBlocks().some((block) => block.content !== undefined) &&
@@ -291,7 +392,8 @@ export class FormattingToolbar {
     });
 
     afterRenderEffect((onCleanup) => {
-      const hasControls = this.controls().length || this.blockType() || this.canCreateLink();
+      const hasControls = this.controls().length || this.blockType() || this.canCreateLink() ||
+        this.alignmentControls().length || this.nestingControls().length;
       const editor = this.activeEditor();
       const root = editor.domElement;
       const win = root?.ownerDocument.defaultView;
@@ -377,7 +479,7 @@ export class FormattingToolbar {
     }
 
     if (event.altKey && event.key === 'F10' && this.anchor()) {
-      const button = this.toolbar()?.nativeElement.querySelector('button');
+      const button = this.toolbar()?.nativeElement.querySelector<HTMLButtonElement>('button:not(:disabled)');
       if (button) {
         event.preventDefault();
         event.stopPropagation();
@@ -474,6 +576,53 @@ export class FormattingToolbar {
     editor.toggleStyles({[style]: true});
   }
 
+  protected align(textAlignment: TextAlignment): void {
+    const editor = this.activeEditor();
+    if (!editor.isEditable || !this.anchor() || !this.alignmentControls().length) {
+      return;
+    }
+
+    const blocks = this.selectedBlocks();
+    const table = this.tableAlignment();
+    editor.focus();
+    editor.transact(() => {
+      if (table) {
+        const rows = table.content.rows.map((row) => ({
+          ...row,
+          cells: row.cells.map((cell) => mapTableCell(cell)),
+        }));
+        for (const {row, col} of table.cells) {
+          const cell = rows[row].cells[col];
+          rows[row].cells[col] = {...cell, props: {...cell.props, textAlignment}};
+        }
+        editor.updateBlock(table.block, {content: {...table.content, rows}});
+        editor.setTextCursorPosition(table.block);
+        return;
+      }
+
+      for (const block of blocks) {
+        if (blockHasType(block, editor, block.type, alignmentProps)) {
+          editor.updateBlock(block, {props: {textAlignment}});
+        }
+      }
+    });
+  }
+
+  protected changeNesting(action: NestingAction): void {
+    const editor = this.activeEditor();
+    if (!editor.isEditable || !this.anchor() ||
+      !this.nestingControls().some(({key, disabled}) => key === action && !disabled)) {
+      return;
+    }
+
+    editor.focus();
+    if (action === 'nest') {
+      editor.nestBlock();
+    } else {
+      editor.unnestBlock();
+    }
+  }
+
   protected changeBlockType(item: DefaultBlockTypeItem): void {
     if (!this.blockTypesOpen() || !this.anchor() || !this.blockType()) {
       return;
@@ -516,7 +665,7 @@ export class FormattingToolbar {
       return;
     }
 
-    const buttons = Array.from(toolbar.querySelectorAll('button'));
+    const buttons = Array.from(toolbar.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
     const index = buttons.findIndex((button) => button === event.target);
     if (index < 0) {
       return;

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { ru } from '@blocknote/core/locales';
 
 test.use({ reducedMotion: 'reduce' });
 
@@ -12,11 +13,11 @@ test('shows block type first and renders neutral formatting icons in both themes
   await editor.press('End');
   await editor.press('Control+Shift+ArrowLeft');
   await expect(buttons.first()).toHaveAccessibleName('Paragraph');
-  await expect(buttons).toHaveCount(7);
+  await expect(buttons).toHaveCount(12);
   await expect(selector).toHaveAttribute('tabindex', '0');
   await expect(selector.locator('svg').first()).toHaveClass(/\blucide-pilcrow\b/);
   const icons = toolbar.locator('button > svg');
-  await expect(icons).toHaveCount(8);
+  await expect(icons).toHaveCount(13);
   for (const icon of await icons.all()) {
     await expect(icon).toBeVisible();
     await expect(icon.locator(':scope > :is(path, line, polyline)').first()).toBeAttached();
@@ -62,7 +63,7 @@ test('formats the same selection by pointer and keyboard', async ({ page }) => {
 
   await editor.press('End');
   await editor.press('Control+Shift+ArrowLeft');
-  await expect(toolbar.getByRole('button')).toHaveCount(7);
+  await expect(toolbar.getByRole('button')).toHaveCount(12);
   await expect(bold).toHaveAttribute('aria-pressed', 'false');
   await expect.poll(selectedText).toBe('document');
 
@@ -143,7 +144,8 @@ test('offers only schema-supported styles and hides when the editor loses focus'
   const toolbar = page.getByRole('toolbar', { name: 'Text formatting' });
   await second.press('End');
   await second.press('Shift+Home');
-  await expect(toolbar.locator('button[aria-pressed]')).toHaveCount(1);
+  await expect(toolbar.getByRole('button', { name: ru.formatting_toolbar.align_left.tooltip })).toBeVisible();
+  await expect(toolbar.locator('button[aria-pressed]')).toHaveCount(4);
   await toolbar.locator('[aria-haspopup="listbox"]').click();
   await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(1);
   await expect(page.getByRole('option', { selected: true })).toBeVisible();
@@ -151,9 +153,90 @@ test('offers only schema-supported styles and hides when the editor loses focus'
   await outside.focus();
   await expect(toolbar).toHaveCount(0);
   await second.focus();
-  await expect(toolbar.locator('button[aria-pressed]')).toHaveCount(1);
+  await expect(toolbar.locator('button[aria-pressed]')).toHaveCount(4);
   await second.press('ArrowRight');
   await expect(toolbar).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Mount custom block editor' }).click();
+  const custom = page.getByRole('region', { name: 'Custom block editor' }).locator('.bn-editor');
+  await custom.getByText('Editable callout').click();
+  await custom.press('End');
+  await custom.press('Shift+Home');
+  await expect(toolbar.getByRole('button', { name: 'Nest block', exact: true })).toBeVisible();
+  await expect(toolbar.getByRole('button', { name: /Align text/ })).toHaveCount(0);
+});
+
+test('aligns the selection and skips disabled nesting buttons in keyboard navigation', async ({ page }) => {
+  await page.goto('/');
+  const editor = page.locator('.bn-editor');
+  const toolbar = page.getByRole('toolbar', { name: 'Text formatting' });
+  const center = toolbar.getByRole('button', { name: 'Align text center' });
+  const left = toolbar.getByRole('button', { name: 'Align text left' });
+  const right = toolbar.getByRole('button', { name: 'Align text right' });
+  await editor.press('End');
+  await editor.press('Control+Shift+ArrowLeft');
+  await expect(left).toHaveAttribute('aria-pressed', 'true');
+  await expect(toolbar.getByRole('button', { name: 'Nest block', exact: true })).toBeDisabled();
+  await expect(toolbar.getByRole('button', { name: 'Unnest block' })).toBeDisabled();
+  await center.click();
+  await expect(center).toHaveAttribute('aria-pressed', 'true');
+  await expect(editor.locator('[data-text-alignment="center"]')).toHaveCount(1);
+  await expect(editor).toBeFocused();
+  await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe('document');
+
+  await page.keyboard.press('Alt+F10');
+  await page.keyboard.press('End');
+  await page.keyboard.press('ArrowLeft');
+  await expect(right).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(right).toHaveAttribute('aria-pressed', 'true');
+  await expect(editor.locator('[data-text-alignment="right"]')).toHaveCount(1);
+  await expect(editor).toBeFocused();
+  await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe('document');
+});
+
+test('nests and unnests the selected block from the formatting toolbar', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open placement fixture' }).click();
+  const editor = page.locator('placement-fixture .bn-editor');
+  const toolbar = page.getByRole('toolbar', { name: 'Text formatting' });
+  const nest = toolbar.getByRole('button', { name: 'Nest block', exact: true });
+  const unnest = toolbar.getByRole('button', { name: 'Unnest block' });
+  const text = 'Placement paragraph 2 with editable text';
+  const nested = editor.locator('.bn-block-group .bn-block-group').getByText(text, { exact: true });
+  const paragraph = editor.getByText(text, { exact: true });
+  await paragraph.click();
+  await editor.press('End');
+  await editor.press('Shift+Home');
+  await expect(nest).toBeEnabled();
+  await expect(unnest).toBeDisabled();
+  await nest.click();
+  await expect(nested).toBeVisible();
+  await expect(editor).toBeFocused();
+  await expect(unnest).toBeEnabled();
+  await page.keyboard.press('Alt+F10');
+  await page.keyboard.press('End');
+  await page.keyboard.press('ArrowLeft');
+  await expect(unnest).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(nested).toHaveCount(0);
+  await expect(paragraph).toBeVisible();
+  await expect(editor).toBeFocused();
+});
+
+test('aligns the selected table cell and restores the cursor to the table', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open placement fixture' }).click();
+  const editor = page.locator('placement-fixture .bn-editor');
+  const cell = editor.getByRole('cell', { name: 'Table cell' });
+  const toolbar = page.getByRole('toolbar', { name: 'Text formatting' });
+  await cell.click();
+  await editor.press('End');
+  await editor.press('Shift+Home');
+  await toolbar.getByRole('button', { name: 'Align text right' }).click();
+  await expect(cell).toHaveCSS('text-align', 'right');
+  await expect(editor).toBeFocused();
+  await expect.poll(() => cell.evaluate((element) => element.contains(getSelection()?.anchorNode ?? null))).toBe(true);
 });
 
 test('changes block types by pointer and keyboard and preserves the selected text', async ({ page }) => {

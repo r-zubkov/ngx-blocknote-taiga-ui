@@ -36,6 +36,8 @@ on replacement. Omit the projected component when supplying your own controls.
 | Move or delete a block | Open the block menu beside the hovered block. Use the arrow keys and Enter or click an action. Delete applies to the selection when it includes the hovered block. Escape dismisses the menu. |
 | Format selected text | Select text, then click a style or press `Alt+F10` to reach the toolbar by keyboard. |
 | Change block type | Open the first toolbar control and choose an available type. |
+| Align text | Select text and choose left, center, or right. Alignment applies to supported blocks or selected table cells. |
+| Change block nesting | Use Nest block or Unnest block on the toolbar. Availability follows the current block position. |
 | Create a link | Select text and use the link button, `Ctrl+K`, or `Cmd+K`. Submit with Enter or close with Escape. Bare addresses use HTTPS. |
 | Manage a link | Hover the link or move the caret into it. Press `Alt+F10` to reach the actions by keyboard. Open, edit, or remove the link from the toolbar. |
 

@@ -223,6 +223,10 @@ placeholder text.
   returns focus and dismisses it. The editor scope owns the visibility
   subscription, and the surface removes its listeners and portal registration
   on teardown.
+  Keyboard navigation skips disabled nesting buttons. All block alignment
+  updates run in one transaction. In a table, the pressed alignment button
+  follows the first selected cell. Mantine v0.57.0 reads the table's first
+  cell for this indicator.
   The block type button comes first and opens a Taiga dropdown with a data
   list. The button and each option show a leading Lucide icon from the
   same map used by the slash menu. The list reserves a `1rem` inline-end
