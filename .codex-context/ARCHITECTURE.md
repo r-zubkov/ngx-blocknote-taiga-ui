@@ -206,6 +206,11 @@ placeholder text.
   the BlockNote dictionary. Move up and Move down use English labels because
   the dictionary has no entries for those actions.
   [Block actions scenarios](../tests/browser/specs/block-side-menu.spec.ts)
+- **Block dragging.** The Taiga grip is draggable while its dropdown is
+  closed. The side menu forwards native drag events to BlockNote and ends the
+  drag on the originating editor when read-only mode or disposal removes the
+  handle.
+  [Block drag scenarios](../tests/browser/specs/block-side-menu.spec.ts)
 - **Formatting toolbar.** A manual Taiga dropdown prefers placement above the
   clipped selection rectangle and uses the same root popup outlet as the
   slash menu. The buttons render imported Lucide icons with BlockNote's

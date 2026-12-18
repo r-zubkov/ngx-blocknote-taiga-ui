@@ -4,6 +4,20 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Block dragging (task 16)
+
+- Added native drag reordering to the block handle using the BlockNote side
+  menu extension. The handle can start a drag while the Taiga dropdown is
+  closed. Read-only changes and editor disposal end the originating drag.
+- Compared the default BlockNote Mantine v0.57.0 surface with Taiga in
+  Chromium. Both showed the hovered block in the native preview, moved it
+  before its neighbor, restored its position on undo, and released the handle
+  on Escape so it could follow the next hovered block.
+- Passed all 42 Chromium scenarios, including editor replacement during a
+  drag, the production library build, the Angular no-emit check, and the
+  packed consumer's SSR and hydration check. Drag behavior was verified in
+  Chromium.
+
 ## Block actions (task 15)
 
 - Matched the BlockNote side-menu order by placing `+` before the handle

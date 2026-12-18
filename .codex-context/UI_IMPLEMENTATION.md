@@ -237,6 +237,15 @@ selection. Otherwise pass only the hovered block.
 Verify that moving the pointer across blocks with the menu open preserves
 the target. Cover deletion within and outside a multi-block selection,
 nested blocks, and restoration of editor focus after using the menu.
+
+The default grip starts a native drag with
+`SideMenuExtension.blockDragStart(event, block)` and ends it with
+`blockDragEnd()`. BlockNote chooses whether to drag the hovered block or
+the selection, builds the preview, and handles the drop. The extension
+keeps its hover target during the drag. End the drag on the originating
+editor if the UI is disposed before the browser delivers `dragend`.
+Verify the preview, block order and identity after a drop, undo, and that
+Escape preserves block order and restores hover tracking.
 [Drag handle](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SideMenu/DefaultButtons/DragHandleButton.tsx)
 [Delete item](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SideMenu/DragHandleMenu/DefaultItems/RemoveBlockItem.tsx)
 [Browser scenarios](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/tests/src/end-to-end/draghandle/draghandle.test.tsx)

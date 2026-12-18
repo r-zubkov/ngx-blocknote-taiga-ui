@@ -346,3 +346,94 @@ test('deletes the selected blocks by keyboard when the handle is in the selectio
   await expect(third).toBeVisible();
   await expect(editor).toBeFocused();
 });
+
+test('drags the hovered block past its neighbor and can undo the reorder', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open placement fixture' }).click();
+  const blocks = page.locator('placement-fixture .bn-editor').locator(block);
+  const first = blocks.nth(0);
+  const second = blocks.nth(1);
+  const firstId = (await first.getAttribute('data-id'))!;
+  const secondId = (await second.getAttribute('data-id'))!;
+  const count = await blocks.count();
+  const handle = page.getByRole('button', handleButton);
+
+  await first.click({ position: { x: 16, y: 12 } });
+  await second.hover({ position: { x: 16, y: 12 } });
+  await handle.hover();
+  const { x, y, width, height } = (await handle.boundingBox())!;
+  const target = (await first.boundingBox())!;
+  await page.mouse.down();
+  await page.mouse.move(x + width / 2 + 12, y + height / 2);
+  const preview = page.locator('.bn-drag-preview');
+  await expect(preview).toContainText('Placement paragraph 2');
+  await page.mouse.move(target.x + 22, target.y + 4);
+  await page.mouse.move(target.x + 24, target.y + 5);
+  await page.mouse.up();
+  await expect(first).toHaveAttribute('data-id', secondId);
+  await expect(second).toHaveAttribute('data-id', firstId);
+  await expect(blocks).toHaveCount(count);
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(preview).toHaveCount(0);
+
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(first).toHaveAttribute('data-id', firstId);
+  await expect(second).toHaveAttribute('data-id', secondId);
+});
+
+test('releases the drag handle after cancellation and follows another block', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open placement fixture' }).click();
+  const blocks = page.locator('placement-fixture .bn-editor').locator(block);
+  const first = blocks.nth(0);
+  const second = blocks.nth(1);
+  const firstId = (await first.getAttribute('data-id'))!;
+  const secondId = (await second.getAttribute('data-id'))!;
+  const handle = page.getByRole('button', handleButton);
+
+  await first.hover({ position: { x: 16, y: 12 } });
+  await handle.hover();
+  const { x, y, width, height } = (await handle.boundingBox())!;
+  const target = (await second.boundingBox())!;
+  await page.mouse.down();
+  await page.mouse.move(x + width / 2 + 12, y + height / 2);
+  await page.mouse.move(target.x + 16, target.y + 12);
+  const preview = page.locator('.bn-drag-preview');
+  await expect(preview).toContainText('Placement paragraph 1');
+  expect(await handle.boundingBox()).toEqual({ x, y, width, height });
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+
+  await expect(handle).toHaveCount(0);
+  await expect(preview).toHaveCount(0);
+  await expect(first).toHaveAttribute('data-id', firstId);
+  await expect(second).toHaveAttribute('data-id', secondId);
+  await second.hover({ position: { x: 20, y: 12 } });
+  await expect.poll(async () => (await handle.boundingBox())?.y).toBeGreaterThan(y);
+  await handle.click();
+  await expect(page.getByRole('menu')).toBeVisible();
+});
+
+test('removes the drag preview when the editor is replaced during a drag', async ({ page }) => {
+  const errors: Error[] = [];
+  page.on('pageerror', (error) => errors.push(error));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open editor scope fixture' }).click();
+  const region = page.getByRole('region', { name: 'First editor' });
+  const handle = region.getByRole('button', handleButton);
+  await region.getByText('First document').hover();
+  await handle.hover();
+  const { x, y, width, height } = (await handle.boundingBox())!;
+  await page.mouse.down();
+  await page.mouse.move(x + width / 2 + 12, y + height / 2);
+  const preview = page.locator('.bn-drag-preview');
+  await expect(preview).toContainText('First document');
+  await page.getByRole('button', { name: 'Replace first editor' }).evaluate((element) => element.click());
+  await expect(preview).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await region.getByText('Replacement document').hover();
+  await handle.click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  expect(errors).toEqual([]);
+});

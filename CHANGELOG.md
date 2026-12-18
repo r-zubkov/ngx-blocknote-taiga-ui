@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Added a block menu for moving and deleting blocks by pointer or keyboard.
+- Added drag reordering from the block handle. Escape cancels the drag.
 
 ## 0.1.3 (2026-12-16)
 

@@ -17,6 +17,8 @@ inside each editor that needs Taiga controls.
   schema and enabled extensions. For example, disabling the suggestion menu
   extension disables the slash and block insertion commands. Disabling the
   side menu extension hides the block menu and the `+` button.
+- Drag the block handle to reorder blocks, or click it to open the block
+  actions. Press Escape to cancel a drag.
 - Apply your Taiga light or dark theme to the surrounding `<tui-root>`.
   The controls use Taiga's theme tokens and ship their Lucide icons with the
   library.

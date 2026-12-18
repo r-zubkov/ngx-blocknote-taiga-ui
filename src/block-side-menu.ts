@@ -80,6 +80,9 @@ interface HoveredBlock {
           tuiDropdownRole="menu"
           [tuiDropdownOpen]="!!actionTarget()"
           (tuiDropdownOpenChange)="toggleActions($event, target.block.id)"
+          [draggable]="!actionTarget()"
+          (dragstart)="startDrag($event, target.block.id)"
+          (dragend)="endDrag(activeEditor())"
         >
           <svg lucideGripVertical size="16" aria-hidden="true"></svg>
         </button>
@@ -107,6 +110,7 @@ export class BlockSideMenu {
   protected readonly actionsLabel = computed(() => this.activeEditor().dictionary.side_menu.drag_handle_label);
   protected readonly deleteLabel = computed(() => this.activeEditor().dictionary.drag_handle.delete_menuitem);
   private readonly opened = signal<{editor: BlockNoteEditor; id: string} | undefined>(undefined);
+  private dragEditor: BlockNoteEditor | undefined;
   protected readonly actionTarget = computed(() => {
     const opened = this.opened();
     return opened?.editor === this.activeEditor() && opened.id === this.target()?.block.id
@@ -204,6 +208,7 @@ export class BlockSideMenu {
 
       const editability = new MutationObserver(() => {
         if (!editor.isEditable) {
+          this.endDrag(editor);
           hide();
         }
       });
@@ -216,6 +221,7 @@ export class BlockSideMenu {
       });
 
       onCleanup(() => {
+        this.endDrag(editor);
         unsubscribe();
         listeners.abort();
         editability.disconnect();
@@ -258,9 +264,30 @@ export class BlockSideMenu {
     }
 
     const sideMenu = editor.getExtension(SideMenuExtension);
-    if (sideMenu && this.target()?.block.id === id && editor.getBlock(id)) {
+    if (!this.dragEditor && sideMenu && this.target()?.block.id === id && editor.getBlock(id)) {
       this.opened.set({editor, id});
       sideMenu.freezeMenu();
+    }
+  }
+
+  protected startDrag(event: DragEvent, id: string): void {
+    const editor = this.activeEditor();
+    const sideMenu = editor.getExtension(SideMenuExtension);
+    const block = editor.getBlock(id);
+    if (!event.dataTransfer || this.dragEditor || this.actionTarget() ||
+        !sideMenu || this.target()?.block.id !== id || !block) {
+      event.preventDefault();
+      return;
+    }
+
+    this.dragEditor = editor;
+    sideMenu.blockDragStart(event, block);
+  }
+
+  protected endDrag(editor: BlockNoteEditor): void {
+    if (this.dragEditor === editor) {
+      this.dragEditor = undefined;
+      editor.getExtension(SideMenuExtension)?.blockDragEnd();
     }
   }
 

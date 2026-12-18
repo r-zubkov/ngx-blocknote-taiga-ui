@@ -97,7 +97,7 @@ editor. Escape from the toolbar returns focus to the editor and dismisses it.
 - [x] Block insertion menu (`+`)
 - [x] Formatting toolbar with inline styles and block type selection
 - [x] Link creation and editing
-- [ ] Block actions and drag-to-reorder
+- [x] Block actions and drag-to-reorder
 - [ ] Text colors, alignment, and indentation
 - [ ] File uploads and embeds
 - [ ] Table row and column controls
