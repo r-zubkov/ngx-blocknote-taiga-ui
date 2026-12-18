@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.4 (2026-12-18)
 
 - Added a block menu for moving and deleting blocks by pointer or keyboard.
 - Added drag reordering from the block handle. Escape cancels the drag.

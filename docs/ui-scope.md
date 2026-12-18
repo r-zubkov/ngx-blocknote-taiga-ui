@@ -1,8 +1,9 @@
 # Editor UI scope
 
-Version `0.1.3` covers typing `/` or clicking the block's `+` to open a
-command menu, formatting selected text, and editing links in a desktop Angular
-app. Additional surfaces follow in the order recorded in the
+Version `0.1.4` covers typing `/` or clicking the block's `+` to open a
+command menu, moving and deleting blocks from the block menu, dragging blocks
+to reorder them, formatting selected text, and editing links in a desktop
+Angular app. Additional surfaces follow in the order recorded in the
 [development plan](https://github.com/r-zubkov/ngx-blocknote-taiga-ui/blob/main/.codex-context/DEVELOPMENT_PLAN.md).
 
 | Surface                       | User behavior                                                                                                                                                                     | BlockNote 0.57.0 contract and Taiga UI candidates                                                                                                                                                    |

@@ -4,6 +4,25 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## 0.1.4 (2026-12-18)
+
+- Prepared `r-zubkov-ngx-blocknote-taiga-ui-0.1.4.tgz` with block move and
+  delete actions and native drag reordering.
+- Compared both menus in Chromium with the default BlockNote Mantine v0.57.0
+  surface. Checked `+` and handle order, the frozen menu target, Escape
+  dismissal, pointer deletion, drag preview, drop order, undo, and hover
+  tracking after drag cancellation. The Taiga suite also checked keyboard
+  moves, selection-based deletion, focus restoration, and editor replacement.
+  The Taiga menu adds English Move up and Move down actions. Dragging was
+  verified in Chromium.
+- Passed both frozen-lockfile installs, both production builds, the Angular
+  no-emit check, Actionlint, all 42 Chromium scenarios, and the packed
+  consumer's SSR and hydration check. The same tarball passed the README
+  quick start in Chromium, Firefox, and WebKit on Angular `22.0.0` and
+  `22.3.2`. Both quick-start installs resolved BlockNote `0.57.1`, the
+  adapter `0.1.10`, and Taiga UI `5.37.0`. The Windows Firefox runs used
+  `MOZ_DISABLE_CONTENT_SANDBOX=1`.
+
 ## Block dragging (task 16)
 
 - Added native drag reordering to the block handle using the BlockNote side

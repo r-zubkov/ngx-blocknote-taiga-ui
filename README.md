@@ -2,9 +2,10 @@
 
 **Taiga UI editor controls for [`@r-zubkov/ngx-blocknote`](https://github.com/r-zubkov/ngx-blocknote)**
 
-Use a formatting toolbar, slash menu, block insertion menu, and link editing
-in your BlockNote editor. The [quick start](#quick-start) shows how to use
-the editor and its controls together in an Angular app.
+Use a formatting toolbar, slash menu, block insertion menu, drag-and-drop
+reordering, and link editing in your BlockNote editor. The
+[quick start](#quick-start) shows how to use the editor and its controls together
+in an Angular app.
 
 [Quick start](#quick-start) · [Development progress](#development-progress) ·
 [Usage guide](#usage-guide) · [Compatibility](#compatibility) ·
@@ -25,7 +26,7 @@ To try a [local build](#build-a-tarball), copy the tarball to the root of your
 Angular app and run this command there.
 
 ```sh
-npm install ./r-zubkov-ngx-blocknote-taiga-ui-0.1.3.tgz
+npm install ./r-zubkov-ngx-blocknote-taiga-ui-0.1.4.tgz
 ```
 
 ### Add global styles
@@ -115,7 +116,7 @@ directory.
 
 | ngx-blocknote-taiga-ui | Angular | `@r-zubkov/ngx-blocknote` | `@blocknote/core` | Taiga UI |
 | --- | --- | --- | --- | --- |
-| `0.1.3` | `>=22.0.0` | `^0.1.10` | `>=0.57.0 <0.58.0` | `^5.35.0` |
+| `0.1.4` | `>=22.0.0` | `^0.1.10` | `>=0.57.0 <0.58.0` | `^5.35.0` |
 
 Use matching versions of the Angular framework and CDK. The Taiga UI range
 applies to `@taiga-ui/core`, which requires matching versions of
