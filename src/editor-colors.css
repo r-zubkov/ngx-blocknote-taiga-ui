@@ -1,0 +1,76 @@
+/*
+ * Match Core's named marks inside the mounted editor. The palette properties
+ * are set directly on that DOM node. The fallback covers Angular linkers
+ * that predate the `--global--` CSS variable opt-out.
+ */
+.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="gray"] {
+  color: var(--global--ngx-blocknote-taiga-text-gray, var(--ngx-blocknote-taiga-text-gray));
+}
+
+.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="brown"] {
+  color: var(--global--ngx-blocknote-taiga-text-brown, var(--ngx-blocknote-taiga-text-brown));
+}
+
+.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="red"] {
+  color: var(--global--ngx-blocknote-taiga-text-red, var(--ngx-blocknote-taiga-text-red));
+}
+
+.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="orange"] {
+  color: var(--global--ngx-blocknote-taiga-text-orange, var(--ngx-blocknote-taiga-text-orange));
+}
+
+.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="yellow"] {
+  color: var(--global--ngx-blocknote-taiga-text-yellow, var(--ngx-blocknote-taiga-text-yellow));
+}
+
+.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="green"] {
+  color: var(--global--ngx-blocknote-taiga-text-green, var(--ngx-blocknote-taiga-text-green));
+}
+
+.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="blue"] {
+  color: var(--global--ngx-blocknote-taiga-text-blue, var(--ngx-blocknote-taiga-text-blue));
+}
+
+.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="purple"] {
+  color: var(--global--ngx-blocknote-taiga-text-purple, var(--ngx-blocknote-taiga-text-purple));
+}
+
+.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="pink"] {
+  color: var(--global--ngx-blocknote-taiga-text-pink, var(--ngx-blocknote-taiga-text-pink));
+}
+
+.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="gray"] {
+  background-color: var(--global--ngx-blocknote-taiga-background-gray, var(--ngx-blocknote-taiga-background-gray));
+}
+
+.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="brown"] {
+  background-color: var(--global--ngx-blocknote-taiga-background-brown, var(--ngx-blocknote-taiga-background-brown));
+}
+
+.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="red"] {
+  background-color: var(--global--ngx-blocknote-taiga-background-red, var(--ngx-blocknote-taiga-background-red));
+}
+
+.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="orange"] {
+  background-color: var(--global--ngx-blocknote-taiga-background-orange, var(--ngx-blocknote-taiga-background-orange));
+}
+
+.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="yellow"] {
+  background-color: var(--global--ngx-blocknote-taiga-background-yellow, var(--ngx-blocknote-taiga-background-yellow));
+}
+
+.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="green"] {
+  background-color: var(--global--ngx-blocknote-taiga-background-green, var(--ngx-blocknote-taiga-background-green));
+}
+
+.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="blue"] {
+  background-color: var(--global--ngx-blocknote-taiga-background-blue, var(--ngx-blocknote-taiga-background-blue));
+}
+
+.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="purple"] {
+  background-color: var(--global--ngx-blocknote-taiga-background-purple, var(--ngx-blocknote-taiga-background-purple));
+}
+
+.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="pink"] {
+  background-color: var(--global--ngx-blocknote-taiga-background-pink, var(--ngx-blocknote-taiga-background-pink));
+}

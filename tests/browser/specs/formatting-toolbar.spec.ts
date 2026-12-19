@@ -13,7 +13,7 @@ test('shows block type first and renders neutral formatting icons in both themes
   await editor.press('End');
   await editor.press('Control+Shift+ArrowLeft');
   await expect(buttons.first()).toHaveAccessibleName('Paragraph');
-  await expect(buttons).toHaveCount(12);
+  await expect(buttons).toHaveCount(13);
   await expect(selector).toHaveAttribute('tabindex', '0');
   await expect(selector.locator('svg').first()).toHaveClass(/\blucide-pilcrow\b/);
   const icons = toolbar.locator('button > svg');
@@ -63,7 +63,7 @@ test('formats the same selection by pointer and keyboard', async ({ page }) => {
 
   await editor.press('End');
   await editor.press('Control+Shift+ArrowLeft');
-  await expect(toolbar.getByRole('button')).toHaveCount(12);
+  await expect(toolbar.getByRole('button')).toHaveCount(13);
   await expect(bold).toHaveAttribute('aria-pressed', 'false');
   await expect.poll(selectedText).toBe('document');
 
@@ -106,13 +106,13 @@ test('dismisses the toolbar when the editor becomes read-only or is replaced', a
   await page.getByRole('button', { name: 'Open editor scope fixture' }).click();
   const first = page.getByRole('region', { name: 'First editor' }).locator('.bn-editor');
   const toolbar = page.getByRole('toolbar', { name: 'Text formatting' });
-  const selector = toolbar.locator('[aria-haspopup="listbox"]');
+  const selector = toolbar.locator(':scope > button[aria-haspopup="listbox"]');
   const list = page.getByRole('listbox');
 
   await first.press('End');
   await first.press('Shift+Home');
   await expect(toolbar).toBeVisible();
-  await selector.click();
+  await toolbar.getByRole('button', { name: 'Colors' }).click();
   await expect(list).toBeVisible();
 
   await page.getByRole('button', { name: 'Make first editor read-only' }).click();
@@ -145,8 +145,9 @@ test('offers only schema-supported styles and hides when the editor loses focus'
   await second.press('End');
   await second.press('Shift+Home');
   await expect(toolbar.getByRole('button', { name: ru.formatting_toolbar.align_left.tooltip })).toBeVisible();
+  await expect(toolbar.getByRole('button', { name: ru.formatting_toolbar.colors.tooltip })).toHaveCount(0);
   await expect(toolbar.locator('button[aria-pressed]')).toHaveCount(4);
-  await toolbar.locator('[aria-haspopup="listbox"]').click();
+  await toolbar.locator(':scope > button[aria-haspopup="listbox"]').click();
   await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(1);
   await expect(page.getByRole('option', { selected: true })).toBeVisible();
 
@@ -164,6 +165,11 @@ test('offers only schema-supported styles and hides when the editor loses focus'
   await custom.press('Shift+Home');
   await expect(toolbar.getByRole('button', { name: 'Nest block', exact: true })).toBeVisible();
   await expect(toolbar.getByRole('button', { name: /Align text/ })).toHaveCount(0);
+  await toolbar.getByRole('button', { name: 'Colors' }).click();
+  const palette = page.getByRole('listbox');
+  await expect(palette.getByRole('group', { name: 'Text', exact: true })).toBeVisible();
+  await expect(palette.getByRole('group', { name: 'Background', exact: true })).toHaveCount(0);
+  await expect(palette.getByRole('option')).toHaveCount(10);
 });
 
 test('aligns the selection and skips disabled nesting buttons in keyboard navigation', async ({ page }) => {
@@ -187,12 +193,84 @@ test('aligns the selection and skips disabled nesting buttons in keyboard naviga
   await page.keyboard.press('Alt+F10');
   await page.keyboard.press('End');
   await page.keyboard.press('ArrowLeft');
+  await expect(toolbar.getByRole('button', { name: 'Colors' })).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
   await expect(right).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(right).toHaveAttribute('aria-pressed', 'true');
   await expect(editor.locator('[data-text-alignment="right"]')).toHaveCount(1);
   await expect(editor).toBeFocused();
   await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe('document');
+});
+
+test('applies and resets inline colors while preserving the selection', async ({ page }) => {
+  await page.goto('/');
+  const editor = page.locator('.bn-editor');
+  const toolbar = page.getByRole('toolbar', { name: 'Text formatting' });
+  const trigger = toolbar.getByRole('button', { name: 'Colors' });
+  const palette = page.getByRole('listbox');
+  const options = palette.getByRole('option');
+  const selection = () => page.evaluate(() => getSelection()?.toString());
+  await editor.press('End');
+  await editor.press('Control+Shift+ArrowLeft');
+
+  await trigger.click();
+  await expect(options).toHaveCount(20);
+  await expect(palette.getByRole('group', { name: 'Text', exact: true })).toBeVisible();
+  await expect(palette.getByRole('group', { name: 'Background', exact: true })).toBeVisible();
+  await expect(palette.getByRole('option', { selected: true, name: 'Auto', exact: true })).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await expect(palette).toHaveCount(0);
+  await expect(editor).toBeFocused();
+  await expect.poll(selection).toBe('document');
+
+  await trigger.click();
+  await palette.getByRole('option', { name: 'Red', exact: true }).first().click();
+  const coloredText = editor.locator('[data-style-type="textColor"][data-value="red"]');
+  await expect(coloredText).toHaveText('document');
+  const swatch = trigger.locator('.swatch');
+  const taigaRoot = page.locator('tui-root');
+  await expect(swatch).toHaveCSS('color', 'rgb(224, 62, 62)');
+  await expect(coloredText).toHaveCSS('color', 'rgb(224, 62, 62)');
+  await taigaRoot.evaluate((element) => element.setAttribute('tuiTheme', 'dark'));
+  await expect(swatch).toHaveCSS('color', 'rgb(236, 64, 64)');
+  await expect(coloredText).toHaveCSS('color', 'rgb(236, 64, 64)');
+  await expect(editor).toBeFocused();
+  await expect.poll(selection).toBe('document');
+
+  await page.keyboard.press('Alt+F10');
+  await page.keyboard.press('End');
+  await page.keyboard.press('ArrowLeft');
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowDown');
+  await expect(options.first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(palette).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(coloredText).toHaveCount(0);
+  await expect(editor).toBeFocused();
+  await expect.poll(selection).toBe('document');
+
+  await trigger.click();
+  await palette.getByRole('option', { name: 'Blue', exact: true }).last().click();
+  const highlightedText = editor.locator('[data-style-type="backgroundColor"][data-value="blue"]');
+  await expect(highlightedText).toHaveText('document');
+  await expect(swatch).toHaveCSS('background-color', 'rgb(11, 110, 153)');
+  await expect(highlightedText).toHaveCSS('background-color', 'rgb(11, 110, 153)');
+  await taigaRoot.evaluate((element) => element.setAttribute('tuiTheme', 'light'));
+  await expect(swatch).toHaveCSS('background-color', 'rgb(221, 235, 241)');
+  await expect(highlightedText).toHaveCSS('background-color', 'rgb(221, 235, 241)');
+  await trigger.click();
+  await expect(palette.getByRole('option', { name: 'Blue', exact: true }).last())
+    .toHaveAttribute('aria-selected', 'true');
+  await palette.getByRole('option', { name: 'Auto', exact: true }).last().click();
+  await expect(highlightedText).toHaveCount(0);
+  await expect(editor).toBeFocused();
+  await expect.poll(selection).toBe('document');
 });
 
 test('nests and unnests the selected block from the formatting toolbar', async ({ page }) => {
@@ -243,7 +321,7 @@ test('changes block types by pointer and keyboard and preserves the selected tex
   await page.goto('/');
   const editor = page.locator('.bn-editor');
   const toolbar = page.getByRole('toolbar', { name: 'Text formatting' });
-  const selector = toolbar.locator('[aria-haspopup="listbox"]');
+  const selector = toolbar.locator(':scope > button[aria-haspopup="listbox"]');
   const list = page.getByRole('listbox');
   const paragraph = list.getByRole('option', { name: 'Paragraph', exact: true });
   const heading = list.getByRole('option', { name: 'Heading 2', exact: true });
@@ -298,7 +376,7 @@ test('changes block types by pointer and keyboard and preserves the selected tex
 test('changes all selected blocks together and undoes the change in one step', async ({ page }) => {
   await page.goto('/');
   const editor = page.locator('.bn-editor');
-  const selector = page.getByRole('toolbar').locator('[aria-haspopup="listbox"]');
+  const selector = page.getByRole('toolbar').locator(':scope > button[aria-haspopup="listbox"]');
   await editor.press('End');
   await editor.press('Enter');
   await page.keyboard.insertText('Second block');

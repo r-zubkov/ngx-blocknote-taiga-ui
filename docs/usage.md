@@ -21,7 +21,8 @@ inside each editor that needs Taiga controls.
   actions. Press Escape to cancel a drag.
 - Apply your Taiga light or dark theme to the surrounding `<tui-root>`.
   The controls use Taiga's theme tokens and ship their Lucide icons with the
-  library.
+  library. Named inline text and background colors follow the active theme
+  in both the editor and the formatting palette.
 
 The UI component binds to the active editor resolved from its host. The
 application owns the editor instance and can replace it through the adapter's

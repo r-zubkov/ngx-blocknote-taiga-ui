@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('hydrates the server-rendered shell and runs a slash command', async ({ page }) => {
+test('hydrates the server-rendered shell, runs a slash command, and applies a themed color', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
@@ -43,5 +43,13 @@ test('hydrates the server-rendered shell and runs a slash command', async ({ pag
   await expect(editor).toBeFocused();
   await page.keyboard.type('Hydrated heading');
   await expect(editor.locator('h1')).toHaveText('Hydrated heading');
+
+  await page.locator('tui-root').evaluate((element) => element.setAttribute('tuiTheme', 'dark'));
+  await editor.press('Shift+Home');
+  await page.getByRole('button', { name: 'Colors' }).click();
+  await page.getByRole('group', { name: 'Text', exact: true })
+    .getByRole('option', { name: 'Red', exact: true }).click();
+  await expect(editor.locator('[data-style-type="textColor"][data-value="red"]'))
+    .toHaveCSS('color', 'rgb(236, 64, 64)');
   expect(errors).toEqual([]);
 });

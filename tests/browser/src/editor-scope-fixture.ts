@@ -180,7 +180,11 @@ export class EditorScopeFixture {
   protected readonly headingOnly =
     signal<BlockNoteEditor<Pick<DefaultBlockSchema, 'heading'>> | undefined>(undefined);
   protected readonly callout = signal<
-    BlockNoteEditor<Pick<DefaultBlockSchema, 'paragraph'> & { callout: typeof calloutConfig }> | undefined
+    BlockNoteEditor<
+      Pick<DefaultBlockSchema, 'paragraph'> & { callout: typeof calloutConfig },
+      DefaultInlineContentSchema,
+      Pick<DefaultStyleSchema, 'textColor'>
+    > | undefined
   >(undefined);
   protected readonly showUi = signal(true);
   protected readonly withoutUiExtensions = signal<BlockNoteEditor | undefined>(undefined);
@@ -238,6 +242,7 @@ export class EditorScopeFixture {
   protected showCallout(): void {
     this.callout.set(BlockNoteEditor.create({
       schema: BlockNoteSchema.create({
+        styleSpecs: { textColor: defaultStyleSpecs.textColor },
         blockSpecs: {
           paragraph: defaultBlockSpecs.paragraph,
           callout: createAngularBlockSpec(calloutConfig, {

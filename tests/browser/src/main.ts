@@ -5,7 +5,7 @@ import {
   provideBrowserGlobalErrorListeners,
   signal,
 } from '@angular/core';
-import { bootstrapApplication } from '@angular/platform-browser';
+import { bootstrapApplication, provideCssVarNamespacing } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { BlockNoteEditor } from '@blocknote/core';
 import { NgxBlockNoteComponent } from '@r-zubkov/ngx-blocknote';
@@ -69,6 +69,9 @@ void bootstrapApplication(IntegrationApp, {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter([]),
+    ...(new URLSearchParams(location.search).has('namespace-css-vars')
+      ? [provideCssVarNamespacing('fixture')]
+      : []),
     // Keep popup geometry independent of Taiga's iframe-based OS font scaling.
     provideTaiga({ scrollbars: 'native', fontScaling: false }),
   ],

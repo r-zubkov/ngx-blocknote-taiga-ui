@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {ChangeDetectionStrategy, Component, ViewEncapsulation} from '@angular/core';
 import {BlockSideMenu} from './block-side-menu';
 import {EditorUiScope} from './editor-ui-scope';
 import {FormattingToolbar} from './formatting-toolbar';
@@ -9,6 +9,8 @@ import {SlashMenu} from './slash-menu';
   selector: 'ngx-blocknote-taiga-ui',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  styleUrl: './editor-colors.css',
   providers: [EditorUiScope],
   imports: [SlashMenu, BlockSideMenu, FormattingToolbar, LinkToolbar],
   template: `

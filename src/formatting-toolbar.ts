@@ -48,6 +48,7 @@ import {clipAnchor} from './clip-anchor';
 import {CreateLinkForm} from './create-link-form';
 import {EditorUiScope} from './editor-ui-scope';
 import {EditorPortal} from './editor-portal';
+import {FormattingColorPicker, type ColorStyle} from './formatting-color-picker';
 import {normalizeLinkUrl} from './link-url';
 
 const styles = [
@@ -74,7 +75,7 @@ const alignmentProps = {textAlignment: defaultProps.textAlignment};
 
 @Component({
   selector: 'ngx-blocknote-taiga-formatting-toolbar',
-  imports: [CreateLinkForm, EditorPortal, LucideChevronDown, LucideDynamicIcon, LucideLink,
+  imports: [CreateLinkForm, EditorPortal, FormattingColorPicker, LucideChevronDown, LucideDynamicIcon, LucideLink,
     TuiButton, TuiDataList, TuiDropdown],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{provide: TUI_ANCHOR_SUPPORT, useValue: false}],
@@ -181,10 +182,17 @@ const alignmentProps = {textAlignment: defaultProps.textAlignment};
               <svg [lucideIcon]="control.icon" size="16" aria-hidden="true"></svg>
             </button>
           }
+          @if (activeColors(); as colors) {
+            <ngx-blocknote-taiga-formatting-color-picker
+              [editor]="activeEditor()" [active]="colors"
+              [tabIndex]="blockType() || controls().length || alignmentControls().length ? -1 : 0"
+              [(open)]="colorsOpen" (colorSelected)="setColor($event.style, $event.color)"
+            />
+          }
           @for (control of nestingControls(); track control.key) {
             <button tuiIconButton type="button" size="xs" appearance="flat-grayscale"
               [attr.tabindex]="control.key === firstAvailableNesting() && !blockType() &&
-                !controls().length && !alignmentControls().length ? 0 : -1"
+                !controls().length && !alignmentControls().length && !activeColors() ? 0 : -1"
               [disabled]="control.disabled"
               [attr.aria-label]="control.label"
               [title]="control.hint"
@@ -196,7 +204,7 @@ const alignmentProps = {textAlignment: defaultProps.textAlignment};
             <button #linkButton tuiIconButton type="button" size="xs"
               [appearance]="linkTarget() ? 'secondary-grayscale' : 'flat-grayscale'"
               [attr.tabindex]="blockType() || controls().length || alignmentControls().length ||
-                firstAvailableNesting() ? -1 : 0"
+                activeColors() || firstAvailableNesting() ? -1 : 0"
               [attr.aria-label]="dictionary().formatting_toolbar.link.tooltip"
               [attr.aria-expanded]="!!linkTarget()"
               [title]="dictionary().formatting_toolbar.link.tooltip"
@@ -226,6 +234,7 @@ export class FormattingToolbar {
   private readonly scope = inject(EditorUiScope);
   private readonly toolbar = viewChild<ElementRef<HTMLElement>>('toolbar');
   private readonly blockTypeDropdown = viewChild('blockTypeButton', {read: TuiDropdownOpen});
+  private readonly colorPicker = viewChild(FormattingColorPicker);
   private readonly readVisibility = signal<(() => boolean) | undefined>(undefined);
   private readonly revision = signal(0);
   protected readonly dictionary = computed(() => this.activeEditor().dictionary);
@@ -250,6 +259,7 @@ export class FormattingToolbar {
       : [];
   });
   protected readonly blockTypesOpen = signal(false);
+  protected readonly colorsOpen = signal(false);
   protected readonly blockTypes = computed(() => {
     const editor = this.activeEditor();
     return getDefaultBlockTypeItems(editor).map((item) => ({
@@ -284,6 +294,22 @@ export class FormattingToolbar {
       label: editor.dictionary.formatting_toolbar[style.key].tooltip,
       active: Object.hasOwn(activeStyles, style.key),
     }));
+  });
+  protected readonly activeColors = computed(() => {
+    if (!this.selectedBlocks().some((block) => block.content !== undefined)) {
+      return undefined;
+    }
+
+    const editor = this.activeEditor();
+    const {textColor, backgroundColor} = editor.getActiveStyles();
+    const colors: Partial<Record<ColorStyle, string>> = {};
+    for (const [key, value] of [['textColor', textColor], ['backgroundColor', backgroundColor]] as const) {
+      const spec = editor.schema.styleSchema[key];
+      if (spec?.type === key && spec.propSchema === 'string') {
+        colors[key] = typeof value === 'string' && value ? value : 'default';
+      }
+    }
+    return colors.textColor || colors.backgroundColor ? colors : undefined;
   });
   private readonly tableAlignment = computed(() => {
     const blocks = this.selectedBlocks();
@@ -370,18 +396,20 @@ export class FormattingToolbar {
         observer.disconnect();
         this.readVisibility.set(undefined);
         this.blockTypesOpen.set(false);
+        this.colorsOpen.set(false);
         this.linkTarget.set(undefined);
       });
     });
 
     afterRenderEffect((onCleanup) => {
       const hasControls = this.controls().length || this.blockType() || this.canCreateLink() ||
-        this.alignmentControls().length || this.nestingControls().length;
+        this.alignmentControls().length || this.activeColors() || this.nestingControls().length;
       const editor = this.activeEditor();
       const root = editor.domElement;
       const win = root?.ownerDocument.defaultView;
       if (!root || !win || !hasControls) {
         this.anchor.set(undefined);
+        this.colorsOpen.set(false);
         return;
       }
 
@@ -390,6 +418,7 @@ export class FormattingToolbar {
         this.anchor.set(anchor);
         if (!anchor) {
           this.blockTypesOpen.set(false);
+          this.colorsOpen.set(false);
           this.linkTarget.set(undefined);
         }
       };
@@ -406,6 +435,9 @@ export class FormattingToolbar {
     afterRenderEffect(() => {
       if (!this.blockType()) {
         this.blockTypesOpen.set(false);
+      }
+      if (!this.activeColors()) {
+        this.colorsOpen.set(false);
       }
     });
 
@@ -429,6 +461,10 @@ export class FormattingToolbar {
 
     if (event.key === 'Escape' && this.blockTypesOpen()) {
       this.closeBlockTypes(event);
+      return;
+    }
+    if (event.key === 'Escape' && this.colorsOpen()) {
+      this.colorPicker()?.close(event);
       return;
     }
 
@@ -463,6 +499,7 @@ export class FormattingToolbar {
     const {doc, selection} = editor.prosemirrorState;
     this.anchor.set(anchor);
     this.blockTypesOpen.set(false);
+    this.colorsOpen.set(false);
     this.linkTarget.set({editor, doc, selection, url: editor.getSelectedLinkUrl() ?? ''});
     return true;
   }
@@ -519,6 +556,20 @@ export class FormattingToolbar {
 
     editor.focus();
     editor.toggleStyles({[style]: true});
+  }
+
+  protected setColor(style: ColorStyle, color: string): void {
+    const editor = this.activeEditor();
+    if (!editor.isEditable || !this.anchor() || !this.activeColors()?.[style]) {
+      return;
+    }
+
+    if (color === 'default') {
+      editor.removeStyles({[style]: color});
+    } else {
+      editor.addStyles({[style]: color});
+    }
+    editor.focus();
   }
 
   protected align(textAlignment: TextAlignment): void {
@@ -596,6 +647,10 @@ export class FormattingToolbar {
     if (event.key === 'Escape') {
       if (this.blockTypesOpen()) {
         this.closeBlockTypes(event);
+        return;
+      }
+      if (this.colorsOpen()) {
+        this.colorPicker()?.close(event);
         return;
       }
       event.preventDefault();

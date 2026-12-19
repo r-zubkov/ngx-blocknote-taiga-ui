@@ -1,5 +1,35 @@
 import { expect, test } from '@playwright/test';
 
+test('scopes dark inline colors to the editor with Taiga UI', async ({ page }) => {
+  await page.goto('/?namespace-css-vars');
+  await page.locator('tui-root').evaluate((element) => element.setAttribute('tuiTheme', 'dark'));
+  await page.getByRole('button', { name: 'Open editor scope fixture' }).click();
+  const first = page.getByRole('region', { name: 'First editor' }).locator('.bn-editor');
+  const retired = page.getByRole('region', { name: 'Retired editor' }).locator('.bn-editor');
+  const textMark = '[data-style-type="textColor"][data-value="red"]';
+  const toolbar = page.getByRole('toolbar', { name: 'Text formatting' });
+  const darkRed = 'rgb(236, 64, 64)';
+  const coreRed = 'rgb(224, 62, 62)';
+
+  const applyRed = async () => {
+    await first.press('End');
+    await first.press('Shift+Home');
+    await toolbar.getByRole('button', { name: 'Colors' }).click();
+    await page.getByRole('group', { name: 'Text', exact: true })
+      .getByRole('option', { name: 'Red', exact: true }).click();
+    await expect(first.locator(textMark)).toHaveCSS('color', darkRed);
+  };
+
+  await applyRed();
+  await page.getByRole('button', { name: 'Replace first editor' }).click();
+  await page.getByRole('button', { name: 'Mount retired editor' }).click();
+  await expect(retired.locator(textMark)).toHaveCSS('color', coreRed);
+
+  await applyRed();
+  await page.getByRole('button', { name: 'Remove first UI' }).click();
+  await expect(first.locator(textMark)).toHaveCSS('color', coreRed);
+});
+
 test('isolates two editors and releases UI resources on replacement and removal', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));

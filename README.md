@@ -91,6 +91,9 @@ observed in Chrome.
 Select text to open the formatting toolbar. Press `Alt+F10` to focus it, use
 the arrow keys to choose a style, and press Enter to apply it and return to the
 editor. Escape from the toolbar returns focus to the editor and dismisses it.
+Open **Colors** to apply text or background color to the selection. Choose
+**Auto** in either group to reset that color. From the focused Colors button,
+press Enter to open the palette, then Arrow Down to enter it.
 
 ## Development progress
 
@@ -99,7 +102,7 @@ editor. Escape from the toolbar returns focus to the editor and dismisses it.
 - [x] Formatting toolbar with inline styles and block type selection
 - [x] Link creation and editing
 - [x] Block actions and drag-to-reorder
-- [ ] Text colors, alignment, and indentation
+- [x] Text and background colors, alignment, and block nesting
 - [ ] File uploads and embeds
 - [ ] Table row and column controls
 - [ ] Emoji picker

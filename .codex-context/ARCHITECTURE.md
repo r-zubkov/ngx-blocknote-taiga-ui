@@ -238,6 +238,16 @@ placeholder text.
   Escape closes the list through `TuiDropdownOpen.toggle(false)`, which lets
   Taiga return focus from an option to the trigger. Escape from the editor
   closes a pointer-opened list while keeping the editor focused.
+  The inline color button opens a scrollable Taiga data list with localized
+  group labels and a check beside the active option in each group. Swatches
+  and named inline marks in the editor use BlockNote Core's light and dark
+  palettes under Taiga's inherited CSS `color-scheme`. The editor UI scope
+  adds one class to the mounted editor root to limit the mark rules to that
+  editor. It removes the class and palette properties on editor unmount,
+  replacement, or UI removal. Switching `tuiTheme` restyles existing marks
+  through CSS.
+  Pointer opening keeps editor focus. From the focused trigger, Arrow Down
+  enters the open list and Escape from an option returns to the trigger.
   The create-link form uses a separate Taiga dropdown anchored to the link
   button and prefers placement below the toolbar. The second portal is
   registered to the same editor.

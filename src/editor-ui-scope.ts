@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import {injectBlockNoteEditor} from '@r-zubkov/ngx-blocknote';
+import {bindEditorColors} from './editor-colors';
 
 @Injectable()
 export class EditorUiScope {
@@ -24,8 +25,10 @@ export class EditorUiScope {
     afterRenderEffect((onCleanup) => {
       const editor = activeEditor();
       const injector = createEnvironmentInjector([], parent);
+      const releaseColors = bindEditorColors(editor);
       onCleanup(() => {
         this.current.set(undefined);
+        releaseColors();
         injector.destroy();
       });
       this.current.set({editor, injector});

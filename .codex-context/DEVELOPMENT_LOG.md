@@ -4,6 +4,35 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Inline colors (task 17)
+
+- Added a localized text and background color palette after the alignment
+  controls. The active schema determines the available groups. Each group
+  marks the active choice and offers Auto to clear the style.
+- Compared the palette with default BlockNote Mantine v0.57.0 in Chromium.
+  Both showed the color button between alignment and nesting and the same
+  twenty choices in the same order. Both applied text and background colors
+  by pointer and cleared the text color by keyboard, returning focus with
+  the selection intact.
+  Taiga keeps editor focus on pointer opening and uses its scrollable data
+  list for arrow navigation.
+- Fixed named inline marks that kept Core's light colors under a dark Taiga
+  theme. Compared all nine text colors and all nine background colors with
+  Mantine v0.57.0 in Chromium. The computed values matched in both the
+  document and the palette in each theme. The browser regression also
+  switches themes with the marks already applied.
+- Moved the palette binding into the existing editor UI scope. A browser
+  scenario checks the computed color after swapping editors, remounting
+  the retired editor without Taiga UI, and removing the active editor's UI
+  with Angular CSS variable namespacing enabled. The stylesheet keeps the
+  palette property names assigned on the editor DOM, with a fallback for
+  older Angular linkers.
+- Passed all 47 Chromium scenarios, including light and dark swatches,
+  Escape and focus restoration, and schemas with one or neither color style.
+  The production library build, Angular no-emit compilation, and the packed
+  consumer's SSR and hydration checks passed on Angular 22.3.2 and 22.0.0.
+  The Angular 22.0.0 consumer also applied a dark inline color after hydration.
+
 ## Alignment and nesting (task 17)
 
 - Added left, center, and right alignment and block nesting to the formatting

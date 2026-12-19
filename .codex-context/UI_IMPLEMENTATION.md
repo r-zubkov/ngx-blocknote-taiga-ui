@@ -291,6 +291,32 @@ that a schema without alignment omits those buttons.
 [Alignment](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/FormattingToolbar/DefaultButtons/TextAlignButton.tsx) ·
 [Nesting](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/FormattingToolbar/DefaultButtons/NestBlockButtons.tsx)
 
+### Inline colors
+
+The toolbar places the color button after alignment and before nesting. Show
+it when an editable selection includes a block with content and the active
+schema has a string-valued `textColor` or `backgroundColor` style. Show only
+the palette groups supported by the schema.
+
+Use the localized `formatting_toolbar.colors` and `color_picker` labels.
+Show the text group before the background group. Each starts with the reset
+option, then gray, brown, red, orange, yellow, green, blue, purple, and pink.
+Use `getActiveStyles()` for the swatch and selected options. Read the swatch
+colors from Core's `COLORS_DEFAULT` and `COLORS_DARK_MODE_DEFAULT`.
+Core's base stylesheet renders named inline marks with the light palette.
+The default Mantine view adds theme-aware styling for those marks. Apply the
+active palette both to swatches and to rendered marks, including marks loaded
+from an existing document. In a browser, compare their computed foreground
+and background colors after switching themes with the document still mounted.
+
+Apply the selected style with `addStyles()` or reset with `removeStyles()`.
+Close the palette and return focus to the editor without changing the
+selection. Verify both groups, pointer and keyboard activation, current and
+reset states, and a schema that omits one or both color styles.
+[Color button](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/FormattingToolbar/DefaultButtons/ColorStyleButton.tsx) ·
+[Palette](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/ColorPicker/ColorPicker.tsx) ·
+[Themed marks](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/editor/styles.css)
+
 ### Link creation
 
 For creation, open a URL-only popover from the link button and keep the

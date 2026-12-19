@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added a formatting toolbar palette for applying and resetting inline text
+  and background colors. The palette and rendered styles follow the active
+  Taiga theme.
 - Added left, center, and right alignment and block nesting controls to the
   formatting toolbar.
 
