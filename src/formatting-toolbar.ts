@@ -21,7 +21,6 @@ import {
 } from '@blocknote/core';
 import {
   FormattingToolbarExtension,
-  ShowSelectionExtension,
   TableHandlesExtension,
 } from '@blocknote/core/extensions';
 import {
@@ -42,16 +41,14 @@ import {
 import {injectBlockNoteEditor, toBlockNoteSignal} from '@r-zubkov/ngx-blocknote';
 import {TuiButton} from '@taiga-ui/core/components/button';
 import {TuiDataList} from '@taiga-ui/core/components/data-list';
-import {TuiInputDirective} from '@taiga-ui/core/components/input';
-import {TuiTextfieldComponent, TuiTextfieldOptionsDirective} from '@taiga-ui/core/components/textfield';
 import {TuiDropdown, TuiDropdownOpen} from '@taiga-ui/core/portals/dropdown';
 import {TUI_ANCHOR_SUPPORT} from '@taiga-ui/core/tokens';
 import {blockTypeIcons} from './block-type-icons';
 import {clipAnchor} from './clip-anchor';
+import {CreateLinkForm} from './create-link-form';
 import {EditorUiScope} from './editor-ui-scope';
 import {EditorPortal} from './editor-portal';
 import {normalizeLinkUrl} from './link-url';
-import {toolbarFormStyles} from './toolbar-form-styles';
 
 const styles = [
   {key: 'bold', icon: LucideLetterB.icon},
@@ -74,15 +71,14 @@ const nesting = [
 ] as const;
 type NestingAction = (typeof nesting)[number]['key'];
 const alignmentProps = {textAlignment: defaultProps.textAlignment};
-const linkHighlight = 'ngx-blocknote-taiga-create-link';
 
 @Component({
   selector: 'ngx-blocknote-taiga-formatting-toolbar',
-  imports: [EditorPortal, LucideChevronDown, LucideDynamicIcon, LucideLink, TuiButton, TuiDataList,
-    TuiDropdown, TuiInputDirective, TuiTextfieldComponent, TuiTextfieldOptionsDirective],
+  imports: [CreateLinkForm, EditorPortal, LucideChevronDown, LucideDynamicIcon, LucideLink,
+    TuiButton, TuiDataList, TuiDropdown],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{provide: TUI_ANCHOR_SUPPORT, useValue: false}],
-  styles: [toolbarFormStyles, `
+  styles: [`
     .anchor {
       position: fixed;
       pointer-events: none;
@@ -215,19 +211,8 @@ const linkHighlight = 'ngx-blocknote-taiga-create-link';
             </button>
             <ng-template #linkForm>
               @if (linkTarget(); as target) {
-                <form class="toolbar-form" [attr.aria-label]="dictionary().formatting_toolbar.link.tooltip"
-                  (submit)="submitLink($event, url)" (keydown)="onLinkKeydown($event)">
-                  <div class="toolbar-form-field">
-                    <tui-textfield tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
-                      <input #url tuiInput type="text" inputmode="url" name="url" required
-                        enterkeyhint="go"
-                        [attr.aria-label]="dictionary().link_toolbar.form.url_placeholder"
-                        [placeholder]="dictionary().link_toolbar.form.url_placeholder"
-                        [value]="target.url" (input)="url.setCustomValidity('')" />
-                    </tui-textfield>
-                    <svg lucideLink size="16" aria-hidden="true"></svg>
-                  </div>
-                </form>
+                <form ngxBlockNoteCreateLinkForm [target]="target" [trigger]="linkButton"
+                  (urlSubmit)="submitLink($event)" (dismiss)="closeLinkForm($event === 'escape')"></form>
               }
             </ng-template>
           }
@@ -243,8 +228,6 @@ export class FormattingToolbar {
   private readonly blockTypeDropdown = viewChild('blockTypeButton', {read: TuiDropdownOpen});
   private readonly readVisibility = signal<(() => boolean) | undefined>(undefined);
   private readonly revision = signal(0);
-  private readonly linkButton = viewChild<ElementRef<HTMLButtonElement>>('linkButton');
-  private readonly urlInput = viewChild<ElementRef<HTMLInputElement>>('url');
   protected readonly dictionary = computed(() => this.activeEditor().dictionary);
   protected readonly linkTarget = signal<{
     editor: BlockNoteEditor;
@@ -431,35 +414,6 @@ export class FormattingToolbar {
         this.linkTarget.set(undefined);
       }
     });
-
-    afterRenderEffect((onCleanup) => {
-      const target = this.linkTarget();
-      const input = this.urlInput()?.nativeElement;
-      const form = input?.form;
-      const button = this.linkButton()?.nativeElement;
-      if (!target || !input || !form || !button) {
-        return;
-      }
-
-      const {editor} = target;
-      editor.registerPortalElement(form);
-      const highlight = editor.getExtension(ShowSelectionExtension);
-      highlight?.showSelection(true, linkHighlight);
-      const dismissOnOutsidePointer = (event: PointerEvent) => {
-        const path = event.composedPath();
-        if (!path.includes(form) && !path.includes(button)) {
-          this.linkTarget.set(undefined);
-        }
-      };
-      const document = form.ownerDocument;
-      document.addEventListener('pointerdown', dismissOnOutsidePointer, true);
-      onCleanup(() => {
-        document.removeEventListener('pointerdown', dismissOnOutsidePointer, true);
-        editor.unregisterPortalElement(form);
-        highlight?.showSelection(false, linkHighlight);
-      });
-      input.focus({preventScroll: true});
-    });
   }
 
   private onEditorKeydown(event: KeyboardEvent): void {
@@ -513,24 +467,15 @@ export class FormattingToolbar {
     return true;
   }
 
-  protected onLinkKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && !event.isComposing) {
-      event.preventDefault();
-      event.stopPropagation();
-      this.closeLinkForm();
-    }
-  }
-
-  protected closeLinkForm(): void {
+  protected closeLinkForm(restoreFocus = true): void {
     const target = this.linkTarget();
     this.linkTarget.set(undefined);
-    if (target?.editor === this.activeEditor()) {
+    if (restoreFocus && target?.editor === this.activeEditor()) {
       target.editor.focus();
     }
   }
 
-  protected submitLink(event: SubmitEvent, input: HTMLInputElement): void {
-    event.preventDefault();
+  protected submitLink(input: HTMLInputElement): void {
     const target = this.currentLinkTarget();
     if (!target) {
       this.linkTarget.set(undefined);

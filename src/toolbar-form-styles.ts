@@ -1,5 +1,6 @@
 export const toolbarFormStyles = `
-  form.toolbar-form {
+  form.toolbar-form,
+  :host(.toolbar-form) {
     display: grid;
     gap: 0.25rem;
     padding: 0.25rem;
