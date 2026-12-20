@@ -4,6 +4,41 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Shared adapter resolution (2026-12-20)
+
+- Moved the browser fixture into the library's pnpm workspace. The root
+  adapter peer range is the only version declaration. One lockfile pins the
+  adapter and Core for both projects, and the fixture links the local library
+  through the workspace.
+- Rehearsed the adapter update from `0.1.11` to `0.1.12` by changing only the
+  root peer declaration and running `pnpm install`. The library and fixture
+  resolved the same adapter and Core modules before and after the update.
+- Passed the frozen workspace install, both production builds, the Angular
+  no-emit check, and all 47 Chromium scenarios. The packed package passed
+  the README quick start in Chromium, Firefox, and WebKit and the SSR and
+  hydration check on Angular `22.3.2`. Both workflows passed Actionlint.
+
+## Adapter 0.1.12 (2026-12-20)
+
+- Updated the library and browser fixture pins to adapter `0.1.12`. The
+  release narrows its Angular peer range to `^22.0.0` and uses Angular
+  `22.0.0` for partial compilation. The adapter's public type declarations
+  match `0.1.11`, and both versions require Core `>=0.58.0 <0.59.0`. The
+  library manifest and README declare `^0.1.12` as the supported adapter range.
+  [Adapter release](https://github.com/r-zubkov/ngx-blocknote/releases/tag/v0.1.12)
+- Passed both frozen installs, both production builds, the Angular no-emit
+  check, and all 47 Chromium scenarios covering editing, focus, selection,
+  and portal cleanup. Both projects resolved Core `0.58.0` and shared its
+  module with the adapter.
+- The packed README quick start passed in Chromium, Firefox, and WebKit on
+  Angular `22.0.0`, `22.3.2`, and `22.3.4`. npm resolved adapter `0.1.12`,
+  Core `0.58.0`, Taiga UI `5.37.0`, and CDK `22.3.4` in all three installs.
+  The Angular `22.3.4` check used CLI and build tooling `22.3.2`. The packed
+  consumer also passed SSR and hydration on Angular `22.3.2`. Angular
+  continued to warn about Core's CommonJS `react-fast-compare` dependency.
+  After raising the peer minimum, the packed quick start passed again on
+  Angular `22.0.0` and `22.3.2` in all three browsers.
+
 ## Adapter 0.1.11 and BlockNote 0.58.0 (2026-12-20)
 
 - Updated the library and browser fixture to adapter `0.1.11` and Core

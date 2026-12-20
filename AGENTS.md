@@ -63,6 +63,8 @@
 
 ## Public documentation and verification
 
+Follow the [dependency update procedure](.codex-context/MAINTENANCE.md#dependency-updates)
+when changing dependency versions.
 Follow the [local release procedure](.codex-context/MAINTENANCE.md#prepare-a-stable-release)
 when preparing a version.
 

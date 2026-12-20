@@ -1,4 +1,5 @@
 packages:
   - '.'
+  - 'tests/browser'
 publicHoistPattern:
   - '@blocknote/core'

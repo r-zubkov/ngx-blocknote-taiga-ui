@@ -6,14 +6,14 @@
       "@angular/core": ["./node_modules/@angular/core"],
       "@lucide/angular": ["./node_modules/@lucide/angular"],
       "@r-zubkov/ngx-blocknote-taiga-ui": ["../../src/public-api.ts"],
-      "@r-zubkov/ngx-blocknote": ["./node_modules/@r-zubkov/ngx-blocknote"],
+      "@r-zubkov/ngx-blocknote": ["../../node_modules/@r-zubkov/ngx-blocknote"],
       "@blocknote/core": [
-        "./node_modules/@blocknote/core/types/src/index.d.ts",
-        "./node_modules/@blocknote/core/dist/blocknote.js"
+        "../../node_modules/@blocknote/core/types/src/index.d.ts",
+        "../../node_modules/@blocknote/core/dist/blocknote.js"
       ],
       "@blocknote/core/extensions": [
-        "./node_modules/@blocknote/core/types/src/extensions/index.d.ts",
-        "./node_modules/@blocknote/core/dist/extensions.js"
+        "../../node_modules/@blocknote/core/types/src/extensions/index.d.ts",
+        "../../node_modules/@blocknote/core/dist/extensions.js"
       ],
       "@taiga-ui/core/portals/dropdown": [
         "./node_modules/@taiga-ui/core/portals/dropdown/index.d.ts",

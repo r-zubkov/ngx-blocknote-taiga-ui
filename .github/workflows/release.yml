@@ -48,7 +48,6 @@ jobs:
           writeFileSync(join(process.env.RUNNER_TEMP, 'release-notes.md'), notes + '\n');
           JS
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --dir tests/browser install --frozen-lockfile
       - run: pnpm --dir tests/browser exec playwright install --with-deps chromium firefox webkit
       - run: pnpm --dir tests/browser build
       - name: Test editor behavior in Chromium
@@ -96,7 +95,7 @@ jobs:
           node-version: '24.20.0'
           package-manager-cache: false
       - uses: pnpm/action-setup@v4
-      - run: pnpm --dir tests/browser install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile
       - run: pnpm --dir tests/browser exec playwright install --with-deps chromium firefox webkit
       - name: Wait for npm latest
         env:

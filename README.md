@@ -119,7 +119,7 @@ directory.
 
 | ngx-blocknote-taiga-ui | Angular | `@r-zubkov/ngx-blocknote` | `@blocknote/core` | Taiga UI |
 | --- | --- | --- | --- | --- |
-| `0.1.4` | `>=22.0.0` | `^0.1.10` | `>=0.57.0 <0.58.0` | `^5.35.0` |
+| `0.1.4` | `^22.0.0` | `^0.1.12` | `>=0.58.0 <0.59.0` | `^5.35.0` |
 
 Use matching versions of the Angular framework and CDK. The Taiga UI range
 applies to `@taiga-ui/core`, which requires matching versions of
@@ -132,7 +132,6 @@ later, and the pnpm version pinned in `package.json`.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm --dir tests/browser install --frozen-lockfile
 pnpm --dir tests/browser exec playwright install chromium firefox webkit
 pnpm --dir tests/browser test
 npm run pack:check

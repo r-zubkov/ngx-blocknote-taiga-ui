@@ -5,8 +5,8 @@
 Publish one library release for all supported Angular versions. The target
 for the next release is Angular `22.x` with a minimum of `22.0.0`. Express
 the supported range for direct Angular runtime dependencies in
-`peerDependencies` as `^22.0.0`. The development and test fixtures use exact
-versions so their builds are reproducible.
+`peerDependencies` as `^22.0.0`. The shared workspace lockfile pins the versions
+used by the library build and browser fixture.
 
 Verify the same release tarball in a clean consumer at the supported minimum
 and at the latest stable version in each supported Angular major. Include
@@ -63,8 +63,11 @@ Omit the version to target the latest stable version in the current peer
 range. Review release notes and migrations for the full version interval.
 When updating `@r-zubkov/ngx-blocknote`, take the supported `@blocknote/core`
 range from that adapter release. Update and verify both together, including
-any Core API changes required by the adapter. The lockfiles record the resolved
-Core version. Applications resolve Core through the adapter's peer declaration.
+any Core API changes required by the adapter. Applications resolve Core through
+the adapter's peer declaration. Set the adapter caret range in the root
+`peerDependencies` and run `pnpm install` from the repository root. pnpm uses
+this declaration for the library and its workspace browser fixture. Check the
+shared lockfile for the resolved adapter and Core versions.
 Treat other changes to peer ranges as separate compatibility decisions.
 
 Follow the same steps whether the update targets a specific version or the
@@ -73,16 +76,17 @@ latest stable release.
 1. Compare exact workspace and consumer versions, declared peer ranges, npm
    metadata, and the relevant upstream release notes. Check Angular's Node and
    TypeScript requirements and keep Taiga packages on a matching version.
-2. Update the lockfile and consumer fixtures together. For BlockNote changes,
+2. Update the workspace lockfile. For BlockNote changes,
    verify exported types and the slash, side menu, formatting, and portal
    contracts against the actual installed version.
 3. Before changing the advertised ranges, verify the release candidate with
    the applicable [support checks](#dependency-support-policy). Update the
-   manifest and README together after verification.
+   dependency ranges in the existing README compatibility row for the package
+   version in `package.json`. Record the changes in the changelog.
 4. Before completing any dependency update, check and update all applicable
    version references in `dependencies`, `devDependencies`, `peerDependencies`,
-   fixture manifests, lockfiles, and the README. Check versioned metadata URL
-   paths, including npm metadata links in the architecture baseline.
+   fixture manifests, the lockfile, and the README. Check versioned source and
+   metadata links in the architecture notes.
 
 [Angular compatibility](https://angular.dev/reference/versions) ·
 [Adapter releases](https://github.com/r-zubkov/ngx-blocknote/releases) ·

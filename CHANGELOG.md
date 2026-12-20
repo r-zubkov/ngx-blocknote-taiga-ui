@@ -2,9 +2,10 @@
 
 ## Unreleased
 
-- **Breaking change.** Requires `@r-zubkov/ngx-blocknote` `^0.1.11`.
-  Adapter `0.1.11` requires `@blocknote/core` `>=0.58.0 <0.59.0`. Inline
-  colors follow the updated BlockNote palette in light and dark themes.
+- **Breaking change.** Requires `@r-zubkov/ngx-blocknote` `^0.1.12`.
+  Adapter `0.1.12` declares Angular `^22.0.0` and `@blocknote/core`
+  `>=0.58.0 <0.59.0`. Inline colors follow the updated BlockNote palette in
+  light and dark themes.
 - Added a formatting toolbar palette for applying and resetting inline text
   and background colors. The palette and rendered styles follow the active
   Taiga theme.
