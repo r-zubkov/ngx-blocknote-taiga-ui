@@ -5,6 +5,10 @@ configure the editor with `BlockNoteEditor.create()` from `@blocknote/core`.
 Pass it to `<ngx-blocknote>` and project one `<ngx-blocknote-taiga-ui />`
 inside each editor that needs Taiga controls.
 
+With pnpm's default isolated linker, declare `@blocknote/core` in your app's
+dependencies for the direct imports in the quick start. Use a version within
+the peer range declared by `@r-zubkov/ngx-blocknote`.
+
 ## Configure the editor
 
 - Bind `[editable]` on `<ngx-blocknote>` to switch between editing and

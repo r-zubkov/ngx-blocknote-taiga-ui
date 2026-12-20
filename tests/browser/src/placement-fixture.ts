@@ -158,7 +158,7 @@ export class PlacementFixture {
       if (!state?.show) {
         return null;
       }
-      const block = root.querySelector(`[data-id="${CSS.escape(state.block.id)}"]`);
+      const block = root.querySelector(`[data-id="${CSS.escape(state.blockId)}"]`);
       return block?.getBoundingClientRect() ?? null;
     }
 

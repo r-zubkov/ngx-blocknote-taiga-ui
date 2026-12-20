@@ -230,11 +230,11 @@ test('applies and resets inline colors while preserving the selection', async ({
   await expect(coloredText).toHaveText('document');
   const swatch = trigger.locator('.swatch');
   const taigaRoot = page.locator('tui-root');
-  await expect(swatch).toHaveCSS('color', 'rgb(224, 62, 62)');
-  await expect(coloredText).toHaveCSS('color', 'rgb(224, 62, 62)');
+  await expect(swatch).toHaveCSS('color', 'rgb(153, 74, 55)');
+  await expect(coloredText).toHaveCSS('color', 'rgb(153, 74, 55)');
   await taigaRoot.evaluate((element) => element.setAttribute('tuiTheme', 'dark'));
-  await expect(swatch).toHaveCSS('color', 'rgb(236, 64, 64)');
-  await expect(coloredText).toHaveCSS('color', 'rgb(236, 64, 64)');
+  await expect(swatch).toHaveCSS('color', 'rgb(230, 151, 131)');
+  await expect(coloredText).toHaveCSS('color', 'rgb(230, 151, 131)');
   await expect(editor).toBeFocused();
   await expect.poll(selection).toBe('document');
 
@@ -259,11 +259,11 @@ test('applies and resets inline colors while preserving the selection', async ({
   await palette.getByRole('option', { name: 'Blue', exact: true }).last().click();
   const highlightedText = editor.locator('[data-style-type="backgroundColor"][data-value="blue"]');
   await expect(highlightedText).toHaveText('document');
-  await expect(swatch).toHaveCSS('background-color', 'rgb(11, 110, 153)');
-  await expect(highlightedText).toHaveCSS('background-color', 'rgb(11, 110, 153)');
+  await expect(swatch).toHaveCSS('background-color', 'rgb(0, 61, 91)');
+  await expect(highlightedText).toHaveCSS('background-color', 'rgb(0, 61, 91)');
   await taigaRoot.evaluate((element) => element.setAttribute('tuiTheme', 'light'));
-  await expect(swatch).toHaveCSS('background-color', 'rgb(221, 235, 241)');
-  await expect(highlightedText).toHaveCSS('background-color', 'rgb(221, 235, 241)');
+  await expect(swatch).toHaveCSS('background-color', 'rgb(207, 237, 255)');
+  await expect(highlightedText).toHaveCSS('background-color', 'rgb(207, 237, 255)');
   await trigger.click();
   await expect(palette.getByRole('option', { name: 'Blue', exact: true }).last())
     .toHaveAttribute('aria-selected', 'true');
@@ -312,7 +312,8 @@ test('aligns the selected table cell and restores the cursor to the table', asyn
   await editor.press('End');
   await editor.press('Shift+Home');
   await toolbar.getByRole('button', { name: 'Align text right' }).click();
-  await expect(cell).toHaveCSS('text-align', 'right');
+  await expect(cell).toHaveAttribute('data-text-alignment', 'right');
+  await expect(cell).toHaveCSS('text-align', 'end');
   await expect(editor).toBeFocused();
   await expect.poll(() => cell.evaluate((element) => element.contains(getSelection()?.anchorNode ?? null))).toBe(true);
 });

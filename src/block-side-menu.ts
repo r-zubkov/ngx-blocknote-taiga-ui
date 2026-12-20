@@ -15,7 +15,7 @@ import {
   getBlockInfoFromNode,
   getNodeById,
 } from '@blocknote/core';
-import {SideMenuExtension, SuggestionMenu} from '@blocknote/core/extensions';
+import {SideMenuExtension, type SideMenuState, SuggestionMenu} from '@blocknote/core/extensions';
 import {LucideGripVertical, LucidePlus} from '@lucide/angular';
 import {injectBlockNoteEditor, toBlockNoteSignal} from '@r-zubkov/ngx-blocknote';
 import {TuiButton} from '@taiga-ui/core/components/button';
@@ -25,12 +25,6 @@ import {EditorUiScope} from './editor-ui-scope';
 import {EditorPortal} from './editor-portal';
 
 type BlockAction = 'up' | 'down' | 'delete';
-
-interface HoveredBlock {
-  show: boolean;
-  block: {id: string; content: unknown};
-  referencePos: DOMRect;
-}
 
 @Component({
   selector: 'ngx-blocknote-taiga-block-side-menu',
@@ -65,7 +59,7 @@ interface HoveredBlock {
             aria-haspopup="listbox"
             [attr.aria-label]="label()"
             (mousedown)="$event.preventDefault()"
-            (click)="addBlock(target.block.id)"
+            (click)="addBlock(target.blockId)"
           >
             <svg lucidePlus size="16" aria-hidden="true"></svg>
           </button>
@@ -79,9 +73,9 @@ interface HoveredBlock {
           [tuiDropdown]="actions"
           tuiDropdownRole="menu"
           [tuiDropdownOpen]="!!actionTarget()"
-          (tuiDropdownOpenChange)="toggleActions($event, target.block.id)"
+          (tuiDropdownOpenChange)="toggleActions($event, target.blockId)"
           [draggable]="!actionTarget()"
-          (dragstart)="startDrag($event, target.block.id)"
+          (dragstart)="startDrag($event, target.blockId)"
           (dragend)="endDrag(activeEditor())"
         >
           <svg lucideGripVertical size="16" aria-hidden="true"></svg>
@@ -104,7 +98,8 @@ export class BlockSideMenu {
   protected readonly activeEditor = injectBlockNoteEditor();
   private readonly scope = inject(EditorUiScope);
   private readonly menu = viewChild<ElementRef<HTMLDivElement>>('menu');
-  private readonly readState = signal<(() => HoveredBlock | undefined) | undefined>(undefined);
+  private readonly readState = signal<(() => SideMenuState | undefined) | undefined>(undefined);
+  private readonly documentVersion = signal(0);
 
   protected readonly label = computed(() => this.activeEditor().dictionary.side_menu.add_block_label);
   protected readonly actionsLabel = computed(() => this.activeEditor().dictionary.side_menu.drag_handle_label);
@@ -113,13 +108,15 @@ export class BlockSideMenu {
   private dragEditor: BlockNoteEditor | undefined;
   protected readonly actionTarget = computed(() => {
     const opened = this.opened();
-    return opened?.editor === this.activeEditor() && opened.id === this.target()?.block.id
+    return opened?.editor === this.activeEditor() && opened.id === this.target()?.blockId
       ? opened
       : undefined;
   });
   protected readonly canAdd = computed(() => {
     const editor = this.activeEditor();
-    const block = this.target()?.block;
+    this.documentVersion();
+    const target = this.target();
+    const block = target && editor.getBlock(target.blockId);
     return !!block && !!editor.getExtension(SuggestionMenu) &&
       (this.canReuse(block) || editor.schema.blockSchema.paragraph?.content === 'inline');
   });
@@ -155,7 +152,7 @@ export class BlockSideMenu {
           return;
         }
 
-        const id = target.block.id;
+        const id = target.blockId;
         const view = editor.prosemirrorView;
         const node = getNodeById(id, view.state.doc);
         const block = node && getBlockElementForNode(view, node.posBeforeNode, id);
@@ -214,6 +211,7 @@ export class BlockSideMenu {
       });
       editability.observe(root, {attributes: true, attributeFilter: ['contenteditable']});
       const unsubscribe = editor.onChange(() => {
+        this.documentVersion.update((version) => version + 1);
         const opened = this.opened();
         if (opened?.editor === editor && !editor.getBlock(opened.id)) {
           hide();
@@ -227,7 +225,7 @@ export class BlockSideMenu {
         editability.disconnect();
         sideMenu.setMenuElement(undefined);
         editor.unregisterPortalElement(menu);
-        this.closeActions(editor);
+        this.closeActions(editor, false);
       });
     });
   }
@@ -239,7 +237,7 @@ export class BlockSideMenu {
     const state = sideMenu?.store.state;
     const block = editor.getBlock(id);
     if (!this.scope.injectorFor(editor) || !editor.isEditable || !suggestionMenu ||
-        !state?.show || state.block.id !== id || !block) {
+        !state?.show || state.blockId !== id || !block) {
       return;
     }
 
@@ -264,7 +262,7 @@ export class BlockSideMenu {
     }
 
     const sideMenu = editor.getExtension(SideMenuExtension);
-    if (!this.dragEditor && sideMenu && this.target()?.block.id === id && editor.getBlock(id)) {
+    if (!this.dragEditor && sideMenu && this.target()?.blockId === id && editor.getBlock(id)) {
       this.opened.set({editor, id});
       sideMenu.freezeMenu();
     }
@@ -273,15 +271,14 @@ export class BlockSideMenu {
   protected startDrag(event: DragEvent, id: string): void {
     const editor = this.activeEditor();
     const sideMenu = editor.getExtension(SideMenuExtension);
-    const block = editor.getBlock(id);
     if (!event.dataTransfer || this.dragEditor || this.actionTarget() ||
-        !sideMenu || this.target()?.block.id !== id || !block) {
+        !sideMenu || this.target()?.blockId !== id || !editor.getBlock(id)) {
       event.preventDefault();
       return;
     }
 
     this.dragEditor = editor;
-    sideMenu.blockDragStart(event, block);
+    sideMenu.blockDragStart(event, id);
   }
 
   protected endDrag(editor: BlockNoteEditor): void {
@@ -310,10 +307,10 @@ export class BlockSideMenu {
     editor.focus();
   }
 
-  private closeActions(editor: BlockNoteEditor): void {
+  private closeActions(editor: BlockNoteEditor, restoreFocus = true): void {
     if (this.opened()?.editor === editor) {
       this.opened.set(undefined);
-      editor.getExtension(SideMenuExtension)?.unfreezeMenu();
+      editor.getExtension(SideMenuExtension)?.unfreezeMenu({restoreFocus});
     }
   }
 

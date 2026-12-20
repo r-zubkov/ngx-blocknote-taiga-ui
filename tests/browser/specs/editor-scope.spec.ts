@@ -8,7 +8,7 @@ test('scopes dark inline colors to the editor with Taiga UI', async ({ page }) =
   const retired = page.getByRole('region', { name: 'Retired editor' }).locator('.bn-editor');
   const textMark = '[data-style-type="textColor"][data-value="red"]';
   const toolbar = page.getByRole('toolbar', { name: 'Text formatting' });
-  const darkRed = 'rgb(236, 64, 64)';
+  const darkRed = 'rgb(230, 151, 131)';
   const coreRed = 'rgb(224, 62, 62)';
 
   const applyRed = async () => {
@@ -55,13 +55,13 @@ test('isolates two editors and releases UI resources on replacement and removal'
 
   await firstEditor.press('End');
   await firstEditor.pressSequentially(' @alpha');
-  await expect(first.getByRole('status')).toHaveText('alpha');
-  await expect(second.getByRole('status')).toBeEmpty();
+  await expect(first.getByRole('status', { name: 'Suggestion query' })).toHaveText('alpha');
+  await expect(second.getByRole('status', { name: 'Suggestion query' })).toBeEmpty();
 
   const oldPortal = await firstPortal.elementHandle();
   await page.getByRole('button', { name: 'Replace first editor' }).click();
   await expect(firstEditor).toHaveText('Replacement document');
-  await expect(first.getByRole('status')).toBeEmpty();
+  await expect(first.getByRole('status', { name: 'Suggestion query' })).toBeEmpty();
   await expect(firstPortal).toHaveAttribute('data-editor-owns-portal', 'true');
   expect(await oldPortal.evaluate((panel) => {
     panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
@@ -77,11 +77,11 @@ test('isolates two editors and releases UI resources on replacement and removal'
   const triggerState = page.getByRole('status', { name: 'Trigger state' });
   await page.getByRole('button', { name: 'Read trigger state' }).click();
   await expect(triggerState).toHaveText('First: false, retired: false');
-  await expect(first.getByRole('status')).toBeEmpty();
+  await expect(first.getByRole('status', { name: 'Suggestion query' })).toBeEmpty();
 
   await firstEditor.press('End');
   await firstEditor.pressSequentially(' @fresh');
-  await expect(first.getByRole('status')).toHaveText('fresh');
+  await expect(first.getByRole('status', { name: 'Suggestion query' })).toHaveText('fresh');
   await page.getByRole('button', { name: 'Remove first UI' }).click();
   await expect(firstPortal).toHaveCount(0);
   await firstEditor.press('Escape');
@@ -93,7 +93,7 @@ test('isolates two editors and releases UI resources on replacement and removal'
   await expect(secondPortal).toHaveCount(1);
   await secondEditor.press('End');
   await secondEditor.pressSequentially(' @beta');
-  await expect(second.getByRole('status')).toHaveText('beta');
+  await expect(second.getByRole('status', { name: 'Suggestion query' })).toHaveText('beta');
   expect(errors).toEqual([]);
 });
 

@@ -4,6 +4,36 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Adapter 0.1.11 and BlockNote 0.58.0 (2026-12-20)
+
+- Updated the library and browser fixture to adapter `0.1.11` and Core
+  `0.58.0`. The library declares adapter `^0.1.11`, and adapter `0.1.11`
+  declares Core `>=0.58.0 <0.59.0`.
+  The side menu reads the current block by ID and releases its freeze without
+  restoring focus when the UI is disposed.
+  [Adapter changelog](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.11/CHANGELOG.md) ·
+  [BlockNote release](https://github.com/TypeCellOS/BlockNote/releases/tag/v0.58.0)
+- Removed the separate Core version pins from the library development setup
+  and browser fixture. pnpm exposes the adapter's Core peer to direct imports
+  in both projects. Frozen installs resolved one Core module per project,
+  shared with the adapter. The packed consumer checks also verify that the
+  app, the adapter, and the library resolve the same Core module.
+- The package uses the adapter's Angular peer requirement and pins Angular
+  `22.3.2` for local builds.
+- Compared the default BlockNote Mantine v0.58.0 UI in Chromium. Checked side
+  menu order, frozen target, Escape dismissal, pointer deletion, native drag
+  preview and reorder, undo, and hover after cancellation. Both integrations
+  aligned table cells with the logical `end` value and restored editor focus.
+  The document marks and palette swatches matched across all nine foreground
+  and nine background colors in both themes when measured in sRGB. In-place
+  slash conversion of a nonempty paragraph was not verified in the browser.
+- Passed both frozen-lockfile installs, both production builds, Angular
+  no-emit compilation, and all 47 Chromium scenarios. The packed README
+  quick start passed in Chromium, Firefox, and WebKit on Angular `22.0.0`
+  and `22.3.2`. The packed consumer also passed SSR and hydration on Angular
+  `22.3.2`. Angular reported a
+  CommonJS optimization warning for Core's `react-fast-compare` dependency.
+
 ## Inline colors (task 17)
 
 - Added a localized text and background color palette after the alignment

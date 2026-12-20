@@ -1,0 +1,4 @@
+packages:
+  - '.'
+publicHoistPattern:
+  - '@blocknote/core'

@@ -71,6 +71,11 @@ package is ready, keep the README quick start executable and its compatibility
 table aligned with the package manifest. Document public configuration in the
 usage guide and consumer-facing changes in the changelog.
 
+Preserve the README's current structure and level of detail. Keep it a concise
+entry point for consumers. Put additional usage and integration details in
+`docs/` and internal implementation or maintenance details in `.codex-context/`.
+Link to the relevant guide from the README when readers need it.
+
 Use focused tests for command logic, browser tests for editing behavior, and a
 clean application that installs the packed package for distribution checks.
 Report the checks actually run. See the [verification plan](.codex-context/DEVELOPMENT_PLAN.md#verification).

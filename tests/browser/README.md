@@ -4,8 +4,10 @@ This standalone Angular application creates a `BlockNoteEditor` from Core and
 projects `<ngx-blocknote-taiga-ui>` into the adapter's `<ngx-blocknote>` inside
 Taiga UI's `<tui-root>`. It uses the dependency versions in the
 [architecture baseline](../../.codex-context/ARCHITECTURE.md#dependency-baseline)
-and loads the editor stylesheet from `@blocknote/core`. Change detection uses
-Angular 22's zoneless default.
+and loads the editor stylesheet from `@blocknote/core`. The adapter's Core
+peer determines the installed version. The fixture's pnpm configuration makes
+that same package available to its direct imports. Change detection uses Angular
+22's zoneless default.
 
 Run these commands from this directory using the repository's Node.js and pnpm versions:
 

@@ -166,6 +166,15 @@ test('reuses an empty nested block when the schema has no paragraph', async ({ p
   await page.keyboard.press('Escape');
   await page.keyboard.type('Child heading');
   await expect(child).toHaveText('Child heading');
+  await child.hover();
+  await expect(region.getByRole('button', handleButton)).toBeVisible();
+  await expect(add).toHaveCount(0);
+  await page.keyboard.press('Shift+Home');
+  await page.keyboard.press('Backspace');
+  await expect(child).toHaveText('');
+  await region.getByText('Parent heading').hover();
+  await child.hover();
+  await expect(add).toBeVisible();
 });
 
 test('follows adjacent blocks, then inserts and executes in the intended paragraph', async ({ page }) => {

@@ -6,7 +6,11 @@ Use `Update Angular [version]`, `Update BlockNote [version]`,
 `Update ngx-blocknote [version]`, or `Update Taiga UI [version]` in Codex.
 Omit the version to target the latest stable version in the current peer
 range. Review release notes and migrations for the full version interval.
-Treat a change to the peer range as a separate compatibility decision.
+When updating `@r-zubkov/ngx-blocknote`, take the supported `@blocknote/core`
+range from that adapter release. Update and verify both together, including
+any Core API changes required by the adapter. The lockfiles record the resolved
+Core version. Applications resolve Core through the adapter's peer declaration.
+Treat other changes to peer ranges as separate compatibility decisions.
 
 Follow the same steps whether the update targets a specific version or the
 latest stable release.

@@ -53,7 +53,7 @@ class CalloutBlock {
 @Component({
   selector: 'scope-probe',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<output>{{ query() }}</output>',
+  template: '<output aria-label="Suggestion query">{{ query() }}</output>',
 })
 class ScopeProbe {
   readonly label = input.required<string>();

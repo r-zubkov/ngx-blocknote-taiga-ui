@@ -132,6 +132,13 @@ if (quickStart) {
 run('--input-type=module', ['-e', `
   import '@angular/compiler';
   import { strict as assert } from 'node:assert';
+  import { createRequire } from 'node:module';
+  const require = createRequire(import.meta.url);
+  const core = require.resolve('@blocknote/core');
+  for (const dependency of ['@r-zubkov/ngx-blocknote', ${JSON.stringify(name)}]) {
+    const resolveDependency = createRequire(require.resolve(dependency));
+    assert.equal(resolveDependency.resolve('@blocknote/core'), core);
+  }
   const entry = await import(${JSON.stringify(name)});
   assert.deepEqual(Object.keys(entry), ['NgxBlockNoteTaigaUi']);
 `]);

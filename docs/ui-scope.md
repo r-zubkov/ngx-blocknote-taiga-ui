@@ -6,10 +6,10 @@ to reorder them, formatting selected text, and editing links in a desktop
 Angular app. Additional surfaces follow in the order recorded in the
 [development plan](https://github.com/r-zubkov/ngx-blocknote-taiga-ui/blob/main/.codex-context/DEVELOPMENT_PLAN.md).
 
-| Surface                       | User behavior                                                                                                                                                                     | BlockNote 0.57.0 contract and Taiga UI candidates                                                                                                                                                    |
+| Surface                       | User behavior                                                                                                                                                                     | BlockNote 0.58.0 contract and Taiga UI candidates                                                                                                                                                    |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Slash menu                    | Type `/`, filter by the following text, and choose a command with the keyboard or pointer. Show groups, a visible active option, and an empty state. Escape preserves typed text. | `SuggestionMenu`, `getDefaultSlashMenuItems()`, and `filterSuggestionItems()`. Use a themed Taiga list surface with editor-owned focus and verify the behavior before adopting `TuiDataList` for it. |
-| Block side menu               | Show `+` alongside the hovered block. Reuse an empty inline block or insert a paragraph after a non-empty block, place the caret there, and open the same slash menu.             | `SideMenuExtension` supplies the hovered block and anchor. Register the real side menu element via `setMenuElement()`. Use a Taiga icon button.                                                      |
+| Block side menu               | Show `+` alongside the hovered block. Reuse an empty inline block or insert a paragraph after a non-empty block, place the caret there, and open the same slash menu.             | `SideMenuExtension` supplies the hovered block ID and anchor. Register the real side menu element via `setMenuElement()`. Use a Taiga icon button.                                                      |
 | Formatting toolbar            | Show the toolbar near a text selection. Start with block type, common inline styles, and creating a link. Show the applicable active and disabled states.                         | `FormattingToolbarExtension.store` provides visibility. Use the editor selection and style APIs, Taiga buttons, hints, and a dropdown for block type.                                                |
 | Link toolbar                  | Open, change, or remove an existing link using a hover or caret interaction with a keyboard path.                                                                                 | `LinkToolbarExtension` resolves the link and exposes edit and delete commands. Use Taiga buttons and text fields.                                                                                    |
 | Block actions and drag handle | Open a block-specific menu for actions such as moving or deleting a block. Drag to reorder and offer keyboard-accessible move actions. A planned Colors submenu applies or resets text and background colors on the target block. | Use the public editor commands and `SideMenuExtension` freeze, unfreeze, and drag methods. A Taiga dropdown can attach to the drag-handle button. Use `updateBlock()` with the color properties supported by the block schema. |
@@ -20,9 +20,9 @@ Angular app. Additional surfaces follow in the order recorded in the
 | Touch formatting              | Make formatting controls reachable with a software keyboard and preserve the selection during interaction.                                                                        | Test the visual viewport and selection behavior on supported touch devices before offering a mobile toolbar.                                                                                         |
 | Comments and attribution      | Provide review UI for apps that use the corresponding extensions.                                                                                                                 | Consider as a separate milestone once collaboration requirements are defined.                                                                                                                        |
 
-[Public extension exports](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/index.ts) ·
-[Default BlockNote UI](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/editor/BlockNoteDefaultUI.tsx) ·
-[BlockNote's `+` behavior](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/react/src/components/SideMenu/DefaultButtons/AddBlockButton.tsx) ·
+[Public extension exports](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/core/src/extensions/index.ts) ·
+[Default BlockNote UI](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/editor/BlockNoteDefaultUI.tsx) ·
+[BlockNote's `+` behavior](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/SideMenu/DefaultButtons/AddBlockButton.tsx) ·
 [Taiga UI DataList](https://taiga-ui.dev/components/data-list/)
 
 Taiga DataList can move DOM focus among its items. The slash menu needs the
@@ -37,7 +37,7 @@ items by their stable keys. Start with paragraph, headings, lists, and checklist
 when the schema supports them. Enable media and emoji commands when their
 companion UI works end to end. Table insertion can be verified independently
 from table handles and added when its supported editing behavior is documented.
-[Default slash commands](https://github.com/TypeCellOS/BlockNote/blob/v0.57.0/packages/core/src/extensions/SuggestionMenu/getDefaultSlashMenuItems.ts)
+[Default slash commands](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/core/src/extensions/SuggestionMenu/getDefaultSlashMenuItems.ts)
 
 For `/` and `+`, use one command path for keyboard and pointer selection.
 Keep query input in the editor and announce the active option with

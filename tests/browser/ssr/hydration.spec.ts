@@ -50,6 +50,6 @@ test('hydrates the server-rendered shell, runs a slash command, and applies a th
   await page.getByRole('group', { name: 'Text', exact: true })
     .getByRole('option', { name: 'Red', exact: true }).click();
   await expect(editor.locator('[data-style-type="textColor"][data-value="red"]'))
-    .toHaveCSS('color', 'rgb(236, 64, 64)');
+    .toHaveCSS('color', 'rgb(230, 151, 131)');
   expect(errors).toEqual([]);
 });
