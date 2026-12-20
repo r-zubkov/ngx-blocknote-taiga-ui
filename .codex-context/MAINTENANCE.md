@@ -1,5 +1,60 @@
 # Maintenance
 
+## Dependency support policy
+
+Publish one library release for all supported Angular versions. The target
+for the next release is Angular `22.x` with a minimum of `22.0.0`. Express
+the supported range for direct Angular runtime dependencies in
+`peerDependencies` as `^22.0.0`. The development and test fixtures use exact
+versions so their builds are reproducible.
+
+Verify the same release tarball in a clean consumer at the supported minimum
+and at the latest stable version in each supported Angular major. Include
+dependency resolution, the application build, and the browser quick start.
+As a new minor becomes the latest stable version, it takes the previous
+minor's place in the routine checks. For Angular 22, move from `22.0.0` and
+`22.3.x` to `22.0.0` and `22.4.x`. Intermediate versions remain in the
+supported range and can be tested when investigating a reported regression.
+Build the release with the minimum Angular toolchain where the dependency
+stack supports it. Check the build and upstream library requirements before
+committing to that toolchain. See [Angular library compatibility](https://angular.dev/tools/libraries/creating-libraries#ensuring-library-version-compatibility).
+
+When a new Angular major is stable, check the adapter, Taiga UI, and their
+peer dependencies before testing the packed consumer. Once both major lines
+pass verification, extend the peer range, for example to
+`^22.0.0 || ^23.0.0`.
+
+Track the latest stable BlockNote Core release supported by the adapter.
+Move to a new Core line together with the adapter release that supports it.
+Keep the adapter peer range aligned with the Core line verified by this
+library. Check automatic npm peer resolution in the clean consumer whenever
+the Core line or the adapter range changes.
+
+### Angular update checklist
+
+Run the compatibility checks when updating the Angular baseline within a
+major and when preparing a library release.
+
+1. Select the minimum and latest stable framework versions for the supported
+   major. Use matching framework and compiler versions in each consumer, with
+   compatible published versions of the CLI, build tooling, and CDK. Check
+   the adapter and Taiga UI peer requirements as well.
+2. In each consumer, install the same release tarball, build the application,
+   and run the README browser quick start. Record the exact versions and
+   results. Keep the peer range when both checks pass.
+3. If a check fails, identify whether the failure is in dependency resolution,
+   the toolchain, or editor behavior. When the latest Angular version fails,
+   compare it with the previous upper endpoint and defer the upgrade until
+   the regression is resolved. Raising the minimum applies when the library
+   or its dependencies now require a newer Angular version.
+4. If keeping the old minimum would require version-specific compatibility
+   code, consider raising it to the earliest version that works. Check the
+   versions around the failure to find that boundary. Verify the new minimum
+   and the latest stable version. Treat any increase in the
+   supported minimum as a breaking change. Update the peer range, README,
+   and changelog, and name the last compatible library release for users who
+   need to stay on an older Angular version.
+
 ## Dependency updates
 
 Use `Update Angular [version]`, `Update BlockNote [version]`,
@@ -21,8 +76,8 @@ latest stable release.
 2. Update the lockfile and consumer fixtures together. For BlockNote changes,
    verify exported types and the slash, side menu, formatting, and portal
    contracts against the actual installed version.
-3. Before changing the advertised ranges, build the library and run the packed
-   consumer at the supported minimum and the proposed version. Update the
+3. Before changing the advertised ranges, verify the release candidate with
+   the applicable [support checks](#dependency-support-policy). Update the
    manifest and README together after verification.
 4. Before completing any dependency update, check and update all applicable
    version references in `dependencies`, `devDependencies`, `peerDependencies`,
@@ -49,7 +104,8 @@ publishing workflow.
    [Taiga implementation notes](ARCHITECTURE.md#taiga-ui-implementation-notes).
    Confirm the behavior and reused APIs match the release candidate, account
    for any recorded differences, and run the relevant browser checks.
-3. Run the [release checks](DEVELOPMENT_PLAN.md#verification). Use
+3. Run the [release checks](DEVELOPMENT_PLAN.md#verification) at the Angular
+   versions in the [dependency support policy](#dependency-support-policy). Use
    `npm run pack:check` to build the tarball and run the README quick start
    against it in Chromium, Firefox, and WebKit. Set `PACK_CHECK_TARBALL` to
    an absolute path to keep the tested artifact, and `PACK_CHECK_ANGULAR`

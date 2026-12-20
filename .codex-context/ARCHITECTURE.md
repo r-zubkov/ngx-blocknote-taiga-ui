@@ -9,8 +9,10 @@
 | `@blocknote/core`         | `0.58.0`      | The adapter declares `>=0.58.0 <0.59.0`. The core package publishes extension types and editor styles through explicit entry points. [npm metadata](https://registry.npmjs.org/@blocknote%2fcore/0.58.0)                                                                                         |
 | Taiga UI                  | `5.35.0`      | Taiga UI Core and CDK declare Angular `>=19.0.0`. Use one matching version of the Taiga packages and verify their behavior in a zoneless Angular 22 app. [Core manifest](https://registry.npmjs.org/@taiga-ui%2fcore/5.35.0) · [CDK manifest](https://registry.npmjs.org/@taiga-ui%2fcdk/5.35.0) |
 
-The adapter declares the minimum Angular version. The development setup pins
-Angular to `22.3.2`.
+The current package manifest inherits the Angular minimum from the adapter.
+The development setup pins Angular to `22.3.2`. The
+[dependency support policy](MAINTENANCE.md#dependency-support-policy) describes
+the intended Angular peer range and the versions to verify for a release.
 
 The adapter declares the supported Core range. In the workspace and browser
 fixture, pnpm exposes the adapter's resolved Core peer for direct imports.
