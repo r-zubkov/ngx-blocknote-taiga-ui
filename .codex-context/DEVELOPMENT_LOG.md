@@ -4,6 +4,25 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Adapter 0.2.0 (2026-12-22)
+
+- Updated the workspace to adapter `0.2.0` and raised the library's adapter
+  peer range to `^0.2.0`. The release builds with Angular `22.3.2` and
+  declares Angular `^22.0.0` and Core `>=0.58.0 <0.59.0`. Its public type
+  declarations match `0.1.12`. The library and fixture resolve the same
+  adapter and Core `0.58.0` modules.
+  [Adapter release](https://github.com/r-zubkov/ngx-blocknote/releases/tag/v0.2.0)
+- Passed the frozen workspace install, both production builds, and the
+  Angular no-emit check. All 47 Chromium scenarios passed against the
+  production fixture, covering slash commands, the side menu, formatting,
+  and portal cleanup.
+- The packed README Quick Start passed in Chromium, WebKit, and Firefox on
+  Angular and CDK `22.0.0` and `22.3.2`, with Taiga UI `5.35.0`. In both
+  consumers npm resolved adapter `0.2.0` and Core `0.58.0`. The local Firefox
+  run required `MOZ_DISABLE_CONTENT_SANDBOX=1` after the browser failed to
+  open a blank tab with its default settings. Packed SSR and hydration
+  passed in Chromium on Angular `22.3.2`.
+
 ## Taiga UI compatibility checks (2026-12-21)
 
 - The initial compatibility checks used the `^5.35.0` peer range. They

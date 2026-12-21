@@ -119,7 +119,7 @@ directory.
 
 | ngx-blocknote-taiga-ui | Angular | `@r-zubkov/ngx-blocknote` | `@blocknote/core` | Taiga UI |
 | --- | --- | --- | --- | --- |
-| `0.1.4` | `^22.0.0` | `^0.1.12` | `>=0.58.0 <0.59.0` | `^5.33.0` |
+| `0.1.4` | `^22.0.0` | `^0.2.0` | `>=0.58.0 <0.59.0` | `^5.33.0` |
 
 Use matching versions of the Angular framework and CDK. The Taiga UI range
 applies to `@taiga-ui/core`, which requires matching versions of

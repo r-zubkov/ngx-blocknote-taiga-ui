@@ -30,7 +30,7 @@
     ".": "./src/public-api.ts"
   },
   "peerDependencies": {
-    "@r-zubkov/ngx-blocknote": "^0.1.12",
+    "@r-zubkov/ngx-blocknote": "^0.2.0",
     "@taiga-ui/core": "^5.33.0"
   },
   "dependencies": {

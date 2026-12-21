@@ -12,8 +12,8 @@ importers:
         specifier: 1.88.0
         version: 1.88.0(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))
       '@r-zubkov/ngx-blocknote':
-        specifier: ^0.1.12
-        version: 0.1.12(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@blocknote/core@0.58.0(@types/hast@3.0.5))
+        specifier: ^0.2.0
+        version: 0.2.0(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@blocknote/core@0.58.0(@types/hast@3.0.5))
     devDependencies:
       '@angular/build':
         specifier: 22.3.2
@@ -1186,8 +1186,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@r-zubkov/ngx-blocknote@0.1.12':
-    resolution: {integrity: sha512-KJqaMsEBlY75OTFhYgcAVTBgxKktEmSuY2TTxssy3woDEqNEFjuGNnOd3hg403CGGtBCgrN/pJwDkZQ5GccBTA==}
+  '@r-zubkov/ngx-blocknote@0.2.0':
+    resolution: {integrity: sha512-d/eRhhoa8GE48f9bB3QV5BykmJu04sd5mr4jI1sSYfX7l8p0UOdKC1qQn3a6fMgBWDlpuyzwZapGMTlXt4iFWQ==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
     peerDependencies:
       '@angular/common': ^22.0.0
@@ -3746,7 +3746,7 @@ snapshots:
     dependencies:
       playwright: 1.65.2
 
-  '@r-zubkov/ngx-blocknote@0.1.12(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@blocknote/core@0.58.0(@types/hast@3.0.5))':
+  '@r-zubkov/ngx-blocknote@0.2.0(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@blocknote/core@0.58.0(@types/hast@3.0.5))':
     dependencies:
       '@angular/common': 22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)
       '@angular/core': 22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)
