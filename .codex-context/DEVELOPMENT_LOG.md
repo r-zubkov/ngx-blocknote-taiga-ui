@@ -4,6 +4,45 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Taiga UI compatibility checks (2026-12-21)
+
+- The initial compatibility checks used the `^5.35.0` peer range. They
+  covered Taiga UI `5.35.0` with Angular and CDK `22.0.0` and automatic Taiga
+  peer resolution with Angular and CDK `22.3.4`. The latter resolved Taiga
+  UI `5.37.0` and used CLI and build tooling `22.3.2`.
+- The same tarball passed the README quick start in Chromium, Firefox, and
+  WebKit for both configurations above and for Angular and CDK `22.0.0`
+  with Taiga UI `5.37.0`. The clean installs resolved matching Taiga Core,
+  CDK, i18n, and styles versions. Packed SSR and hydration passed in
+  Chromium on Angular `22.3.2` and Taiga UI `5.35.0`. Actionlint passed.
+- Documented how to select the Taiga UI minimum. Taiga UI `5.9.0` was current
+  when Angular `22.0.0` shipped. The editor uses `TUI_ANCHOR_SUPPORT`, added
+  in `5.24.0`. The README imports the precompiled theme CSS first shipped in
+  `5.33.0`, which sets the minimum for the current setup. An isolated package
+  build with the `^5.33.0` peer passed the packed README quick start on Angular
+  and CDK `22.0.0` and Taiga UI `5.33.0` in Chromium, Firefox, and WebKit.
+  [Angular 22.0.0](https://github.com/angular/angular/releases/tag/v22.0.0) ·
+  [Taiga UI 5.24.0](https://github.com/taiga-family/taiga-ui/releases/tag/v5.24.0) ·
+  [Taiga UI 5.33.0](https://github.com/taiga-family/taiga-ui/releases/tag/v5.33.0)
+- Set the Taiga UI peer range to `^5.33.0`. The development build and browser
+  fixture use Taiga UI `5.35.0` from the workspace lockfile. The frozen install
+  and both production builds
+  passed. The compatibility Quick Start passed in Chromium, Firefox, and WebKit
+  using the same tarball with Angular `22.0.0` plus Taiga UI `5.33.0` and
+  with the fixture's Angular `22.3.2` plus npm-resolved Taiga UI `5.37.0`.
+  npm selected CDK `22.3.4` in both consumers. Packed SSR and hydration
+  passed in Chromium with Angular `22.3.2` and Taiga UI `5.33.0`. Actionlint
+  passed.
+- Configured routine packed checks to use the fixture's Angular and CDK
+  `22.3.2` and Taiga UI `5.35.0`. Removed the minimum-version run from the
+  release workflow and documented endpoint checks for requested dependency
+  updates. The routine packed Quick Start passed on the pinned versions in
+  Chromium, Firefox, and WebKit.
+- Aligned the workspace CLI and builder with Angular `22.3.2`. The frozen
+  install, library and fixture builds, packed Quick Start in three browsers,
+  and packed SSR and hydration passed with Angular `22.3.2` and Taiga UI
+  `5.35.0`.
+
 ## Shared adapter resolution (2026-12-20)
 
 - Moved the browser fixture into the library's pnpm workspace. The root

@@ -85,9 +85,10 @@ editor and UI, and lets the user execute a slash command and resume typing.
 
 Install the browsers with `pnpm exec playwright install chromium firefox webkit`
 from this directory. From the repository root, run `npm run pack:check`.
-The runner builds and installs a fresh tarball as the only editor dependency
-in a clean Angular app, validates the installed dependency tree, compiles the
-Quick Start code and styles from the README, and verifies a slash command in
-Chromium, Firefox, and WebKit. Set `PACK_CHECK_ANGULAR`
-to check a particular Angular version. After publication,
-`npm run test:registry` checks the same example against npm `latest`.
+The runner installs a fresh tarball as the only editor dependency in a clean
+app with the fixture's Angular, CDK, and Taiga UI Core versions. npm resolves
+the matching Taiga peer packages. The check builds the README Quick Start code
+and styles and verifies a slash command in Chromium, Firefox, and WebKit.
+For requested dependency updates, use `PACK_CHECK_ANGULAR` and `PACK_CHECK_TAIGA`
+to select the versions under test. After publication, `npm run test:registry`
+checks the same example against npm `latest`.

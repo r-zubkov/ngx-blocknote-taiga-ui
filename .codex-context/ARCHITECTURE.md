@@ -10,9 +10,13 @@
 | Taiga UI                  | `5.35.0`      | Taiga UI Core and CDK declare Angular `>=19.0.0`. Use one matching version of the Taiga packages and verify their behavior in a zoneless Angular 22 app. [Core manifest](https://registry.npmjs.org/@taiga-ui%2fcore/5.35.0) · [CDK manifest](https://registry.npmjs.org/@taiga-ui%2fcdk/5.35.0) |
 
 The current package manifest inherits the Angular minimum from the adapter.
-The development setup pins Angular to `22.3.2`. The
+The development setup pins the Angular framework, CDK, `@angular/cli`, and
+`@angular/build` to `22.3.2`. The
 [dependency support policy](MAINTENANCE.md#dependency-support-policy) describes
-the intended Angular peer range and the versions to verify for a release.
+the Angular and Taiga UI peer ranges and the versions to verify for a release.
+The library build and browser fixture use Taiga UI `5.35.0`. The routine
+packed quick start uses the fixture's Angular and Taiga UI versions. The
+packaged library declares `^5.33.0` for Taiga UI consumers.
 
 The root manifest declares the adapter as a peer. pnpm installs that peer for
 the library build and exposes its resolved Core peer for direct imports. The
@@ -21,8 +25,7 @@ same adapter and Core modules. The workspace lockfile pins both versions.
 
 The [browser fixture](../tests/browser/README.md) builds and edits a document with
 these versions in Chrome. It uses `provideTaiga()` and `provideRouter([])`
-because Taiga's dialog close handling subscribes to router events. The
-packed quick start also verifies the declared Angular minimum at `22.0.0`.
+because Taiga's dialog close handling subscribes to router events.
 
 ## Editor and UI ownership
 

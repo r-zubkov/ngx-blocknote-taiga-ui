@@ -8,21 +8,29 @@ the supported range for direct Angular runtime dependencies in
 `peerDependencies` as `^22.0.0`. The shared workspace lockfile pins the versions
 used by the library build and browser fixture.
 
-Verify the same release tarball in a clean consumer at the supported minimum
-and at the latest stable version in each supported Angular major. Include
-dependency resolution, the application build, and the browser quick start.
-As a new minor becomes the latest stable version, it takes the previous
-minor's place in the routine checks. For Angular 22, move from `22.0.0` and
-`22.3.x` to `22.0.0` and `22.4.x`. Intermediate versions remain in the
-supported range and can be tested when investigating a reported regression.
-Build the release with the minimum Angular toolchain where the dependency
-stack supports it. Check the build and upstream library requirements before
-committing to that toolchain. See [Angular library compatibility](https://angular.dev/tools/libraries/creating-libraries#ensuring-library-version-compatibility).
+Routine development, CI, and release checks use the pinned Angular and Taiga
+UI versions in the [development baseline](ARCHITECTURE.md#dependency-baseline).
+The packed consumer takes its versions from the workspace browser fixture.
 
-When a new Angular major is stable, check the adapter, Taiga UI, and their
-peer dependencies before testing the packed consumer. Once both major lines
-pass verification, extend the peer range, for example to
-`^22.0.0 || ^23.0.0`.
+When an Angular or Taiga UI update is requested, update the development pins
+and verify the same candidate tarball at the dependency's declared minimum
+and latest stable version in the target major. For a single dependency update,
+use the other dependency's development version at both endpoints. Check
+dependency resolution, the application build, and the README browser quick
+start. Keep the existing minimum when both checks pass. If the updated
+integration requires a newer API, asset, or upstream fix, find the earliest
+version that works without version-specific compatibility code. Verify it and
+the latest stable version before raising the minimum. Treat the increase as a
+breaking change and name the last compatible library release in the changelog.
+
+For a requested update to a new Angular major, check the adapter, Taiga UI,
+and their peer dependencies first. Verify both major lines before extending
+the peer range, for example to `^22.0.0 || ^23.0.0`.
+
+Declare the supported `@taiga-ui/core` range in `peerDependencies`. The library
+build and workspace fixture use the pinned development version within that
+range. Keep the fixture's Taiga UI packages on matching versions. Taiga UI
+declares its own Angular peers.
 
 Track the latest stable BlockNote Core release supported by the adapter.
 Move to a new Core line together with the adapter release that supports it.
@@ -32,8 +40,7 @@ the Core line or the adapter range changes.
 
 ### Angular update checklist
 
-Run the compatibility checks when updating the Angular baseline within a
-major and when preparing a library release.
+Use this checklist for requested Angular updates.
 
 1. Select the minimum and latest stable framework versions for the supported
    major. Use matching framework and compiler versions in each consumer, with
@@ -48,14 +55,42 @@ major and when preparing a library release.
    the regression is resolved. Raising the minimum applies when the library
    or its dependencies now require a newer Angular version.
 4. If keeping the old minimum would require version-specific compatibility
-   code, consider raising it to the earliest version that works. Check the
-   versions around the failure to find that boundary. Verify the new minimum
-   and the latest stable version. Treat any increase in the
-   supported minimum as a breaking change. Update the peer range, README,
-   and changelog, and name the last compatible library release for users who
-   need to stay on an older Angular version.
+   code, check the versions around the failure to find the earliest version
+   that works. Verify the new minimum and the latest stable version before
+   updating the peer range, README, and changelog.
+
+### Taiga UI update checklist
+
+Use this checklist for requested Taiga UI updates.
+
+1. When selecting a minimum for a supported Angular line, start with the
+   latest stable Taiga UI release available when the minimum Angular version
+   shipped. Review Taiga UI's published peers and release notes from that
+   version through the current stable release. If a required public API,
+   asset, or upstream fix arrived later, check the releases around that
+   change. Choose the earliest version from that interval that supports the
+   current integration without version-specific compatibility code.
+2. Verify the same tarball in clean consumers with the declared minimum
+   and latest stable Taiga UI versions. Use the fixture's Angular version for
+   a Taiga UI update. At each endpoint, check dependency resolution, the
+   application build, and the README browser quick start. When a Taiga change
+   affects an editor interaction, run the corresponding browser scenarios and
+   record the versions and results.
+3. When updating the development version, keep the declared minimum if the
+   packed library still passes the minimum consumer check. If the latest
+   release regresses, compare it with the last passing version and defer the
+   upgrade until the regression is resolved. Treat an increase in the minimum
+   as a breaking change. Update the peer range, README, and changelog together
+   and name the last compatible library release.
 
 ## Dependency updates
+
+Treat the consumer support range and the workspace development version as
+independent decisions. Workspace builds and browser fixtures use the pinned
+[development baseline](ARCHITECTURE.md#dependency-baseline). Update those
+pins when changing the development baseline. For the requested Angular or
+Taiga UI update checks, set `PACK_CHECK_ANGULAR` or `PACK_CHECK_TAIGA` to select
+the version under test in `npm run pack:check`.
 
 Use `Update Angular [version]`, `Update BlockNote [version]`,
 `Update ngx-blocknote [version]`, or `Update Taiga UI [version]` in Codex.
@@ -85,8 +120,8 @@ latest stable release.
    version in `package.json`. Record the changes in the changelog.
 4. Before completing any dependency update, check and update all applicable
    version references in `dependencies`, `devDependencies`, `peerDependencies`,
-   fixture manifests, the lockfile, and the README. Check versioned source and
-   metadata links in the architecture notes.
+   fixture manifests, the lockfile, the README, and the release workflow.
+   Check versioned source and metadata links in the architecture notes.
 
 [Angular compatibility](https://angular.dev/reference/versions) ·
 [Adapter releases](https://github.com/r-zubkov/ngx-blocknote/releases) ·
@@ -108,13 +143,11 @@ publishing workflow.
    [Taiga implementation notes](ARCHITECTURE.md#taiga-ui-implementation-notes).
    Confirm the behavior and reused APIs match the release candidate, account
    for any recorded differences, and run the relevant browser checks.
-3. Run the [release checks](DEVELOPMENT_PLAN.md#verification) at the Angular
-   versions in the [dependency support policy](#dependency-support-policy). Use
-   `npm run pack:check` to build the tarball and run the README quick start
-   against it in Chromium, Firefox, and WebKit. Set `PACK_CHECK_TARBALL` to
-   an absolute path to keep the tested artifact, and `PACK_CHECK_ANGULAR`
-   to exercise a specific Angular version. Run `npm run test:ssr` for the
-   packed SSR and hydration check.
+3. Run the [release checks](DEVELOPMENT_PLAN.md#verification) at the pinned
+   development versions. Use `npm run pack:check` to build the tarball and
+   run the README quick start against it in Chromium, Firefox, and WebKit.
+   Set `PACK_CHECK_TARBALL` to an absolute path to keep the tested artifact.
+   Run `npm run test:ssr` for the packed SSR and hydration check.
 4. Report the package name, version, local artifact, and verification results.
 
 ## Publish and verify manually

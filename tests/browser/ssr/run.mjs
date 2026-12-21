@@ -91,14 +91,16 @@ if (quickStart) {
 }
 const manifest = JSON.parse(readFileSync(new URL('package.json', fixture), 'utf8'));
 if (quickStart) {
-  // Let npm resolve the editor and Taiga peers from the packaged library.
+  const taigaVersion = process.env.PACK_CHECK_TAIGA ?? manifest.dependencies['@taiga-ui/core'];
+  // Use the fixture baseline and let npm resolve the editor and matching Taiga peer packages.
   for (const dependency of Object.keys(manifest.dependencies)) {
-    if (dependency === '@angular/cdk' || dependency === '@blocknote/core' ||
+    if (dependency === '@blocknote/core' ||
         dependency === '@r-zubkov/ngx-blocknote' || dependency.startsWith('@taiga-ui/')) {
       delete manifest.dependencies[dependency];
     }
   }
   delete manifest.devDependencies['@lucide/angular'];
+  manifest.dependencies['@taiga-ui/core'] = taigaVersion;
 }
 manifest.dependencies[name] = registry ? version : `file:./${artifact.filename}`;
 if (angularVersion) {

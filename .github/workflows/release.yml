@@ -62,10 +62,6 @@ jobs:
       - run: npm run test:ssr
       - name: Check and save the release tarball
         run: PACK_CHECK_TARBALL="$RUNNER_TEMP/ngx-blocknote-taiga-ui.tgz" npm run pack:check
-      - name: Verify the Angular 22 minimum
-        env:
-          PACK_CHECK_ANGULAR: '22.0.0'
-        run: npm run pack:check
       - uses: actions/upload-artifact@v7
         with:
           name: stable-release-${{ github.run_attempt }}

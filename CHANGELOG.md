@@ -6,6 +6,7 @@
   Adapter `0.1.12` declares Angular `^22.0.0` and `@blocknote/core`
   `>=0.58.0 <0.59.0`. Inline colors follow the updated BlockNote palette in
   light and dark themes.
+- Expanded Taiga UI support to `^5.33.0`.
 - Added a formatting toolbar palette for applying and resetting inline text
   and background colors. The palette and rendered styles follow the active
   Taiga theme.
