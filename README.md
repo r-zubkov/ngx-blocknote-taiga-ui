@@ -103,6 +103,7 @@ press Enter to open the palette, then Arrow Down to enter it.
 - [x] Link creation and editing
 - [x] Block actions and drag-to-reorder
 - [x] Text and background colors, alignment, and block nesting
+- [ ] Quote, code block, and divider
 - [ ] File uploads and embeds
 - [ ] Table row and column controls
 - [ ] Emoji picker

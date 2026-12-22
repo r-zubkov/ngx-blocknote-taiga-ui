@@ -176,6 +176,10 @@ placeholder text.
   assets. The editor uses individual `@lucide/angular` exports from the same
   icon set so consumers can install the package without configuring icon assets.
   The browser fixture checks rendered icons in both the editor and a Taiga dialog.
+  The current command filter excludes quote, code block, and divider. The
+  formatting toolbar already offers quote when the schema supports it.
+  [Task 07a](DEVELOPMENT_PLAN.md#quote-code-block-and-divider) tracks adding
+  all three commands to `/` and `+`.
   [Taiga icon documentation](https://taiga-ui.dev/components/icon/#bundled)
   [Lucide Angular documentation](https://lucide.dev/guide/angular)
   [Task 05a](DEVELOPMENT_PLAN.md#slash-menu-parity)

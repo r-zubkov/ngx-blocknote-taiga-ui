@@ -138,6 +138,15 @@ collapsed caret at the start and the command supplies no replacement content.
 [Default commands and filtering](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/core/src/extensions/SuggestionMenu/getDefaultSlashMenuItems.ts) ·
 [Selection wrapper](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/SuggestionMenu/SuggestionMenuWrapper.tsx)
 
+**Quote, code block, and divider.** In 0.58.0, Core exposes these slash commands
+as `quote`, `code_block`, and `divider`. The default block type selector also
+offers `quote`. Reuse the slash callbacks for insertion and caret placement.
+Check that typing continues inside a new quote or code block. After inserting
+a divider, check that the caret moves to the next editable block, including
+when Core appends a paragraph at the end of the document.
+[Default slash commands](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/core/src/extensions/SuggestionMenu/getDefaultSlashMenuItems.ts) ·
+[Default block type selector](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/FormattingToolbar/DefaultSelects/BlockTypeSelect.tsx)
+
 **Popup and input.** Handle menu navigation before the editor handles the same
 keystroke. The upstream controller listens in the capture phase. Keep focus
 in the editor from pointer press through option selection. Expose the active

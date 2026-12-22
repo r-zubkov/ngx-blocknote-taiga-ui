@@ -21,6 +21,7 @@ results as tasks land.
 | [05a. Align the slash menu with BlockNote](#slash-menu-parity) | 05 | The trigger predicate, popup anchor, item order, and unmatched-query dismissal follow the BlockNote reference. Browser tests cover the corrected behavior. |
 | 06. Execute and dismiss commands | 05a        | Arrows change the active option. Enter or pointer picks exactly one command, clears the trigger and query, and restores typing. Escape closes while preserving the text and editor focus. IME input continues to work, and the active option is exposed to assistive technology while the editor keeps focus. |
 | 07. Open the menu with `+`       | 06         | The side menu follows the hovered block. Its button opens the same command menu in an empty block or in a paragraph inserted after a non-empty block. Test both branches, cross-block hover, and dismissal.                                                                                                   |
+| [07a. Offer quote, code block, and divider](#quote-code-block-and-divider) | 06, 07 | Both `/` and `+` offer the three localized commands when the active schema supports them. Browser checks cover insertion, caret placement, and block appearance against the default BlockNote UI. |
 
 ### Slash menu parity
 
@@ -42,6 +43,23 @@ and upstream behavior. The browser checks cover the following cases.
 See the [slash-menu browser spec](../tests/browser/specs/slash-menu.spec.ts),
 [development log](DEVELOPMENT_LOG.md), and
 [architecture notes](ARCHITECTURE.md#taiga-ui-implementation-notes).
+
+### Quote, code block, and divider
+
+Task 07a uses the [default BlockNote 0.58.0 commands](UI_IMPLEMENTATION.md#slash-menu)
+and the existing `/` and `+` menu. Check keyboard and pointer insertion,
+localized labels and alias filtering, and omission of unsupported commands
+with a restricted schema.
+
+- **Quote.** Compare the inline-start rule and muted text in light and dark
+  themes. Verify that typing continues inside the quote and that conversion
+  from the formatting toolbar preserves selected text.
+- **Code block.** Check that the caret enters the block and that multiline code
+  can be edited. Compare the rendered block and language selection when the
+  editor configures supported languages.
+- **Divider.** Compare the horizontal rule in both themes and verify that the
+  caret moves to editable content after the divider, including at the end of
+  the document.
 
 ## 3. First stable release
 
