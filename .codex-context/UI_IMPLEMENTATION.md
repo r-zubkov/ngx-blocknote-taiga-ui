@@ -228,6 +228,25 @@ empty paragraph and a custom node view with an editable slot below a
 non-editable label.
 [Upstream side-menu tests](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/tests/src/end-to-end/sidemenu/sideMenuHover.test.tsx)
 
+### Block colors
+
+The default drag handle menu puts Colors after Delete. Freeze the side menu
+while the handle menu is open. The Colors submenu opens toward the inline end
+when space permits. Show the localized Text and Background groups supported by
+the target block, each starting with Auto and marking the current value.
+
+Read the current block by the frozen ID. Use `blockHasType()` to check for
+string `textColor` and `backgroundColor` props independently. Recheck the
+block and the relevant prop before calling `updateBlock(id, {props})`. Auto
+writes `default`. The update applies to the target block even when the editor
+selection is elsewhere. Closing or disposing the handle menu releases its
+freeze. Verify pointer travel into the submenu, keyboard opening and dismissal,
+current value and reset, schema gating, and applied colors in both themes.
+
+[DragHandleButton](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/SideMenu/DefaultButtons/DragHandleButton.tsx) ·
+[DragHandleMenu](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/SideMenu/DragHandleMenu/DragHandleMenu.tsx) ·
+[BlockColorsItem](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/SideMenu/DragHandleMenu/DefaultItems/BlockColorsItem.tsx)
+
 ## Block actions
 
 Freeze the hovered target with `SideMenuExtension.freezeMenu()` while the

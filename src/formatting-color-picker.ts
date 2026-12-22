@@ -1,24 +1,13 @@
-import {ChangeDetectionStrategy, Component, computed, input, model, output, viewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, input, model, output, viewChild} from '@angular/core';
 import {type BlockNoteEditor} from '@blocknote/core';
-import {LucideCheck} from '@lucide/angular';
 import {TuiButton} from '@taiga-ui/core/components/button';
-import {TuiDataList} from '@taiga-ui/core/components/data-list';
 import {TuiDropdown, TuiDropdownOpen} from '@taiga-ui/core/portals/dropdown';
-import {editorColors, themedEditorColor} from './editor-colors';
-import {EditorPortal} from './editor-portal';
-
-const colors = ['default', ...editorColors] as const;
-const colorStyles = [
-  {key: 'textColor', title: 'text_title', channel: 'text'},
-  {key: 'backgroundColor', title: 'background_title', channel: 'background'},
-] as const;
-
-export type ColorStyle = (typeof colorStyles)[number]['key'];
-type Color = (typeof colors)[number];
+import {themedEditorColor} from './editor-colors';
+import {ColorPalette, type Color, type ColorStyle} from './color-palette';
 
 @Component({
   selector: 'ngx-blocknote-taiga-formatting-color-picker',
-  imports: [EditorPortal, LucideCheck, TuiButton, TuiDataList, TuiDropdown],
+  imports: [ColorPalette, TuiButton, TuiDropdown],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
     .swatch {
@@ -31,16 +20,6 @@ type Color = (typeof colors)[number];
       box-shadow: inset 0 0 0 1px var(--tui-border-normal);
       font-size: 0.75rem;
       font-weight: 500;
-    }
-
-    .label {
-      flex: 1;
-    }
-
-    tui-data-list {
-      min-inline-size: 9rem;
-      max-block-size: min(22rem, 55dvh);
-      overflow: auto;
     }
   `],
   template: `
@@ -61,29 +40,13 @@ type Color = (typeof colors)[number];
         [style.background-color]="swatchColor(active().backgroundColor, 'background')">A</span>
     </button>
     <ng-template #palette>
-      <tui-data-list
-        [editorPortal]="editor()"
-        size="s"
+      <ngx-blocknote-taiga-color-palette
+        [editor]="editor()"
+        [active]="active()"
         (mousedown)="keepEditorFocus($event)"
         (keydown.escape)="close($event)"
-      >
-        @for (group of groups(); track group.key) {
-          <tui-opt-group [label]="dictionary()[group.title]" [attr.aria-label]="dictionary()[group.title]">
-            @for (color of colors; track color) {
-              <button tuiOption type="button" [attr.aria-selected]="active()[group.key] === color"
-                (click)="select(group.key, color)">
-                <span class="swatch" aria-hidden="true"
-                  [style.color]="group.channel === 'text' ? swatchColor(color, 'text') : null"
-                  [style.background-color]="group.channel === 'background' ? swatchColor(color, 'background') : null">A</span>
-                <span class="label">{{ dictionary().colors[color] }}</span>
-                @if (active()[group.key] === color) {
-                  <svg lucideCheck size="14" aria-hidden="true"></svg>
-                }
-              </button>
-            }
-          </tui-opt-group>
-        }
-      </tui-data-list>
+        (colorSelected)="select($event.style, $event.color)"
+      />
     </ng-template>
   `,
 })
@@ -94,9 +57,6 @@ export class FormattingColorPicker {
   readonly open = model(false);
   readonly colorSelected = output<{style: ColorStyle; color: Color}>();
   private readonly dropdown = viewChild.required('trigger', {read: TuiDropdownOpen});
-  protected readonly colors = colors;
-  protected readonly groups = computed(() => colorStyles.filter(({key}) => this.active()[key] !== undefined));
-  protected readonly dictionary = computed(() => this.editor().dictionary.color_picker);
   protected readonly swatchColor = themedEditorColor;
 
   close(event: Event): void {

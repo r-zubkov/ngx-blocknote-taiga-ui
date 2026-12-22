@@ -39,6 +39,7 @@ on replacement. Omit the projected component when supplying your own controls.
 | --- | --- |
 | Insert a block | Type `/` in an inline block or click the `+` beside a hovered block. Use arrows and Enter to choose an option. Escape dismisses the menu. |
 | Move or delete a block | Open the block menu beside the hovered block. Use the arrow keys and Enter or click an action. Delete applies to the selection when it includes the hovered block. Escape dismisses the menu. |
+| Change a block's colors | Open **Colors** in the block menu and choose a text or background color. **Auto** resets that color. The menu shows the current values and offers only groups supported by the block. |
 | Format selected text | Select text, then click a style or press `Alt+F10` to reach the toolbar by keyboard. |
 | Change block type | Open the first toolbar control and choose an available type. |
 | Align text | Select text and choose left, center, or right. Alignment applies to supported blocks or selected table cells. |

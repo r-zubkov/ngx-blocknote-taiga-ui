@@ -48,7 +48,8 @@ import {clipAnchor} from './clip-anchor';
 import {CreateLinkForm} from './create-link-form';
 import {EditorUiScope} from './editor-ui-scope';
 import {EditorPortal} from './editor-portal';
-import {FormattingColorPicker, type ColorStyle} from './formatting-color-picker';
+import {FormattingColorPicker} from './formatting-color-picker';
+import {type ColorStyle} from './color-palette';
 import {normalizeLinkUrl} from './link-url';
 
 const styles = [

@@ -1,76 +1,112 @@
 /*
- * Match Core's named marks inside the mounted editor. The palette properties
+ * Match BlockNote's named marks and block colors inside the mounted editor. The palette properties
  * are set directly on that DOM node. The fallback covers Angular linkers
  * that predate the `--global--` CSS variable opt-out.
  */
-.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="gray"] {
+.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="gray"],
+.ngx-blocknote-taiga-colors [data-text-color="gray"],
+.ngx-blocknote-taiga-colors .bn-block:has(> .bn-block-content[data-text-color="gray"]) {
   color: var(--global--ngx-blocknote-taiga-text-gray, var(--ngx-blocknote-taiga-text-gray));
 }
 
-.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="brown"] {
+.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="brown"],
+.ngx-blocknote-taiga-colors [data-text-color="brown"],
+.ngx-blocknote-taiga-colors .bn-block:has(> .bn-block-content[data-text-color="brown"]) {
   color: var(--global--ngx-blocknote-taiga-text-brown, var(--ngx-blocknote-taiga-text-brown));
 }
 
-.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="red"] {
+.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="red"],
+.ngx-blocknote-taiga-colors [data-text-color="red"],
+.ngx-blocknote-taiga-colors .bn-block:has(> .bn-block-content[data-text-color="red"]) {
   color: var(--global--ngx-blocknote-taiga-text-red, var(--ngx-blocknote-taiga-text-red));
 }
 
-.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="orange"] {
+.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="orange"],
+.ngx-blocknote-taiga-colors [data-text-color="orange"],
+.ngx-blocknote-taiga-colors .bn-block:has(> .bn-block-content[data-text-color="orange"]) {
   color: var(--global--ngx-blocknote-taiga-text-orange, var(--ngx-blocknote-taiga-text-orange));
 }
 
-.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="yellow"] {
+.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="yellow"],
+.ngx-blocknote-taiga-colors [data-text-color="yellow"],
+.ngx-blocknote-taiga-colors .bn-block:has(> .bn-block-content[data-text-color="yellow"]) {
   color: var(--global--ngx-blocknote-taiga-text-yellow, var(--ngx-blocknote-taiga-text-yellow));
 }
 
-.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="green"] {
+.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="green"],
+.ngx-blocknote-taiga-colors [data-text-color="green"],
+.ngx-blocknote-taiga-colors .bn-block:has(> .bn-block-content[data-text-color="green"]) {
   color: var(--global--ngx-blocknote-taiga-text-green, var(--ngx-blocknote-taiga-text-green));
 }
 
-.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="blue"] {
+.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="blue"],
+.ngx-blocknote-taiga-colors [data-text-color="blue"],
+.ngx-blocknote-taiga-colors .bn-block:has(> .bn-block-content[data-text-color="blue"]) {
   color: var(--global--ngx-blocknote-taiga-text-blue, var(--ngx-blocknote-taiga-text-blue));
 }
 
-.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="purple"] {
+.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="purple"],
+.ngx-blocknote-taiga-colors [data-text-color="purple"],
+.ngx-blocknote-taiga-colors .bn-block:has(> .bn-block-content[data-text-color="purple"]) {
   color: var(--global--ngx-blocknote-taiga-text-purple, var(--ngx-blocknote-taiga-text-purple));
 }
 
-.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="pink"] {
+.ngx-blocknote-taiga-colors [data-style-type="textColor"][data-value="pink"],
+.ngx-blocknote-taiga-colors [data-text-color="pink"],
+.ngx-blocknote-taiga-colors .bn-block:has(> .bn-block-content[data-text-color="pink"]) {
   color: var(--global--ngx-blocknote-taiga-text-pink, var(--ngx-blocknote-taiga-text-pink));
 }
 
-.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="gray"] {
+.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="gray"],
+.ngx-blocknote-taiga-colors [data-background-color="gray"],
+.ngx-blocknote-taiga-colors .bn-block:has(> .bn-block-content[data-background-color="gray"]) {
   background-color: var(--global--ngx-blocknote-taiga-background-gray, var(--ngx-blocknote-taiga-background-gray));
 }
 
-.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="brown"] {
+.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="brown"],
+.ngx-blocknote-taiga-colors [data-background-color="brown"],
+.ngx-blocknote-taiga-colors .bn-block:has(> .bn-block-content[data-background-color="brown"]) {
   background-color: var(--global--ngx-blocknote-taiga-background-brown, var(--ngx-blocknote-taiga-background-brown));
 }
 
-.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="red"] {
+.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="red"],
+.ngx-blocknote-taiga-colors [data-background-color="red"],
+.ngx-blocknote-taiga-colors .bn-block:has(> .bn-block-content[data-background-color="red"]) {
   background-color: var(--global--ngx-blocknote-taiga-background-red, var(--ngx-blocknote-taiga-background-red));
 }
 
-.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="orange"] {
+.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="orange"],
+.ngx-blocknote-taiga-colors [data-background-color="orange"],
+.ngx-blocknote-taiga-colors .bn-block:has(> .bn-block-content[data-background-color="orange"]) {
   background-color: var(--global--ngx-blocknote-taiga-background-orange, var(--ngx-blocknote-taiga-background-orange));
 }
 
-.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="yellow"] {
+.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="yellow"],
+.ngx-blocknote-taiga-colors [data-background-color="yellow"],
+.ngx-blocknote-taiga-colors .bn-block:has(> .bn-block-content[data-background-color="yellow"]) {
   background-color: var(--global--ngx-blocknote-taiga-background-yellow, var(--ngx-blocknote-taiga-background-yellow));
 }
 
-.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="green"] {
+.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="green"],
+.ngx-blocknote-taiga-colors [data-background-color="green"],
+.ngx-blocknote-taiga-colors .bn-block:has(> .bn-block-content[data-background-color="green"]) {
   background-color: var(--global--ngx-blocknote-taiga-background-green, var(--ngx-blocknote-taiga-background-green));
 }
 
-.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="blue"] {
+.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="blue"],
+.ngx-blocknote-taiga-colors [data-background-color="blue"],
+.ngx-blocknote-taiga-colors .bn-block:has(> .bn-block-content[data-background-color="blue"]) {
   background-color: var(--global--ngx-blocknote-taiga-background-blue, var(--ngx-blocknote-taiga-background-blue));
 }
 
-.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="purple"] {
+.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="purple"],
+.ngx-blocknote-taiga-colors [data-background-color="purple"],
+.ngx-blocknote-taiga-colors .bn-block:has(> .bn-block-content[data-background-color="purple"]) {
   background-color: var(--global--ngx-blocknote-taiga-background-purple, var(--ngx-blocknote-taiga-background-purple));
 }
 
-.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="pink"] {
+.ngx-blocknote-taiga-colors [data-style-type="backgroundColor"][data-value="pink"],
+.ngx-blocknote-taiga-colors [data-background-color="pink"],
+.ngx-blocknote-taiga-colors .bn-block:has(> .bn-block-content[data-background-color="pink"]) {
   background-color: var(--global--ngx-blocknote-taiga-background-pink, var(--ngx-blocknote-taiga-background-pink));
 }

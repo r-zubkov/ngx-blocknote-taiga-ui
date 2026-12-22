@@ -312,6 +312,8 @@ test('releases the action menu when its editor becomes read-only or is replaced'
   await first.getByText('First document').hover();
   await handle.click();
   await expect(menu).toBeVisible();
+  await page.getByRole('menuitem', { name: 'Colors' }).hover();
+  await expect(page.getByRole('menuitemradio', { name: 'Red' }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Make first editor read-only' }).evaluate((element) => element.click());
   await expect(menu).toHaveCount(0);
   await expect(handle).toHaveCount(0);
@@ -320,6 +322,8 @@ test('releases the action menu when its editor becomes read-only or is replaced'
   await first.getByText('First document').hover();
   await handle.click();
   await expect(menu).toBeVisible();
+  await page.getByRole('menuitem', { name: 'Colors' }).hover();
+  await expect(page.getByRole('menuitemradio', { name: 'Red' }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Replace first editor' }).evaluate((element) => element.click());
   await expect(menu).toHaveCount(0);
   await expect(first.getByText('Replacement document')).toBeVisible();
@@ -347,6 +351,8 @@ test('deletes the selected blocks by keyboard when the handle is in the selectio
   await handle.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('menu')).toBeVisible();
+  await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('menuitem', { name: 'Colors' })).toBeFocused();
   await page.keyboard.press('ArrowUp');
   await expect(page.getByRole('menuitem', { name: 'Delete' })).toBeFocused();
   await page.keyboard.press('Enter');
@@ -445,4 +451,74 @@ test('removes the drag preview when the editor is replaced during a drag', async
   await handle.click();
   await expect(page.getByRole('menu')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('colors the frozen block, exposes the current choices and resets them by keyboard', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open placement fixture' }).click();
+  const editor = page.locator('placement-fixture .bn-editor');
+  const first = editor.locator(block).nth(0);
+  const target = editor.locator(block).nth(1);
+  const content = target.locator('.bn-block-content');
+  const handle = page.getByRole('button', handleButton);
+  const colors = page.getByRole('menuitem', { name: 'Colors' });
+  const palette = page.getByRole('menu').filter({ has: page.getByRole('menuitemradio') });
+  const text = palette.getByRole('group', { name: 'Text' });
+  const background = palette.getByRole('group', { name: 'Background' });
+  const red = text.getByRole('menuitemradio', { name: 'Red' });
+  const auto = text.getByRole('menuitemradio').first();
+
+  await first.click({ position: { x: 16, y: 12 } });
+  await target.hover({ position: { x: 16, y: 12 } });
+  await handle.click();
+  await colors.hover();
+  await expect(red).toBeVisible();
+  await expect(auto).toHaveAttribute('aria-checked', 'true');
+  await expect(red.locator('.swatch')).toHaveCSS('color', 'rgb(153, 74, 55)');
+  await red.click();
+  await expect(palette).toBeHidden();
+  await expect(content).toHaveAttribute('data-text-color', 'red');
+  await expect(content).toHaveCSS('color', 'rgb(153, 74, 55)');
+  await expect(first.locator('[data-text-color]')).toHaveCount(0);
+  await expect(editor).toBeFocused();
+  expect(await caretBlock(editor)).toBe(await first.getAttribute('data-id'));
+
+  await target.hover({ position: { x: 16, y: 12 } });
+  await handle.press('Enter');
+  await colors.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(auto).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(text.getByRole('menuitemradio', { name: 'Gray' })).toBeFocused();
+  await expect(red).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Escape');
+  await expect(palette).toBeHidden();
+  await expect(colors).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(auto).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(content).not.toHaveAttribute('data-text-color', 'red');
+  await expect(palette).toHaveCount(0);
+  await expect(colors).toHaveCount(0);
+
+  await page.locator('tui-root').evaluate((element) => element.setAttribute('tuiTheme', 'dark'));
+  await target.hover({ position: { x: 16, y: 12 } });
+  await handle.click();
+  await colors.hover();
+  const blue = background.getByRole('menuitemradio', { name: 'Blue' });
+  await expect(blue.locator('.swatch')).toHaveCSS('background-color', 'rgb(0, 61, 91)');
+  await blue.click();
+  await expect(content).toHaveAttribute('data-background-color', 'blue');
+  await expect(content).toHaveCSS('background-color', 'rgb(0, 61, 91)');
+});
+
+test('omits block colors for a custom block without color properties', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open editor scope fixture' }).click();
+  await page.getByRole('button', { name: 'Mount custom block editor' }).click();
+  const region = page.getByRole('region', { name: 'Custom block editor' });
+  await region.getByText('Editable callout').hover();
+  await region.getByRole('button', handleButton).click();
+  await expect(page.getByRole('menuitem', { name: 'Delete' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Colors' })).toHaveCount(0);
 });

@@ -218,6 +218,12 @@ placeholder text.
   the BlockNote dictionary. Move up and Move down use English labels because
   the dictionary has no entries for those actions.
   [Block actions scenarios](../tests/browser/specs/block-side-menu.spec.ts)
+- **Block colors.** A sided Taiga dropdown shares its swatches and options
+  with the formatting toolbar palette. It groups menu radio items by block
+  property and scrolls the list when space is limited. The palette uses the
+  active Taiga color scheme for swatches and rendered block colors. Opening
+  with the inline-end arrow, Enter, or Space moves focus into the palette.
+  Escape or the inline-start arrow returns focus to Colors.
 - **Block dragging.** The Taiga grip is draggable while its dropdown is
   closed. The side menu forwards native drag events to BlockNote and ends the
   drag on the originating editor when read-only mode or disposal removes the

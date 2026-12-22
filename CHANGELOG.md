@@ -7,6 +7,8 @@
   `^22.0.0` and `@blocknote/core` `>=0.58.0 <0.59.0`. Inline colors follow
   the updated BlockNote palette in light and dark themes.
 - Expanded Taiga UI support to `^5.33.0`.
+- Added a Colors submenu to the block menu for applying or resetting the
+  target block's text and background colors.
 - Added a formatting toolbar palette for applying and resetting inline text
   and background colors. The palette and rendered styles follow the active
   Taiga theme.

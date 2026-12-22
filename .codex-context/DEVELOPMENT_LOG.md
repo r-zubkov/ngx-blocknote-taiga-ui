@@ -4,6 +4,22 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Block colors (task 17a)
+
+- Added a Colors submenu to the block handle. It applies and resets text and
+  background colors on the block that opened the menu. The shared palette
+  shows the active values and omits groups the target schema does not support.
+- Compared the default BlockNote Mantine v0.58.0 menu in Chromium. Checked
+  group and option order in both themes, pointer opening and application, and
+  keyboard opening and selection. Taiga closes the submenu on Escape and
+  focuses Colors. In the reference run Escape left the submenu open.
+- Built the production library and the browser fixture and passed Angular
+  no-emit compilation. All 49 Chromium scenarios passed against the
+  production fixture, including color reset, frozen targeting, schema
+  gating, and dismissal on editor replacement or read-only changes.
+  The fixture reported Core's existing CommonJS
+  optimization warning for `react-fast-compare`.
+
 ## Adapter 0.2.0 (2026-12-22)
 
 - Updated the workspace to adapter `0.2.0` and raised the library's adapter
