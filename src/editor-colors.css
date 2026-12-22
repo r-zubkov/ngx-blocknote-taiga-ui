@@ -1,3 +1,12 @@
+/* Core positions the guide; the UI supplies its border color. */
+.ngx-blocknote-taiga-colors
+  .bn-block-group
+  .bn-block:not(:has(.bn-toggle-wrapper))
+  .bn-block-group
+  .bn-block-outer:not([data-prev-depth-changed])::before {
+  border-inline-start: 1px solid var(--tui-text-tertiary);
+}
+
 /*
  * Match BlockNote's named marks and block colors inside the mounted editor. The palette properties
  * are set directly on that DOM node. The fallback covers Angular linkers

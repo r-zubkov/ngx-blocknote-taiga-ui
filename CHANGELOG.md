@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restored the indent guide for nested blocks in light and dark themes.
+
 - **Breaking change.** Requires `@r-zubkov/ngx-blocknote` `^0.2.0`.
   Adapter `0.2.0` is built with Angular `22.3.2` and declares Angular
   `^22.0.0` and `@blocknote/core` `>=0.58.0 <0.59.0`. Inline colors follow

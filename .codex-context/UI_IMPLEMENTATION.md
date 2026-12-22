@@ -314,6 +314,13 @@ that a schema without alignment omits those buttons.
 [Alignment](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/FormattingToolbar/DefaultButtons/TextAlignButton.tsx) ·
 [Nesting](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/FormattingToolbar/DefaultButtons/NestBlockButtons.tsx)
 
+Core positions the nested block's `::before` guide but leaves its border to
+the UI stylesheet. The default UI draws a 1px border at the inline start and
+excludes toggle wrappers as well as blocks transitioning between depths.
+Verify that the guide appears after nesting, clears after unnesting, and
+remains visible against colored blocks in both themes.
+[Default editor styles](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/editor/styles.css)
+
 ### Inline colors
 
 The toolbar places the color button after alignment and before nesting. Show

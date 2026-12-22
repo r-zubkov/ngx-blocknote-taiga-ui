@@ -224,6 +224,8 @@ placeholder text.
   active Taiga color scheme for swatches and rendered block colors. Opening
   with the inline-end arrow, Enter, or Space moves focus into the palette.
   Escape or the inline-start arrow returns focus to Colors.
+- **Indent guides.** The editor uses Core's existing guide geometry and
+  Taiga's `--tui-text-tertiary` token for the border in both themes.
 - **Block dragging.** The Taiga grip is draggable while its dropdown is
   closed. The side menu forwards native drag events to BlockNote and ends the
   drag on the originating editor when read-only mode or disposal removes the

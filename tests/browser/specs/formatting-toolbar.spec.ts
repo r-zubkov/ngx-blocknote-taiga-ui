@@ -281,8 +281,20 @@ test('nests and unnests the selected block from the formatting toolbar', async (
   const nest = toolbar.getByRole('button', { name: 'Nest block', exact: true });
   const unnest = toolbar.getByRole('button', { name: 'Unnest block' });
   const text = 'Placement paragraph 2 with editable text';
-  const nested = editor.locator('.bn-block-group .bn-block-group').getByText(text, { exact: true });
   const paragraph = editor.getByText(text, { exact: true });
+  const nested = editor.locator('.bn-block-group .bn-block-group').getByText(text, { exact: true });
+  const guide = () => paragraph.evaluate((element) => {
+    const outer = element.closest('.bn-block-outer')!;
+    const style = getComputedStyle(outer, '::before');
+    const theme = element.ownerDocument.createElement('span').style;
+    theme.color = getComputedStyle(outer).getPropertyValue('--tui-text-tertiary');
+    return {
+      width: style.borderInlineStartWidth,
+      color: style.borderInlineStartColor,
+      themeColor: theme.color,
+    };
+  });
+  await expect.poll(async () => (await guide()).width).toBe('0px');
   await paragraph.click();
   await editor.press('End');
   await editor.press('Shift+Home');
@@ -290,6 +302,11 @@ test('nests and unnests the selected block from the formatting toolbar', async (
   await expect(unnest).toBeDisabled();
   await nest.click();
   await expect(nested).toBeVisible();
+  for (const theme of ['light', 'dark']) {
+    await page.locator('tui-root').evaluate((element, value) => element.setAttribute('tuiTheme', value), theme);
+    await expect.poll(async () => (await guide()).width).toBe('1px');
+    await expect.poll(async () => (await guide()).color).toBe((await guide()).themeColor);
+  }
   await expect(editor).toBeFocused();
   await expect(unnest).toBeEnabled();
   await page.keyboard.press('Alt+F10');
@@ -299,6 +316,7 @@ test('nests and unnests the selected block from the formatting toolbar', async (
   await page.keyboard.press('Enter');
   await expect(nested).toHaveCount(0);
   await expect(paragraph).toBeVisible();
+  await expect.poll(async () => (await guide()).width).toBe('0px');
   await expect(editor).toBeFocused();
 });
 

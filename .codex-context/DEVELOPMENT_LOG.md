@@ -4,6 +4,17 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Nested block indent guides
+
+- Restored the 1px guide at the inline start of nested blocks using Core's
+  guide geometry and Taiga's tertiary text color.
+- Compared ordinary and colored paragraphs with the default BlockNote
+  Mantine v0.58.0 editor in both themes. Guide placement and width matched.
+  The guide color follows the Taiga theme.
+- Both production builds passed. All 49 Chromium scenarios passed against
+  the production fixture, including guide appearance after nesting and
+  removal after unnesting.
+
 ## Block colors (task 17a)
 
 - Added a Colors submenu to the block handle. It applies and resets text and
