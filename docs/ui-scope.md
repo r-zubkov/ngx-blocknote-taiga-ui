@@ -1,9 +1,11 @@
 # Editor UI scope
 
-Version `0.1.4` covers typing `/` or clicking the block's `+` to open a
-command menu, moving and deleting blocks from the block menu, dragging blocks
-to reorder them, formatting selected text, and editing links in a desktop
-Angular app. Additional surfaces follow in the order recorded in the
+Version `0.1.5` covers typing `/` or clicking the block's `+` to open a
+command menu, moving, deleting, and coloring blocks from the block menu, and
+dragging blocks to reorder them. The formatting toolbar supports inline
+styles and colors, block type changes, alignment, nesting, and link creation.
+The link toolbar supports editing existing links. Additional surfaces follow
+in the order recorded in the
 [development plan](https://github.com/r-zubkov/ngx-blocknote-taiga-ui/blob/main/.codex-context/DEVELOPMENT_PLAN.md).
 
 | Surface                       | User behavior                                                                                                                                                                     | BlockNote 0.58.0 contract and Taiga UI candidates                                                                                                                                                    |
@@ -30,7 +32,7 @@ editor to retain focus for query typing, so test the focus model early. Taiga
 button and list styling can also be used with an editor-controlled active option.
 [Taiga UI 5.35.0 DataList source](https://github.com/taiga-family/taiga-ui/blob/v5.35.0/projects/core/components/data-list/data-list.component.ts)
 
-## Slash commands in 0.1.3
+## Slash commands
 
 Use the core's localized, schema-aware commands and choose the initially offered
 items by their stable keys. Start with paragraph, headings, lists, and checklists

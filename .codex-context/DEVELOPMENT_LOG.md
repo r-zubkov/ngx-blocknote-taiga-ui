@@ -4,6 +4,32 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## 0.1.5 (2026-12-22)
+
+- Prepared `@r-zubkov/ngx-blocknote-taiga-ui` `0.1.5` with inline and
+  block colors, alignment, nesting controls, and restored indent guides.
+  The release requires adapter `^0.2.0` and supports Taiga UI `^5.33.0`.
+- Compared the production fixture with default BlockNote Mantine `0.58.0`
+  in Chromium. Checked toolbar order, paragraph and table-cell alignment,
+  selection and focus restoration, nesting and unnesting, inline color
+  application and reset, and block color selection. All 18 named inline
+  colors matched the reference in sRGB in both themes. The nested guide
+  matched the reference width and placement and uses the Taiga theme color.
+  Escape closes the block Colors submenu and returns focus to Colors in
+  Taiga. The Mantine submenu stayed open in the reference run.
+  In both editors, `/h1` at the start of a nonempty paragraph converted it
+  in place and left the caret ready for typing.
+- Passed the frozen workspace install, both production builds, Angular
+  no-emit compilation, Actionlint, and all 49 Chromium fixture scenarios.
+  Angular reported the existing CommonJS optimization warning for Core's
+  `react-fast-compare` dependency.
+- The release tarball passed the README Quick Start in Chromium, Firefox,
+  and WebKit with Angular and CDK `22.3.2` and Taiga UI `5.35.0`. npm
+  resolved adapter `0.2.0` and Core `0.58.0`. Firefox on Windows required
+  `MOZ_DISABLE_CONTENT_SANDBOX=1` after the default run crashed on tab
+  creation. The packed SSR consumer passed hydration and editing in Chromium
+  with the same package manifest, JavaScript entry point, and types.
+
 ## Nested block indent guides
 
 - Restored the 1px guide at the inline start of nested blocks using Core's

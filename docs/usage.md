@@ -15,7 +15,7 @@ the peer range declared by `@r-zubkov/ngx-blocknote`.
   read-only views. The Taiga controls dismiss when editing is disabled.
 - Listen to `(contentChange)`, `(selectionChange)`, and `(focusChange)`
   on `<ngx-blocknote>`. For event types, document persistence, and custom
-  Angular renderers, see the [adapter usage guide](https://github.com/r-zubkov/ngx-blocknote/blob/v0.1.9/docs/usage.md).
+  Angular renderers, see the [adapter usage guide](https://github.com/r-zubkov/ngx-blocknote/blob/v0.2.0/docs/usage.md).
 - Set the schema, dictionary, and extensions on the BlockNote editor. The
   controls use the editor dictionary and offer actions supported by its
   schema and enabled extensions. For example, disabling the suggestion menu

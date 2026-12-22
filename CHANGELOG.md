@@ -1,14 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.1.5 (2026-12-22)
 
-- Restored the indent guide for nested blocks in light and dark themes.
-
-- **Breaking change.** Requires `@r-zubkov/ngx-blocknote` `^0.2.0`.
-  Adapter `0.2.0` is built with Angular `22.3.2` and declares Angular
-  `^22.0.0` and `@blocknote/core` `>=0.58.0 <0.59.0`. Inline colors follow
-  the updated BlockNote palette in light and dark themes.
-- Expanded Taiga UI support to `^5.33.0`.
+- **Breaking change.** Requires `@r-zubkov/ngx-blocknote` `^0.2.0`,
+  which declares Angular `^22.0.0` and `@blocknote/core` `>=0.58.0 <0.59.0`.
+  Library `0.1.4` is the last release for the `0.1.x` adapter and
+  BlockNote Core `0.57.x`.
+- Lowered the minimum supported Taiga UI version to `5.33.0`.
 - Added a Colors submenu to the block menu for applying or resetting the
   target block's text and background colors.
 - Added a formatting toolbar palette for applying and resetting inline text
@@ -16,6 +14,7 @@
   Taiga theme.
 - Added left, center, and right alignment and block nesting controls to the
   formatting toolbar.
+- Restored the indent guide for nested blocks in light and dark themes.
 
 ## 0.1.4 (2026-12-18)
 
