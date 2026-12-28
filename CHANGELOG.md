@@ -1,14 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.1.6 (2026-12-28)
 
-- Fixed the arrow, empty toggle prompt and hover colors in toggle lists
-  and headings. They now follow the active Taiga theme.
-- Aligned the add button and drag handle with BlockNote's default side menu
-  for code blocks, headings 4–6, dividers, tables, files and media.
+- **Breaking change.** Requires `@r-zubkov/ngx-blocknote` `^0.3.0`.
+  Library `0.1.5` is the last release for the `0.2.x` adapter.
 - Added Quote, Code Block, and Divider to the `/` and `+` menus when the
   editor schema supports them. Code blocks use the editor's language settings.
-- Updated `@r-zubkov/ngx-blocknote` to `^0.3.0`.
+- Aligned the add button and drag handle with BlockNote's default side menu
+  for code blocks, headings 4–6, dividers, tables, files and media.
+- Fixed the arrow, empty toggle prompt and hover colors in toggle lists
+  and headings. They now follow the active Taiga theme.
 
 ## 0.1.5 (2026-12-22)
 

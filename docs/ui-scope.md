@@ -1,6 +1,6 @@
 # Editor UI scope
 
-Version `0.1.5` covers typing `/` or clicking the block's `+` to open a
+Version `0.1.6` covers typing `/` or clicking the block's `+` to open a
 command menu, moving, deleting, and coloring blocks from the block menu, and
 dragging blocks to reorder them. The formatting toolbar supports inline
 styles and colors, block type changes, alignment, nesting, and link creation.

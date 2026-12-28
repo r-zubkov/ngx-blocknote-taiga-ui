@@ -4,6 +4,24 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## 0.1.6 (2026-12-28)
+
+- Prepared `@r-zubkov/ngx-blocknote-taiga-ui` `0.1.6` for adapter `^0.3.0`.
+  The release adds Quote, Code Block, and Divider to both insertion menus
+  and updates side menu positioning and toggle colors.
+- Compared the candidate with BlockNote Mantine `0.58.0` in Chromium.
+  Keyboard and pointer insertion produced the same blocks, language choices
+  and caret placement. Both side menu buttons were centered 15 px below the
+  top of a multiline code block. Adding a child to an empty toggle restored
+  editor focus in both editors. Taiga supplies the toggle and hover colors.
+- Passed production builds, Angular no-emit compilation, Actionlint and
+  all 57 Chromium scenarios. The packed README Quick Start passed in Chromium,
+  Firefox and WebKit. Firefox on Windows used `MOZ_DISABLE_CONTENT_SANDBOX=1`.
+  The identical tarball passed SSR, hydration and editing in Chromium.
+  Both clean consumers resolved Angular and CDK `22.3.2`, Taiga UI `5.35.0`,
+  adapter `0.3.0` and Core `0.58.0`. Angular reported the existing CommonJS
+  warning for Core's `react-fast-compare` dependency.
+
 ## Toggle control colors (2026-12-28)
 
 - Mapped the four Core toggle properties to Taiga tokens. Compared toggle
