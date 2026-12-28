@@ -4,6 +4,15 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Editor integration guides (2026-12-28)
+
+- Added examples for menu configuration, editor events, and browser drafts.
+  Separated available controls from planned features in the UI scope.
+- Built four examples from the Markdown snippets with the README quick start.
+  Verified localized commands, schema restrictions, code languages, side menu
+  configuration, selection, focus, read-only mode, and draft restoration in
+  Chrome. The library build and npm pack dry run included all four guides.
+
 ## 0.1.6 (2026-12-28)
 
 - Prepared `@r-zubkov/ngx-blocknote-taiga-ui` `0.1.6` for adapter `^0.3.0`.

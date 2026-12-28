@@ -23,7 +23,7 @@
                 "input": "."
               },
               {
-                "glob": "{usage,ui-scope}.md",
+                "glob": "*.md",
                 "input": "docs",
                 "output": "docs"
               }

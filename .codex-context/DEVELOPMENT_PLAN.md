@@ -4,6 +4,18 @@ The [UI scope](../docs/ui-scope.md) defines the surfaces. The tasks below each
 have an observable completion condition. The development log records the
 results as tasks land.
 
+## API documentation
+
+When adding or changing a feature, check whether a consumer could miss a
+required setup step, a dependency between controls, or an application-owned
+callback. Explain those cases in [the usage guide](../docs/usage.md). For
+multi-step integrations, link to a focused example in `docs/` that shows how
+to verify the result. Skip walkthroughs for self-explanatory controls.
+
+For file uploads, use `docs/file-uploads.md` to demonstrate `uploadFile(file, blockId)`,
+server-side validation and storage, and the persistent URL returned to the editor.
+Save the updated document and verify that the attachment opens after reloading it.
+
 ## 1. Working integration
 
 | Task                                      | Depends on | Done when                                                                                                                                                                                                                                                           |
