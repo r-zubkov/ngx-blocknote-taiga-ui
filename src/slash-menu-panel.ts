@@ -10,11 +10,11 @@ import {
 } from '@angular/core';
 import {type BlockNoteEditor} from '@blocknote/core';
 import {type DefaultSuggestionItem} from '@blocknote/core/extensions';
-import {LucideDynamicIcon, type LucideIconData} from '@lucide/angular';
+import {LucideDynamicIcon} from '@lucide/angular';
 import {TuiCell} from '@taiga-ui/core/components/cell';
 import {TuiTitle} from '@taiga-ui/core/components/title';
 import {TuiAppearance} from '@taiga-ui/core/directives/appearance';
-import {blockTypeIcons} from './block-type-icons';
+import {slashMenuIcons} from './block-type-icons';
 
 @Component({
   selector: 'ngx-blocknote-taiga-slash-panel',
@@ -120,7 +120,7 @@ export class SlashMenuPanel {
   readonly menuId = input.required<string>();
   readonly activeItem = input<DefaultSuggestionItem>();
   readonly pick = output<DefaultSuggestionItem>();
-  protected readonly icons: Partial<Record<DefaultSuggestionItem['key'], LucideIconData>> = blockTypeIcons;
+  protected readonly icons = slashMenuIcons;
   protected readonly groups = computed(() => {
     const groups: {label: string | undefined; items: DefaultSuggestionItem[]}[] = [];
     for (const item of this.items()) {

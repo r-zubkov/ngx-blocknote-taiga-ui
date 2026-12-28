@@ -19,7 +19,7 @@ import {
 import {injectBlockNoteEditor, toBlockNoteSignal} from '@r-zubkov/ngx-blocknote';
 import {TuiDropdown} from '@taiga-ui/core/portals/dropdown';
 import {TUI_ANCHOR_SUPPORT} from '@taiga-ui/core/tokens';
-import {blockTypeIcons} from './block-type-icons';
+import {slashMenuIcons} from './block-type-icons';
 import {clipAnchor} from './clip-anchor';
 import {EditorUiScope} from './editor-ui-scope';
 import {SlashMenuPanel} from './slash-menu-panel';
@@ -121,7 +121,7 @@ export class SlashMenu {
         close();
       });
 
-      const commands = getDefaultSlashMenuItems(editor).filter(({key}) => key !== 'quote' && key in blockTypeIcons);
+      const commands = getDefaultSlashMenuItems(editor).filter(({key}) => key in slashMenuIcons);
       const state = toBlockNoteSignal(extension.store, {
         injector,
         selector: (value) => value?.show && value.triggerCharacter === trigger ? value : undefined,

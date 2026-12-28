@@ -105,6 +105,75 @@ test('filters schema-aware slash commands at the trigger and keeps focus in the 
   expect(errors).toEqual([]);
 });
 
+test('filters quote, code block, and divider by alias and shows their icons', async ({ page }) => {
+  await page.goto('/');
+  const editor = page.locator('.bn-editor');
+  const panel = page.locator('ngx-blocknote-taiga-slash-panel');
+  await editor.press('End');
+  await editor.press('Enter');
+  await page.keyboard.type('/');
+  for (const [alias, title, icon] of [
+    ['bq', 'Quote', 'quote'],
+    ['pre', 'Code Block', 'code'],
+    ['hr', 'Divider', 'minus'],
+  ]) {
+    await page.keyboard.type(alias);
+    await expect(panel.locator('.title')).toHaveText([title]);
+    await expect(panel.locator('svg.lucide-' + icon)).toBeVisible();
+    for (const _ of alias) {
+      await page.keyboard.press('Backspace');
+    }
+  }
+});
+
+test('inserts a quote and multiline code and updates the configured language', async ({ page }) => {
+  await page.goto('/');
+  const editor = page.locator('.bn-editor');
+  const panel = page.locator('ngx-blocknote-taiga-slash-panel');
+  await editor.press('End');
+  await editor.press('Enter');
+  await page.keyboard.type('/bq');
+  await expect(panel.getByRole('option', { name: 'Quote', selected: true })).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(editor).toBeFocused();
+  await page.keyboard.type('Excerpt');
+  await expect(editor.locator('blockquote')).toHaveText('Excerpt');
+
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('/pre');
+  await panel.getByRole('option', { name: 'Code Block' }).click();
+  await expect(editor).toBeFocused();
+  await page.keyboard.type('first');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('second');
+  const code = editor.locator('pre');
+  await expect(code).toHaveText('first\nsecond');
+  const language = editor.locator('select');
+  await expect(language.locator('option')).toHaveText(['JavaScript', 'TypeScript']);
+  await expect(language).toHaveValue('javascript');
+  await code.hover();
+  await expect(language).toHaveCSS('opacity', '0.5');
+  await language.selectOption('typescript');
+  await expect(page.getByLabel('Document markdown')).toContainText('```typescript');
+  await expect(code).toHaveText('first\nsecond');
+});
+
+test('moves the caret into a new paragraph after a final divider', async ({ page }) => {
+  await page.goto('/');
+  const editor = page.locator('.bn-editor');
+  await editor.press('End');
+  await editor.press('Enter');
+  await page.keyboard.type('/hr');
+  await expect(page.getByRole('option', { name: 'Divider', selected: true })).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(editor).toBeFocused();
+  await page.keyboard.type('After');
+  await expect(editor.locator('[data-content-type]')).toHaveText(['Editable document', '', 'After']);
+  await expect(editor.locator('hr')).toBeVisible();
+  await expect(editor.locator('p').last()).toHaveText('After');
+});
+
 test('preserves consecutive groups and leaves slashes in table cells as text', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Open placement fixture' }).click();
@@ -117,10 +186,10 @@ test('preserves consecutive groups and leaves slashes in table cells as text', a
   await expect(groups.nth(0)).toHaveAccessibleName('Headings');
   await expect(groups.nth(0).locator('.title')).toHaveText(['Heading 1', 'Heading 2', 'Heading 3']);
   await expect(groups.nth(1)).toHaveAccessibleName('Basic blocks');
-  await expect(groups.nth(1).locator('.title')).toHaveText(['Toggle List', 'Numbered List']);
+  await expect(groups.nth(1).locator('.title')).toHaveText(['Quote', 'Toggle List', 'Numbered List']);
   await expect(groups.nth(2)).toHaveAccessibleName('Headings');
   await expect(groups.nth(2).getByRole('option')).toHaveAccessibleName('Bullet List');
-  await expect(groups.nth(3).locator('.title')).toHaveText(['Check List', 'Paragraph']);
+  await expect(groups.nth(3).locator('.title')).toHaveText(['Check List', 'Paragraph', 'Code Block', 'Divider']);
 
   const cell = fixture.getByRole('cell', { name: 'Table cell' });
   await cell.click();

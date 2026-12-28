@@ -219,6 +219,25 @@ test('follows adjacent blocks, then inserts and executes in the intended paragra
   await expect(add).toHaveCount(0);
 });
 
+test('inserts a divider with + and continues in the existing next block', async ({ page }) => {
+  await page.goto('/');
+  const editor = page.locator('.bn-editor');
+  await editor.press('End');
+  await editor.press('Enter');
+  await page.keyboard.type('Next');
+  await editor.locator('p').first().hover();
+  await page.locator(button).click();
+  const menu = page.locator(panel);
+  for (const name of ['Quote', 'Code Block', 'Divider']) {
+    await expect(menu.getByRole('option', { name, exact: true })).toBeAttached();
+  }
+  await menu.getByRole('option', { name: 'Divider' }).click();
+  await expect(editor).toBeFocused();
+  await page.keyboard.type('!');
+  await expect(editor.locator('[data-content-type]')).toHaveText(['Editable document', '', 'Next!']);
+  await expect(editor.locator('hr')).toBeVisible();
+});
+
 test('cleans up the button for read-only mode and editor replacement', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Open editor scope fixture' }).click();

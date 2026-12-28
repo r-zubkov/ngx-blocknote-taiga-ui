@@ -176,10 +176,12 @@ placeholder text.
   assets. The editor uses individual `@lucide/angular` exports from the same
   icon set so consumers can install the package without configuring icon assets.
   The browser fixture checks rendered icons in both the editor and a Taiga dialog.
-  The current command filter excludes quote, code block, and divider. The
-  formatting toolbar already offers quote when the schema supports it.
-  [Task 07a](DEVELOPMENT_PLAN.md#quote-code-block-and-divider) tracks adding
-  all three commands to `/` and `+`.
+  The slash icon map extends the toolbar map with `code_block` and `divider`.
+  Both menus use the same schema-filtered Core commands. Quote text uses
+  `--tui-text-secondary` and the quote and divider rules use
+  `--tui-text-tertiary` through Core's scoped CSS variables. Core renders
+  the code block and its native language selector.
+  [Task 07a](DEVELOPMENT_PLAN.md#quote-code-block-and-divider)
   [Taiga icon documentation](https://taiga-ui.dev/components/icon/#bundled)
   [Lucide Angular documentation](https://lucide.dev/guide/angular)
   [Task 05a](DEVELOPMENT_PLAN.md#slash-menu-parity)

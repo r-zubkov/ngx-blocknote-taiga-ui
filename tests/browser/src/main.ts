@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { bootstrapApplication, provideCssVarNamespacing } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { BlockNoteEditor } from '@blocknote/core';
+import { BlockNoteEditor, BlockNoteSchema, createCodeBlockSpec, defaultBlockSpecs } from '@blocknote/core';
 import { NgxBlockNoteComponent } from '@r-zubkov/ngx-blocknote';
 import { NgxBlockNoteTaigaUi } from '@r-zubkov/ngx-blocknote-taiga-ui';
 import { provideTaiga, TuiDialog, TuiRoot } from '@taiga-ui/core';
@@ -58,6 +58,18 @@ class IntegrationApp {
     afterNextRender(() => {
       this.editor.set(
         BlockNoteEditor.create({
+          schema: BlockNoteSchema.create({
+            blockSpecs: {
+              ...defaultBlockSpecs,
+              codeBlock: createCodeBlockSpec({
+                defaultLanguage: 'javascript',
+                supportedLanguages: {
+                  javascript: { name: 'JavaScript' },
+                  typescript: { name: 'TypeScript' },
+                },
+              }),
+            },
+          }),
           initialContent: [{ type: 'paragraph', content: 'Editable document' }],
         }),
       );

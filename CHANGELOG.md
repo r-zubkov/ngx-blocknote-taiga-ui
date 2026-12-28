@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added Quote, Code Block, and Divider to the `/` and `+` menus when the
+  editor schema supports them. Code blocks use the editor's language settings.
 - Updated `@r-zubkov/ngx-blocknote` to `^0.3.0`.
 
 ## 0.1.5 (2026-12-22)

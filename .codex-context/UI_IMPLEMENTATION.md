@@ -144,6 +144,11 @@ offers `quote`. Reuse the slash callbacks for insertion and caret placement.
 Check that typing continues inside a new quote or code block. After inserting
 a divider, check that the caret moves to the next editable block, including
 when Core appends a paragraph at the end of the document.
+With `createCodeBlockSpec()`, Core renders a native language selector when
+the editor supplies more than one supported language. Check that the selector
+appears on hover or focus and that changing it updates the block's `language`
+property while preserving the code.
+[Code block renderer](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/core/src/blocks/Code/helpers/render/createCodeBlock.ts) ·
 [Default slash commands](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/core/src/extensions/SuggestionMenu/getDefaultSlashMenuItems.ts) ·
 [Default block type selector](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/FormattingToolbar/DefaultSelects/BlockTypeSelect.tsx)
 

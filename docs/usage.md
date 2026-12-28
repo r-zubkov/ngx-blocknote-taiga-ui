@@ -38,6 +38,8 @@ on replacement. Omit the projected component when supplying your own controls.
 | Action | Interaction |
 | --- | --- |
 | Insert a block | Type `/` in an inline block or click the `+` beside a hovered block. Use arrows and Enter to choose an option. Escape dismisses the menu. |
+| Insert a quote, code block, or divider | In English, search for `bq`, `pre`, or `hr` in either menu. A divider moves the caret to the next editable block and adds a paragraph if needed. |
+| Change the code language | Configure multiple `supportedLanguages` with `createCodeBlockSpec()` from `@blocknote/core`. Hover over the code block or focus the language selector to choose a language. |
 | Move or delete a block | Open the block menu beside the hovered block. Use the arrow keys and Enter or click an action. Delete applies to the selection when it includes the hovered block. Escape dismisses the menu. |
 | Change a block's colors | Open **Colors** in the block menu and choose a text or background color. **Auto** resets that color. The menu shows the current values and offers only groups supported by the block. |
 | Format selected text | Select text, then click a style or press `Alt+F10` to reach the toolbar by keyboard. |

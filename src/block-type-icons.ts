@@ -1,5 +1,7 @@
 import {type DefaultBlockTypeItem} from '@blocknote/core';
+import {type DefaultSuggestionItem} from '@blocknote/core/extensions';
 import {
+  LucideCode,
   LucideHeading1,
   LucideHeading2,
   LucideHeading3,
@@ -11,6 +13,7 @@ import {
   LucideListCollapse,
   LucideListOrdered,
   LucideListTree,
+  LucideMinus,
   LucidePilcrow,
   LucideQuote,
   type LucideIconData,
@@ -32,4 +35,10 @@ export const blockTypeIcons: Record<DefaultBlockTypeItem['key'], LucideIconData>
   toggle_heading_2: LucideListCollapse.icon,
   toggle_heading_3: LucideListCollapse.icon,
   quote: LucideQuote.icon,
+};
+
+export const slashMenuIcons: Partial<Record<DefaultSuggestionItem['key'], LucideIconData>> = {
+  ...blockTypeIcons,
+  code_block: LucideCode.icon,
+  divider: LucideMinus.icon,
 };

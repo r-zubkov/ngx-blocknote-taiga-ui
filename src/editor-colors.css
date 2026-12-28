@@ -1,3 +1,10 @@
+/* Core uses these variables for the quote text and the two rules. */
+.ngx-blocknote-taiga-colors {
+  --bn-quote-color: var(--tui-text-secondary);
+  --bn-quote-border-color: var(--tui-text-tertiary);
+  --bn-divider-border-color: var(--tui-text-tertiary);
+}
+
 /* Core positions the guide; the UI supplies its border color. */
 .ngx-blocknote-taiga-colors
   .bn-block-group

@@ -336,6 +336,18 @@ test('aligns the selected table cell and restores the cursor to the table', asyn
   await expect.poll(() => cell.evaluate((element) => element.contains(getSelection()?.anchorNode ?? null))).toBe(true);
 });
 
+test('converts the selected paragraph to a quote and preserves the selection', async ({ page }) => {
+  await page.goto('/');
+  const editor = page.locator('.bn-editor');
+  await editor.press('End');
+  await editor.press('Control+Shift+ArrowLeft');
+  await page.getByRole('toolbar').getByRole('button', { name: 'Paragraph' }).click();
+  await page.getByRole('option', { name: 'Quote', exact: true }).click();
+  await expect(editor.locator('blockquote')).toHaveText('Editable document');
+  await expect(editor).toBeFocused();
+  await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe('document');
+});
+
 test('changes block types by pointer and keyboard and preserves the selected text', async ({ page }) => {
   await page.goto('/');
   const editor = page.locator('.bn-editor');

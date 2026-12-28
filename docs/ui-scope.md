@@ -35,8 +35,8 @@ button and list styling can also be used with an editor-controlled active option
 ## Slash commands
 
 Use the core's localized, schema-aware commands and choose the initially offered
-items by their stable keys. Start with paragraph, headings, lists, and checklists
-when the schema supports them. Enable media and emoji commands when their
+items by their stable keys. Offer paragraphs, headings, quotes, lists, checklists,
+code blocks, and dividers when the schema supports them. Enable media and emoji commands when their
 companion UI works end to end. Table insertion can be verified independently
 from table handles and added when its supported editing behavior is documented.
 [Default slash commands](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/core/src/extensions/SuggestionMenu/getDefaultSlashMenuItems.ts)

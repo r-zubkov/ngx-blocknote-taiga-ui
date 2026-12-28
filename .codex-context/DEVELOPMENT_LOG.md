@@ -4,6 +4,24 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Quote, code block, and divider (2026-12-28)
+
+- Added the three schema-aware commands to `/` and `+`. The menus reuse
+  Core's localized items, aliases, and insertion callbacks.
+- Compared both themes in Chromium with default BlockNote Mantine `0.58.0`.
+  Checked Russian labels, keyboard and pointer insertion, quote conversion
+  with selected text, multiline code, and the JavaScript and TypeScript
+  selector. Typing after a divider continued at the end of the next editable
+  block or in a new paragraph at the end of the document.
+  The quote rule, divider thickness, and code block styling matched.
+  Taiga supplies the muted quote text and rule colors.
+- Passed both production builds, Angular no-emit compilation, and all 54
+  Chromium scenarios, including the paragraph-only schema.
+- The packed README Quick Start passed in Chromium, Firefox, and WebKit
+  with adapter `0.3.0` and Core `0.58.0`. The Windows Firefox run used
+  `MOZ_DISABLE_CONTENT_SANDBOX=1`. Chromium also verified all three commands
+  in the packed app in both themes with the default code block configuration.
+
 ## Adapter 0.3.0 (2026-12-28)
 
 - Updated the adapter peer range to `^0.3.0`. The workspace and both clean
