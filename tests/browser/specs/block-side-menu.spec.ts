@@ -18,6 +18,47 @@ async function expectRenderedIcon(control: Locator, name: string) {
   await expect(icon.locator('path, line, polyline, circle').first()).toBeAttached();
 }
 
+async function expectMenuCenter(scope: Locator, target: Locator, distanceFromTop: number) {
+  await target.scrollIntoViewIfNeeded();
+  await target.hover({ position: { x: 16, y: 10 } });
+  const top = (await target.boundingBox())!.y;
+  for (const control of [scope.locator(button), scope.getByRole('button', handleButton)]) {
+    await expect(control).toBeVisible();
+    await expect.poll(async () => {
+      const bounds = (await control.boundingBox())!;
+      return bounds.y + bounds.height / 2 - top;
+    }).toBeCloseTo(distanceFromTop, 0);
+  }
+}
+
+test('positions both buttons for tables, small headings, dividers and files', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open placement fixture' }).click();
+  const fixture = page.locator('placement-fixture');
+  const byId = (id: string) => fixture.locator(`${block}[data-id="${id}"]`);
+  await expectMenuCenter(fixture, byId('table'), 30);
+  await expectMenuCenter(fixture, byId('heading-4'), 15);
+  await expectMenuCenter(fixture, byId('divider'), 15);
+  await expectMenuCenter(fixture, byId('empty-file'), 27);
+  await expectMenuCenter(fixture, byId('file'), 19);
+});
+
+test('anchors both buttons to the top of a multiline code block', async ({ page }) => {
+  await page.goto('/');
+  const editor = page.locator('.bn-editor');
+  await editor.press('End');
+  await editor.press('Enter');
+  await page.keyboard.type('/pre');
+  await page.locator(panel).getByRole('option', { name: 'Code Block' }).click();
+  await page.keyboard.type('first');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('second');
+  const code = editor.locator('pre');
+  await expect(code).toHaveText('first\nsecond');
+  const codeBlock = editor.locator(block).filter({ has: page.locator('pre') });
+  await expectMenuCenter(page.locator('ngx-blocknote'), codeBlock, 15);
+});
+
 test('places Add block before the handle on the first line of a wrapped heading', async ({ page }) => {
   await page.setViewportSize({ width: 420, height: 640 });
   await page.goto('/');

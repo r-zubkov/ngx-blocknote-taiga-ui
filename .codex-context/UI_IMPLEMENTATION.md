@@ -212,8 +212,14 @@ to find the current block element. The side-menu store provides the fallback
 rectangle while the element is unavailable.
 Position the trailing edge of the menu next to the block. When a document
 change occurs under the pointer, BlockNote probes just past that edge to
-resolve the target again. Align both buttons to the first line of text, including
-headings with top padding and blocks that wrap across several lines.
+resolve the target again. The default controller positions a 30 px menu from
+the top of the block container. The vertical offsets for headings 1, 2 and 3
+are 39, 27 and 18.5 px. Tables and audio with a URL use 15 px. File blocks
+with a URL use 4 px. A block with `implementation.meta.fileBlockAccept` and
+no URL uses 12 px. Other blocks use zero, including headings 4–6, dividers
+and code blocks with a padded `pre` element.
+Compare button centers when the UI library uses a different button size.
+Check the position again when the hovered block changes type or gains a URL.
 [Side-menu extension](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/core/src/extensions/SideMenu/SideMenu.ts) ·
 [Side-menu controller](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/SideMenu/SideMenuController.tsx) ·
 [Block anchor](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/Popovers/BlockPopover.tsx)

@@ -117,7 +117,11 @@ export class PlacementFixture {
               type: 'paragraph' as const,
               content: `Placement paragraph ${index + 1} with editable text`,
             })),
-            { type: 'table', content: { type: 'tableContent', rows: [{ cells: ['Table cell'] }] } },
+            { id: 'table', type: 'table', content: { type: 'tableContent', rows: [{ cells: ['Table cell'] }] } },
+            { id: 'heading-4', type: 'heading', props: { level: 4 }, content: 'Small heading' },
+            { id: 'divider', type: 'divider' },
+            { id: 'empty-file', type: 'file' },
+            { id: 'file', type: 'file', props: { name: 'Notes', url: '/notes.txt' } },
           ],
         }),
       );

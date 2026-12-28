@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Aligned the add button and drag handle with BlockNote's default side menu
+  for code blocks, headings 4–6, dividers, tables, files and media.
 - Added Quote, Code Block, and Divider to the `/` and `+` menus when the
   editor schema supports them. Code blocks use the editor's language settings.
 - Updated `@r-zubkov/ngx-blocknote` to `^0.3.0`.

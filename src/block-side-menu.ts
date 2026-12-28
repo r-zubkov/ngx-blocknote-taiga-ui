@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  type Block,
   type BlockInfo,
   type BlockNoteEditor,
   blockHasType,
@@ -29,6 +30,9 @@ import {EditorUiScope} from './editor-ui-scope';
 import {EditorPortal} from './editor-portal';
 
 type BlockAction = 'up' | 'down' | 'delete';
+
+// SideMenuController positions a 30 px menu by its top edge. Taiga centers its buttons.
+const referenceMenuHeight = 30;
 
 @Component({
   selector: 'ngx-blocknote-taiga-block-side-menu',
@@ -164,10 +168,19 @@ export class BlockSideMenu {
       ? opened
       : undefined;
   });
-  protected readonly blockColors = computed(() => {
+  protected readonly target = computed(() => {
+    const editor = this.activeEditor();
+    const state = this.scope.injectorFor(editor) && this.readState()?.();
+    return state?.show && editor.isEditable ? state : undefined;
+  });
+  private readonly hoveredBlock = computed(() => {
+    const target = this.target();
     this.documentVersion();
+    return target && this.activeEditor().getBlock(target.blockId);
+  });
+  protected readonly blockColors = computed(() => {
     const target = this.actionTarget();
-    const block = target?.editor.getBlock(target.id);
+    const block = this.hoveredBlock();
     if (!target || !block) {
       return undefined;
     }
@@ -182,16 +195,9 @@ export class BlockSideMenu {
   });
   protected readonly canAdd = computed(() => {
     const editor = this.activeEditor();
-    this.documentVersion();
-    const target = this.target();
-    const block = target && editor.getBlock(target.blockId);
+    const block = this.hoveredBlock();
     return !!block && !!editor.getExtension(SuggestionMenu) &&
       (this.canReuse(block) || editor.schema.blockSchema.paragraph?.content === 'inline');
-  });
-  protected readonly target = computed(() => {
-    const editor = this.activeEditor();
-    const state = this.scope.injectorFor(editor) && this.readState()?.();
-    return state?.show && editor.isEditable ? state : undefined;
   });
   protected readonly anchor = signal<{x: number; y: number} | undefined>(undefined, {
     equal: (a, b) => a?.x === b?.x && a?.y === b?.y,
@@ -220,21 +226,26 @@ export class BlockSideMenu {
           return;
         }
 
-        const id = target.blockId;
+        const block = this.hoveredBlock();
+        const alignment = block ? getMenuAlignment(editor, block) : 0;
+        const offset = alignment === 'firstLine' ? 0 : alignment;
         const view = editor.prosemirrorView;
-        const node = getNodeById(id, view.state.doc);
-        const block = node && getBlockElementForNode(view, node.posBeforeNode, id);
-        const inline = node && block
-          ? getBlockInlineElement(view, block, getBlockInfoFromNode(node.node, node.posBeforeNode))
+        const node = getNodeById(target.blockId, view.state.doc);
+        const element = node && getBlockElementForNode(view, node.posBeforeNode, target.blockId);
+        const inline = alignment === 'firstLine' && node && element
+          ? getBlockInlineElement(view, element, getBlockInfoFromNode(node.node, node.posBeforeNode))
           : undefined;
         const updateAnchor = () => {
-          const rect = block?.getBoundingClientRect() ?? target.referencePos;
-          this.anchor.set(getSideMenuAnchor(rect, inline, win));
+          const rect = element?.getBoundingClientRect() ?? target.referencePos;
+          const y = inline
+            ? getFirstLineCenter(inline, win)
+            : rect.top + referenceMenuHeight / 2 + offset;
+          this.anchor.set({x: rect.left, y});
         };
 
         updateAnchor();
         const observer = new ResizeObserver(updateAnchor);
-        observer.observe(block ?? root);
+        observer.observe(element ?? root);
         if (inline) {
           observer.observe(inline);
         }
@@ -446,12 +457,32 @@ export class BlockSideMenu {
   }
 }
 
+// Match BlockNote 0.58.0's getBlockOffset, measuring editable lines where typography can vary.
+function getMenuAlignment(editor: BlockNoteEditor, block: Block): number | 'firstLine' {
+  const {type, props} = block;
+  const meta = editor.schema.blockSpecs[type]?.implementation.meta;
+  if (meta?.fileBlockAccept && !('url' in props && props.url)) {
+    return 12;
+  }
+  if (type === 'audio' || type === 'table') {
+    return 15;
+  }
+  if (type === 'file') {
+    return 4;
+  }
+  if (type === 'codeBlock' || (type === 'heading' && props.level >= 4)) {
+    return 0;
+  }
+  return Array.isArray(block.content) ? 'firstLine' : 0;
+}
+
 function getBlockInlineElement(
   view: BlockNoteEditor['prosemirrorView'],
   block: Element,
   info: BlockInfo,
 ): Element | undefined {
-  if (!info.hasContent || (info.contentKind !== 'inline' && info.contentKind !== 'plain') ||
+  if (!info.hasContent ||
+      (info.contentKind !== 'inline' && info.contentKind !== 'plain') ||
       !info.content.node.inlineContent) {
     return undefined;
   }
@@ -466,24 +497,15 @@ function getBlockInlineElement(
   return node as Element;
 }
 
-function getSideMenuAnchor(
-  block: DOMRectReadOnly,
-  inline: Element | undefined,
-  win: Window,
-): {x: number; y: number} {
-  const x = block.left;
-  if (!inline) {
-    return {x, y: block.top + Math.min(block.height, 30) / 2};
-  }
-
+function getFirstLineCenter(inline: Element, win: Window): number {
   const rect = inline.getBoundingClientRect();
   const lineHeight = parseFloat(win.getComputedStyle(inline).lineHeight);
   if (Number.isFinite(lineHeight)) {
-    return {x, y: rect.top + lineHeight / 2};
+    return rect.top + lineHeight / 2;
   }
 
   const range = inline.ownerDocument.createRange();
   range.selectNodeContents(inline);
   const firstLine = range.getClientRects()[0] ?? rect;
-  return {x, y: firstLine.top + firstLine.height / 2};
+  return firstLine.top + firstLine.height / 2;
 }

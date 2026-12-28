@@ -194,8 +194,11 @@ placeholder text.
   The menu resolves the start of the block's own text with
   `getBlockInfoFromNode()` and maps it to the editable element using
   ProseMirror's `domAtPos()`. A local helper measures the first-line anchor
-  from that element and falls back to the top of the block. CSS aligns
-  the menu to the anchor using its own size. BlockNote's stored rectangle
+  from that element for ordinary text, headings 1–3 and custom editable slots.
+  Headings 4–6, code, dividers, tables and file blocks use the controller's
+  offsets from the block top. The offset updates on document changes, including
+  when a file gains a URL. CSS centers the 24 px Taiga buttons on the same
+  point as the 30 px reference menu. BlockNote's stored rectangle
   supplies the fallback if the block element is unavailable. A
   `ResizeObserver` refreshes the anchor when the block or inline content
   changes size. The fixed placement

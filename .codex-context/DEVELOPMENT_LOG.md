@@ -4,8 +4,16 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
-## Quote, code block, and divider (2026-12-28)
+## Side menu positioning (2026-12-28)
 
+- Shared the hovered block across positioning, add and color controls.
+  Corrected the menu position for code, headings 4–6, dividers, tables,
+  files and media. Both button centers matched Mantine 0.58.0 within half
+  a pixel across 24 block variants in Chrome.
+- Verified URL and heading changes under the pointer. All 56 browser
+  scenarios and Angular no-emit compilation passed.
+
+## Quote, code block, and divider (2026-12-28)
 - Added the three schema-aware commands to `/` and `+`. The menus reuse
   Core's localized items, aliases, and insertion callbacks.
 - Compared both themes in Chromium with default BlockNote Mantine `0.58.0`.
