@@ -1,5 +1,27 @@
 # Maintenance
 
+## Changelog and release notes
+
+Apply these rules to each item in changelogs, release notes, and PR descriptions.
+Review the final text even when it comes from a template or an earlier release.
+
+- For a dependency version increase, including a peer range update, write
+  “Bumped the `@r-zubkov/ngx-blocknote` version to `0.3.0`.”
+  Substitute the package name and version without a range operator.
+  Never name a previous library version as the last compatible release.
+- Never infer incompatibility from a dependency's major version, a narrower
+  peer range, an npm conflict with old versions, or an upstream release label.
+  Updating dependency versions or regenerating a lockfile does not count as
+  changing application configuration.
+- Omit **Breaking change** by default. Use it only when a previously supported
+  use of this library's public API, configuration, or documented behavior
+  requires changes to consumer code or settings after installing the required
+  dependencies. Verify the specific incompatibility by comparing the public
+  contracts or reproducing the failure in a consumer. If unverified, omit it.
+- Label only the affected item. Name the call, setting, or workflow that
+  stopped working and explain how to migrate or state that no replacement
+  exists. Keep any dependency requirement in a separate, unlabelled entry.
+
 ## Dependency support policy
 
 Publish one library release for all supported Angular versions. The target
@@ -20,8 +42,8 @@ dependency resolution, the application build, and the README browser quick
 start. Keep the existing minimum when both checks pass. If the updated
 integration requires a newer API, asset, or upstream fix, find the earliest
 version that works without version-specific compatibility code. Verify it and
-the latest stable version before raising the minimum. Treat the increase as a
-breaking change and name the last compatible library release in the changelog.
+the latest stable version before raising the minimum. Record the increase
+using the [changelog rules](#changelog-and-release-notes).
 
 For a requested update to a new Angular major, check the adapter, Taiga UI,
 and their peer dependencies first. Verify both major lines before extending
@@ -79,9 +101,8 @@ Use this checklist for requested Taiga UI updates.
 3. When updating the development version, keep the declared minimum if the
    packed library still passes the minimum consumer check. If the latest
    release regresses, compare it with the last passing version and defer the
-   upgrade until the regression is resolved. Treat an increase in the minimum
-   as a breaking change. Update the peer range, README, and changelog together
-   and name the last compatible library release.
+   upgrade until the regression is resolved. When raising the minimum, update
+   the peer range, README, and changelog together.
 
 ## Dependency updates
 
@@ -117,7 +138,8 @@ latest stable release.
 3. Before changing the advertised ranges, verify the release candidate with
    the applicable [support checks](#dependency-support-policy). Update the
    dependency ranges in the existing README compatibility row for the package
-   version in `package.json`. Record the changes in the changelog.
+   version in `package.json`. Describe consumer-facing changes using the
+   [changelog rules](#changelog-and-release-notes).
 4. Before completing any dependency update, check and update all applicable
    version references in `dependencies`, `devDependencies`, `peerDependencies`,
    fixture manifests, the lockfile, the README, and the release workflow.
@@ -137,7 +159,9 @@ publishing workflow.
 
 1. Update the manifest, README install example and compatibility table as
    needed. Add a `## X.Y.Z (YYYY-MM-DD)` heading and release notes to the
-   changelog.
+   changelog. Check every entry in the candidate section against the
+   [changelog rules](#changelog-and-release-notes), including entries written
+   before release preparation.
 2. Review each new or changed editor surface against the
    [UI implementation reference](UI_IMPLEMENTATION.md) and the
    [Taiga implementation notes](ARCHITECTURE.md#taiga-ui-implementation-notes).

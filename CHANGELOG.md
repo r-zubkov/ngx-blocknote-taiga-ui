@@ -2,8 +2,7 @@
 
 ## 0.1.6 (2026-12-28)
 
-- **Breaking change.** Requires `@r-zubkov/ngx-blocknote` `^0.3.0`.
-  Library `0.1.5` is the last release for the `0.2.x` adapter.
+- Bumped the `@r-zubkov/ngx-blocknote` version to `0.3.0`.
 - Added Quote, Code Block, and Divider to the `/` and `+` menus when the
   editor schema supports them. Code blocks use the editor's language settings.
 - Aligned the add button and drag handle with BlockNote's default side menu
@@ -13,10 +12,7 @@
 
 ## 0.1.5 (2026-12-22)
 
-- **Breaking change.** Requires `@r-zubkov/ngx-blocknote` `^0.2.0`,
-  which declares Angular `^22.0.0` and `@blocknote/core` `>=0.58.0 <0.59.0`.
-  Library `0.1.4` is the last release for the `0.1.x` adapter and
-  BlockNote Core `0.57.x`.
+- Bumped the `@r-zubkov/ngx-blocknote` version to `0.2.0`.
 - Lowered the minimum supported Taiga UI version to `5.33.0`.
 - Added a Colors submenu to the block menu for applying or resetting the
   target block's text and background colors.
@@ -34,7 +30,7 @@
 
 ## 0.1.3 (2026-12-16)
 
-- Raised the minimum supported `@r-zubkov/ngx-blocknote` version to `0.1.10`.
+- Bumped the `@r-zubkov/ngx-blocknote` version to `0.1.10`.
 
 ## 0.1.2 (2026-12-16)
 
