@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Updated `@r-zubkov/ngx-blocknote` to `^0.3.0`.
+
 ## 0.1.5 (2026-12-22)
 
 - **Breaking change.** Requires `@r-zubkov/ngx-blocknote` `^0.2.0`,
