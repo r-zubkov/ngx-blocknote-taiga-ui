@@ -138,6 +138,15 @@ collapsed caret at the start and the command supplies no replacement content.
 [Default commands and filtering](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/core/src/extensions/SuggestionMenu/getDefaultSlashMenuItems.ts) ·
 [Selection wrapper](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/SuggestionMenu/SuggestionMenuWrapper.tsx)
 
+**Toggle lists and headings.** Core renders the disclosure button and shows
+the localized add button only in an open, empty, editable toggle. The default
+theme supplies primary and secondary text colors, a shared hover background
+and a small radius through the four `--bn-toggle-*` properties. Switch themes
+with the toggle open and hover each control. Check that clicking the empty
+toggle prompt creates a child, focuses the editor and places the caret there.
+[Toggle frame](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/core/src/blocks/ToggleWrapper/createToggleFrame.ts) ·
+[Default theme](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/editor/theme.css)
+
 **Quote, code block, and divider.** In 0.58.0, Core exposes these slash commands
 as `quote`, `code_block`, and `divider`. The default block type selector also
 offers `quote`. Reuse the slash callbacks for insertion and caret placement.

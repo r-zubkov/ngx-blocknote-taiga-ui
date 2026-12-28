@@ -126,6 +126,52 @@ test('filters quote, code block, and divider by alias and shows their icons', as
   }
 });
 
+test('themes the open toggle controls and keeps the editor focused when adding a child', async ({ page }) => {
+  await page.goto('/');
+  const editor = page.locator('.bn-editor');
+  await editor.press('End');
+  await editor.press('Enter');
+  await page.keyboard.type('/toggle');
+  await page.getByRole('option', { name: 'Toggle List' }).click();
+  await page.keyboard.type('Parent');
+  const toggle = editor.getByRole('button', { name: 'Expand or collapse' });
+  const add = editor.getByRole('button', { name: 'Empty toggle. Click to add a block.' });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(add).toBeVisible();
+
+  const root = page.locator('tui-root');
+  for (const theme of ['dark', 'light']) {
+    await root.evaluate((el, value) => el.setAttribute('tuiTheme', value), theme);
+    const colors = await editor.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const sample = el.ownerDocument.createElement('span').style;
+      const color = (token: string) => {
+        sample.color = style.getPropertyValue(token);
+        return sample.color;
+      };
+      return {
+        arrow: color('--tui-text-primary'),
+        hint: color('--tui-text-secondary'),
+        hover: color('--tui-background-neutral-1-hover'),
+      };
+    });
+    await expect(toggle).toHaveCSS('color', colors.arrow);
+    await expect(add).toHaveCSS('color', colors.hint);
+    await toggle.hover();
+    await expect(toggle).toHaveCSS('background-color', colors.hover);
+    await add.hover();
+    await expect(add).toHaveCSS('background-color', colors.hover);
+    await expect(toggle).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  }
+
+  await add.click();
+  await expect(editor).toBeFocused();
+  await expect(add).toHaveCount(0);
+  await page.keyboard.type('Child');
+  await expect(editor.locator('.bn-toggle-slot .bn-block-group')).toHaveText('Child');
+});
+
 test('inserts a quote and multiline code and updates the configured language', async ({ page }) => {
   await page.goto('/');
   const editor = page.locator('.bn-editor');

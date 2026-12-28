@@ -4,6 +4,13 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Toggle control colors (2026-12-28)
+
+- Mapped the four Core toggle properties to Taiga tokens. Compared toggle
+  lists and headings in both themes against the BlockNote 0.58.0 theme in
+  Chrome. Verified hover, keyboard expansion and caret placement after
+  adding a child. All 11 slash menu scenarios passed.
+
 ## Side menu positioning (2026-12-28)
 
 - Shared the hovered block across positioning, add and color controls.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed the arrow, empty toggle prompt and hover colors in toggle lists
+  and headings. They now follow the active Taiga theme.
 - Aligned the add button and drag handle with BlockNote's default side menu
   for code blocks, headings 4–6, dividers, tables, files and media.
 - Added Quote, Code Block, and Divider to the `/` and `+` menus when the

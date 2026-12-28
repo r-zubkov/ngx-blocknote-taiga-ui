@@ -233,6 +233,9 @@ placeholder text.
   active Taiga color scheme for swatches and rendered block colors. Opening
   with the inline-end arrow, Enter, or Space moves focus into the palette.
   Escape or the inline-start arrow returns focus to Colors.
+- **Toggle controls.** The mounted editor maps Core's toggle properties to
+  Taiga's primary text, secondary text, neutral hover background and extra
+  small radius. Both toggle lists and toggle headings inherit these values.
 - **Indent guides.** The editor uses Core's existing guide geometry and
   Taiga's `--tui-text-tertiary` token for the border in both themes.
 - **Block dragging.** The Taiga grip is draggable while its dropdown is

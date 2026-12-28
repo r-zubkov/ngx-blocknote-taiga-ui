@@ -1,8 +1,12 @@
-/* Core uses these variables for the quote text and the two rules. */
+/* Core reads these tokens on the mounted editor, including its toggle frames. */
 .ngx-blocknote-taiga-colors {
   --bn-quote-color: var(--tui-text-secondary);
   --bn-quote-border-color: var(--tui-text-tertiary);
   --bn-divider-border-color: var(--tui-text-tertiary);
+  --bn-toggle-button-color: var(--tui-text-primary);
+  --bn-toggle-add-button-color: var(--tui-text-secondary);
+  --bn-toggle-control-hover-background: var(--tui-background-neutral-1-hover);
+  --bn-toggle-control-radius: var(--tui-radius-xs);
 }
 
 /* Core positions the guide; the UI supplies its border color. */
