@@ -315,6 +315,13 @@ side fits a list, verify scrolling, keyboard navigation and Escape.
 [Mantine toolbar select](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/mantine/src/toolbar/ToolbarSelect.tsx) ·
 [File panel positioning](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/FilePanel/FilePanelController.tsx)
 
+In the block type menu, Mantine reserves space for a checkmark at the
+trailing edge of every option. Compare Paragraph and Toggle Heading 2
+to verify that the menu width and the checkmark's distance from the edge
+stay constant. Reopen the menu after converting a paragraph to
+Heading 2 and verify that only Heading 2 has a checkmark. Moving keyboard
+focus to another option should leave the checkmark on Heading 2.
+
 Use these source paths to review the shared behavior and editor operations
 for additional surfaces.
 

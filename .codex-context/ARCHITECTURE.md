@@ -263,7 +263,9 @@ placeholder text.
   selection when determining whether to show an alignment button as pressed.
   The block type button comes first and opens a Taiga dropdown with a data
   list. The button and each option show a leading Lucide icon from the
-  same map used by the slash menu. Pointer activation
+  same map used by the slash menu. Each option reserves 1 rem at the
+  trailing edge for the Lucide check on the option with `aria-selected="true"`.
+  Pointer activation
   preserves editor focus. Keyboard users can move from the button into the
   list with the arrow keys.
   The toolbar and list register with the active editor as their views are

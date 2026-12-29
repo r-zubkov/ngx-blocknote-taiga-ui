@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.1.7 (2026-12-29)
 
+- The block type menu now marks the current type with a checkmark and
+  keeps the same width when you switch types.
 - Raised the height limit for the `/` and `+` menus from 400 to 600 px
   so more commands fit on larger screens.
 - Fixed dropdowns that showed only a few block types or clipped a form

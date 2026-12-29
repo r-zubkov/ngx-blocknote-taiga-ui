@@ -391,7 +391,14 @@ test('changes block types by pointer and keyboard and preserves the selected tex
   await selector.click();
   await expect(editor).toBeFocused();
   await expect(paragraph).toHaveAttribute('aria-selected', 'true');
-  await expect(list.locator('button > svg[aria-hidden="true"]')).toHaveCount(await list.getByRole('option').count());
+  await expect(list.locator('button > svg[aria-hidden="true"]:first-child')).toHaveCount(await list.getByRole('option').count());
+  await expect(list.locator('svg.lucide-check')).toHaveCount(1);
+  await expect(paragraph.locator('[aria-hidden="true"] svg.lucide-check')).toBeVisible();
+  const checkPosition = () => list.locator('svg.lucide-check').evaluate(check => {
+    const row = check.closest('button')!.getBoundingClientRect();
+    return { width: row.width, offset: row.right - check.getBoundingClientRect().right };
+  });
+  const paragraphCheck = await checkPosition();
   await expect(paragraph.locator('svg.lucide-pilcrow')).toBeVisible();
   await expect(heading.locator('svg.lucide-heading-2')).toBeVisible();
   await expect(checkList.locator('svg.lucide-list-checks')).toBeVisible();
@@ -410,8 +417,12 @@ test('changes block types by pointer and keyboard and preserves the selected tex
   await expect(selector.locator('svg').first()).toHaveClass(/\blucide-heading-2\b/);
   await page.keyboard.press('Enter');
   await expect(list).toBeVisible();
+  await expect(heading).toHaveAttribute('aria-selected', 'true');
+  await expect(heading.locator('svg.lucide-check')).toBeVisible();
+  await expect(paragraph.locator('svg.lucide-check')).toHaveCount(0);
   await page.keyboard.press('ArrowDown');
   await expect(paragraph).toBeFocused();
+  await expect(heading.locator('svg.lucide-check')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(list).toHaveCount(0);
   await expect(selector).toBeFocused();
@@ -429,6 +440,14 @@ test('changes block types by pointer and keyboard and preserves the selected tex
   await expect(selector.locator('svg').first()).toHaveClass(/\blucide-list-checks\b/);
   await expect(editor).toBeFocused();
   await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe('document');
+
+  await selector.click();
+  const toggleHeading = list.getByRole('option', { name: 'Toggle Heading 2', exact: true });
+  await toggleHeading.click();
+  await selector.click();
+  const toggleCheck = toggleHeading.locator('svg.lucide-check');
+  await expect(toggleCheck).toBeVisible();
+  expect(await checkPosition()).toEqual(paragraphCheck);
 });
 
 test('changes all selected blocks together and undoes the change in one step', async ({ page }) => {

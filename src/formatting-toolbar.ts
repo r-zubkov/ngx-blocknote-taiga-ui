@@ -25,6 +25,7 @@ import {
   TableHandlesExtension,
 } from '@blocknote/core/extensions';
 import {
+  LucideCheck,
   LucideChevronDown,
   LucideCode,
   LucideDynamicIcon,
@@ -78,14 +79,25 @@ const alignmentProps = {textAlignment: defaultProps.textAlignment};
 
 @Component({
   selector: 'ngx-blocknote-taiga-formatting-toolbar',
-  imports: [AttachmentActions, CreateLinkForm, EditorPortal, FormattingColorPicker, LucideChevronDown, LucideDynamicIcon, LucideLink,
-    TuiButton, TuiDataList, TuiDropdown],
+  imports: [AttachmentActions, CreateLinkForm, EditorPortal, FormattingColorPicker, LucideCheck,
+    LucideChevronDown, LucideDynamicIcon, LucideLink, TuiButton, TuiDataList, TuiDropdown],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{provide: TUI_ANCHOR_SUPPORT, useValue: false}],
   styles: [`
     .anchor {
       position: fixed;
       pointer-events: none;
+    }
+
+    .block-type-label {
+      flex: 1;
+    }
+
+    .block-type-check {
+      display: grid;
+      place-items: center;
+      flex: none;
+      inline-size: 1rem;
     }
 
     [role="toolbar"] {
@@ -150,7 +162,12 @@ const alignmentProps = {textAlignment: defaultProps.textAlignment};
                     (click)="changeBlockType(item)"
                   >
                     <svg [lucideIcon]="item.icon" size="16" aria-hidden="true"></svg>
-                    {{ item.label }}
+                    <span class="block-type-label">{{ item.label }}</span>
+                    <span class="block-type-check" aria-hidden="true">
+                      @if (item.key === current.key) {
+                        <svg lucideCheck size="14" aria-hidden="true"></svg>
+                      }
+                    </span>
                   </button>
                 }
               </tui-data-list>

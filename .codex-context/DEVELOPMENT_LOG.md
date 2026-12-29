@@ -4,6 +4,35 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Block type checkmark (2026-12-29)
+
+- Reserved space for the checkmark in every row. In Chrome, Paragraph,
+  Toggle Heading 2 and Check List kept the same row width and right inset
+  within each menu. Taiga measured 169 px and 7 px, Mantine 0.58.0 measured
+  173 px and 12 px. The build and both focused selector tests passed.
+- Added a trailing checkmark to the selected block type. In Chrome, both
+  Taiga and BlockNote Mantine 0.58.0 moved the checkmark from Paragraph
+  to Heading 2 and preserved the selected text. Taiga returned focus to
+  the editor and Mantine returned it to the selector.
+- The library build and all 13 Chrome formatting toolbar tests passed.
+  Keyboard navigation kept the checkmark on Heading 2 while Paragraph
+  had focus.
+
+## Release 0.1.7 (2026-12-29)
+
+- Rebuilt the local tarball with the block type checkmark, file panel,
+  attachment actions and dropdown placement changes reviewed against
+  BlockNote Mantine 0.58.0. The production build and Angular no-emit
+  compilation passed.
+- All 80 Chrome scenarios passed with a 60-second timeout after reserving
+  space for the checkmark. On an earlier run the image editing and undo
+  test exceeded the 30-second timeout during reload.
+- The final archive passed package checks, SSR and hydration in Chrome and
+  the README quick start in Chromium, WebKit and Firefox. Firefox crashed
+  before loading the page and passed with the content sandbox disabled
+  for that test process. Both clean consumers used Angular 22.3.2 and
+  Taiga UI 5.35.0.
+
 ## Dropdown placement (2026-12-29)
 
 - Raised the shared slash and add menu cap to 600 px. At 1200 × 900
