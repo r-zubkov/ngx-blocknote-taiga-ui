@@ -343,6 +343,31 @@ deletion and editor replacement while the request is pending.
 [Upload](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/FilePanel/DefaultTabs/UploadTab.tsx) ·
 [Image tests](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/tests/src/end-to-end/images/images.test.tsx)
 
+### Attachment toolbar
+
+Select one block with a string `url` prop. The default toolbar puts Edit
+caption, Replace, Rename, Delete and Download before alignment. Each button
+checks the selected block with `blockHasType()`. Caption also requires a
+string `caption` prop and Rename requires a string `name` prop. For images,
+the dictionary labels Rename as Alternative text. The image renderer uses
+`name` as the image's `alt` attribute. The default buttons check the schema
+even when the URL is empty. Download alone remains available in read-only
+mode. [Toolbar](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/FormattingToolbar/FormattingToolbar.tsx) ·
+[Buttons](https://github.com/TypeCellOS/BlockNote/tree/v0.58.0/packages/react/src/components/FormattingToolbar/DefaultButtons)
+
+Caption and Rename focus the current value and call `updateBlock()` on each
+input change. Enter closes the field and returns focus to the editor. Delete
+focuses the editor and calls `removeBlocks([block.id])`. Check undo with a
+renamed file and an image with a caption.
+
+Download focuses the editor and opens a new tab. If configured, await
+`editor.resolveFileUrl(block.props.url)` first. The reference normalizes the
+result against the page URL and rejects JavaScript URLs. After reloading a
+saved document, test direct and resolved URLs in both editing modes. Check
+that a rejected resolver opens no tab. The reference leaves the rejection
+unhandled. [Download](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/FormattingToolbar/DefaultButtons/FileDownloadButton.tsx) ·
+[URL handling](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/util/sanitizeUrl.ts)
+
 ### Alignment and nesting
 
 The default toolbar orders alignment left, center, and right before color,

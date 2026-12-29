@@ -317,6 +317,19 @@ placeholder text.
   allows the upload to finish. Deletion, a changed URL, read-only mode or
   editor replacement invalidates the result. [Panel](../src/file-panel.ts)
 
+- **Attachment actions.** The current toolbar offers Replace for one editable
+  block with a string URL and the file panel extension. A stored file name
+  renders as text. In Chromium, selecting a restored file in read-only mode
+  showed no toolbar. Applications can open the saved URL or call the editor's
+  resolver first. [Toolbar](../src/formatting-toolbar.ts)
+
+  Ship all five [default actions](UI_IMPLEMENTATION.md#attachment-toolbar).
+  Keep Replace dependent on the panel. Allow Download in read-only mode so
+  readers can open attachments. Hide Download for a blank URL to avoid
+  opening the editor page. On resolution failure, show a localized error
+  and allow retry without opening the stored URL. Verify both differences
+  with an empty file and a resolver that rejects once after reload.
+
 ## Packaging
 
 Keep one publishable Angular library at the repository root. Run browser and

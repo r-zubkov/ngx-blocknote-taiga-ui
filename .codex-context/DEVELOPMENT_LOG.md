@@ -4,6 +4,21 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Attachment toolbar review (2026-12-29)
+
+- Compared BlockNote Mantine 0.58.0 and the packed Taiga UI integration
+  in Chromium. Checked files, images, video, audio, a URL-only file schema,
+  empty URLs and multiple selection. Taiga offers Replace for attachments
+  in editable documents. [Task 18c](DEVELOPMENT_PLAN.md#4-extended-editor-ui)
+  covers the remaining actions.
+- After reload, Mantine Download opened direct and resolved text files in
+  both editing modes. A rejected resolver raised an unhandled error and
+  opened no tab. In Taiga, the test application opened the same files using
+  the stored URL or the resolver. Selecting the filename alone did not open
+  it or invoke the resolver.
+- Verified live caption and name changes, image alt text, focus after Enter,
+  deletion and undo in Mantine.
+
 ## File panel and media insertion (2026-12-28)
 
 - Added Image, Video, Audio and File to both insertion menus. The panel
