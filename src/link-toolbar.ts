@@ -68,7 +68,7 @@ interface LinkTarget {
               <button tuiButton type="button" size="xs" appearance="flat-grayscale"
                 [title]="labels().edit.tooltip" [attr.aria-expanded]="editing()"
                 [tuiDropdown]="editForm" [tuiDropdownManual]="editing()"
-                tuiDropdownDirection="bottom" tuiDropdownAlign="center"
+                [tuiDropdownDirection]="null" tuiDropdownAlign="center"
                 [tuiDropdownOffset]="8" tuiDropdownRole="presentation" (click)="edit()">
                 <svg lucidePencil size="16" aria-hidden="true"></svg>
                 {{ labels().edit.text }}

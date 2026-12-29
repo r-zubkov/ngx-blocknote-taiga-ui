@@ -168,7 +168,9 @@ option with `aria-activedescendant` and an editor-specific ID. Anchor the
 popup to `referencePos`. Keep the chosen side stable while filtering, scroll
 long result lists to reveal the active item, and hide the popup when its
 anchor is clipped out of view. Use the upstream positioning rules to check
-behavior at viewport edges.
+behavior at viewport edges. BlockNote caps the list at 600 px and prefers
+the space below the trigger when at least 300 px is available. Verify the
+height cap with both `/` and `+`, then filter down to a single result.
 [Suggestion popover](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/SuggestionMenu/SuggestionMenuPopover.tsx) ·
 [Placement rules](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/SuggestionMenu/suggestionMenuMiddleware.ts)
 
@@ -304,6 +306,14 @@ Escape preserves block order and restores hover tracking.
 [Move command tests](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/core/src/api/blockManipulation/commands/moveBlocks/moveBlocks.test.ts)
 
 ## Other surfaces
+
+Check desktop popups with room for just a few rows above the formatting
+toolbar and ample space below. The block selector should open below.
+Reverse the constraint for an empty audio block near the bottom and check
+that the URL field and submit button appear together above it. When neither
+side fits a list, verify scrolling, keyboard navigation and Escape.
+[Mantine toolbar select](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/mantine/src/toolbar/ToolbarSelect.tsx) ·
+[File panel positioning](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/FilePanel/FilePanelController.tsx)
 
 Use these source paths to review the shared behavior and editor operations
 for additional surfaces.

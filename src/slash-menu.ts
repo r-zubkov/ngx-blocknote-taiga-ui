@@ -50,6 +50,7 @@ let nextMenuId = 0;
           [style.width.px]="rect.width || 1"
           [style.height.px]="rect.height"
           [tuiDropdown]="panel"
+          [tuiDropdownMaxHeight]="600"
           [tuiDropdownManual]="true"
           tuiDropdownRole="presentation"
         ></span>

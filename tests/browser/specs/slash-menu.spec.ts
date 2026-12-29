@@ -11,6 +11,31 @@ async function box(locator: Locator) {
   return bounds;
 }
 
+test('uses the available space up to 600 px for slash and add block commands', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.goto('/');
+  const editor = page.locator('.bn-editor');
+  const popup = page.locator('tui-dropdown:has(ngx-blocknote-taiga-slash-panel)');
+  await editor.press('End');
+  await editor.press('Enter');
+  await editor.press('/');
+  await expect(popup).toHaveJSProperty('clientHeight', 600);
+  await editor.pressSequentially('bullet');
+  await expect(popup.getByRole('option')).toHaveCount(1);
+  await expect.poll(async () => (await box(popup)).height).toBeLessThan(200);
+  await editor.press('Escape');
+  await expect(popup).toBeHidden();
+
+  await editor.locator('p').first().hover();
+  await page.getByRole('button', { name: 'Add block' }).click();
+  await expect(popup).toHaveJSProperty('clientHeight', 600);
+  await page.setViewportSize({ width: 390, height: 520 });
+  await expect(popup).toBeInViewport({ ratio: 1 });
+  await editor.press('ArrowUp');
+  await expect(popup.getByRole('option').last()).toBeInViewport({ ratio: 1 });
+  await expect(editor).toBeFocused();
+});
+
 test('filters schema-aware slash commands at the trigger and keeps focus in the editor', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));

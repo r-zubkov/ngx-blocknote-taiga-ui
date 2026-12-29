@@ -94,10 +94,6 @@ const alignmentProps = {textAlignment: defaultProps.textAlignment};
       gap: 0.125rem;
       padding: 0.25rem;
     }
-
-    .block-types {
-      padding-inline-end: 1rem;
-    }
   `],
   template: `
     @if (anchor(); as rect) {
@@ -132,6 +128,8 @@ const alignmentProps = {textAlignment: defaultProps.textAlignment};
               appearance="flat-grayscale"
               tabindex="0"
               [tuiDropdown]="choices"
+              [tuiDropdownDirection]="null"
+              [tuiDropdownMaxHeight]="480"
               [(tuiDropdownOpen)]="blockTypesOpen"
             >
               <svg [lucideIcon]="current.icon" size="16" aria-hidden="true"></svg>
@@ -141,7 +139,6 @@ const alignmentProps = {textAlignment: defaultProps.textAlignment};
             <ng-template #choices>
               <tui-data-list
                 [editorPortal]="activeEditor()"
-                class="block-types"
                 size="s"
                 (keydown.escape)="closeBlockTypes($event)"
               >
@@ -214,7 +211,7 @@ const alignmentProps = {textAlignment: defaultProps.textAlignment};
               [title]="dictionary().formatting_toolbar.link.tooltip"
               [tuiDropdown]="linkForm"
               [tuiDropdownManual]="!!linkTarget()"
-              tuiDropdownDirection="bottom"
+              [tuiDropdownDirection]="null"
               tuiDropdownAlign="center"
               [tuiDropdownOffset]="8"
               tuiDropdownRole="presentation"

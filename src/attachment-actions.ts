@@ -71,7 +71,7 @@ type Action = {
         [attr.aria-busy]="action.key === 'download' && downloadState() === 'pending' ? true : null"
         [tuiDropdown]="form"
         [tuiDropdownManual]="field() === action.key"
-        tuiDropdownDirection="bottom" tuiDropdownAlign="center" [tuiDropdownOffset]="8"
+        [tuiDropdownDirection]="null" tuiDropdownAlign="center" [tuiDropdownOffset]="8"
         tuiDropdownRole="presentation"
         (click)="activate(action.key)">
         <svg [lucideIcon]="action.icon" size="16" aria-hidden="true"></svg>

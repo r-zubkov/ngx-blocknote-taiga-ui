@@ -33,6 +33,7 @@ import {ColorPalette, type Color, type ColorStyle} from './color-palette';
       [attr.aria-label]="editor().dictionary.formatting_toolbar.colors.tooltip"
       [title]="editor().dictionary.formatting_toolbar.colors.tooltip"
       [tuiDropdown]="palette"
+      [tuiDropdownDirection]="null"
       [(tuiDropdownOpen)]="open"
     >
       <span class="swatch" aria-hidden="true"

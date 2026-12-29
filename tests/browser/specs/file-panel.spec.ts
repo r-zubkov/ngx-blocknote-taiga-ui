@@ -9,6 +9,32 @@ async function insert(editor: Locator, command: string) {
   await editor.press('Enter');
 }
 
+test('flips the embed panel above audio when only part of the form fits below', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 720 });
+  await page.goto('/');
+  const editor = page.locator('.bn-editor');
+  await editor.press('End');
+  await editor.press('Enter');
+  await editor.press('/');
+  await page.getByRole('option', { name: 'Audio', exact: true }).click();
+  const input = page.getByPlaceholder('Enter URL');
+  await input.press('Escape');
+  await expect(page.locator(panel)).toBeHidden();
+  const audio = editor.locator('.bn-add-file-button');
+  await audio.evaluate(button => {
+    button.closest<HTMLElement>('.bn-editor')!.style.marginTop =
+      (window.innerHeight - 106 - button.getBoundingClientRect().bottom) + 'px';
+  });
+  await audio.click();
+  await expect(input).toBeFocused();
+  const popup = page.locator(panel);
+  await expect(popup).toBeInViewport({ ratio: 1 });
+  const bounds = (await popup.boundingBox())!;
+  expect(bounds.y + bounds.height).toBeLessThan((await audio.boundingBox())!.y);
+  await input.press('Escape');
+  await expect(editor).toBeFocused();
+});
+
 async function upload(page: Page, name: string) {
   await page.locator(panel).locator('input[type=file]').setInputFiles({
     name, mimeType: 'image/png', buffer: Buffer.from('test'),

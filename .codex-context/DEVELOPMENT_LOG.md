@@ -4,6 +4,23 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Dropdown placement (2026-12-29)
+
+- Raised the shared slash and add menu cap to 600 px. At 1200 × 900
+  Chrome showed 11 full Taiga commands instead of seven. BlockNote Mantine
+  0.58.0 also reached 600 px. Filtering to Bullet List reduced both menus
+  to one row and preserved focus. All 31 slash and side menu tests passed,
+  including keyboard scrolling at 390 × 520.
+- Enabled automatic placement for formatting menus, toolbar forms and the
+  file panel. Raised the block selector height limit to 480 px.
+- Compared Chrome at 900 × 720 with BlockNote Mantine 0.58.0. Both showed
+  all block types below the toolbar and the complete Embed tab above audio
+  near the bottom. Taiga's visible heights increased from 132 to 428 px
+  and from 83 to 141 px respectively. Checked scrolling, keyboard focus
+  and Escape at 600 × 340 for the selector. Physical mobile keyboards and
+  edge placement of other toolbar forms were not compared.
+- The library build and all 79 Chrome scenarios passed.
+
 ## Attachment actions (2026-12-29)
 
 - Completed task 18c. The [attachment toolbar](../docs/file-uploads.md#manage-an-attachment)

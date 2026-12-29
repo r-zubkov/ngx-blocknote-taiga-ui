@@ -103,7 +103,7 @@ type FileTarget = NonNullable<ReturnType<typeof fileTarget>>;
           [style.left.px]="rect.left" [style.top.px]="rect.top"
           [style.width.px]="rect.width" [style.height.px]="rect.height"
           [tuiDropdown]="panel" [tuiDropdownManual]="true"
-          tuiDropdownDirection="bottom" tuiDropdownAlign="center"
+          [tuiDropdownDirection]="null" tuiDropdownAlign="center"
           [tuiDropdownOffset]="10" tuiDropdownRole="presentation"></span>
         <ng-template #panel>
           @let labels = target.editor.dictionary.file_panel;

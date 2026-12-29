@@ -3,6 +3,32 @@ import { ru } from '@blocknote/core/locales';
 
 test.use({ reducedMotion: 'reduce' });
 
+test('opens the full block list below a toolbar near the top and scrolls on short screens', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 720 });
+  await page.goto('/');
+  const editor = page.locator('.bn-editor');
+  await editor.locator('p').first().evaluate(p => {
+    p.closest<HTMLElement>('.bn-editor')!.style.marginTop = (190 - p.getBoundingClientRect().top) + 'px';
+  });
+  await editor.press('End');
+  await editor.press('Control+Shift+ArrowLeft');
+  const selector = page.getByRole('toolbar').getByRole('button', { name: 'Paragraph' });
+  await expect(selector).toBeVisible();
+  await page.keyboard.press('Alt+F10');
+  await expect(selector).toBeFocused();
+  await page.keyboard.press('Enter');
+  const list = page.getByRole('listbox');
+  await expect(list.getByRole('option').last()).toBeInViewport({ ratio: 1 });
+  expect((await list.boundingBox())!.y).toBeGreaterThan((await selector.boundingBox())!.y);
+  await page.setViewportSize({ width: 600, height: 340 });
+  await expect.poll(() => list.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
+  await expect(list).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('ArrowDown');
+  await expect(list.getByRole('option').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(selector).toBeFocused();
+});
+
 test('shows block type first and renders neutral formatting icons in both themes', async ({ page }) => {
   await page.goto('/');
   const editor = page.locator('.bn-editor');
@@ -125,7 +151,8 @@ test('dismisses the toolbar when the editor becomes read-only or is replaced', a
   await expect(toolbar).toBeVisible();
   await selector.click();
   await expect(list).toBeVisible();
-  await page.getByRole('button', { name: 'Replace first editor' }).click();
+  // Replace while the list covers the fixture button, without an outside pointer press.
+  await page.getByRole('button', { name: 'Replace first editor' }).dispatchEvent('click');
   await expect(toolbar).toHaveCount(0);
   await expect(list).toHaveCount(0);
   await first.press('End');

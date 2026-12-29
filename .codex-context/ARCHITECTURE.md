@@ -162,6 +162,8 @@ placeholder text.
   clipping ancestors. A fully clipped trigger hides the dropdown, which can
   return when scrolling brings the trigger back into view. Taiga controls
   alignment and flipping in its root popup outlet, including inside dialogs.
+  The shared `/` and `+` dropdown uses BlockNote's 600 px height limit.
+  Taiga constrains it to the available space and shrinks it for short results.
   The dismissal rule reads each suggestion store update because Angular can
   render several keystrokes together. A microtask calls `closeMenu()` after
   the current editor update.
@@ -261,8 +263,7 @@ placeholder text.
   selection when determining whether to show an alignment button as pressed.
   The block type button comes first and opens a Taiga dropdown with a data
   list. The button and each option show a leading Lucide icon from the
-  same map used by the slash menu. The list reserves a `1rem` inline-end
-  inset to keep option labels clear of the scrollbar. Pointer activation
+  same map used by the slash menu. Pointer activation
   preserves editor focus. Keyboard users can move from the button into the
   list with the arrow keys.
   The toolbar and list register with the active editor as their views are
@@ -299,6 +300,13 @@ placeholder text.
   button. The editor owns both portals. The editor scope gives the link
   actions priority over the formatting toolbar while the link popup is open.
   [Link component](../src/link-toolbar.ts)
+- **Dropdown placement.** Set `[tuiDropdownDirection]="null"` on the block
+  selector, formatting palette, toolbar forms and file panel. This lets
+  Taiga measure the content before choosing a side. Nested controls would
+  otherwise inherit the toolbar's top preference. A fixed direction can
+  keep a popup on that side with only 80 px available. Allow up to 480 px
+  for the block list so the standard choices fit at the default font size.
+  Keep scrolling available when neither side fits the content.
 - **Toolbar forms.** Use the shared styles for Taiga dropdown forms with
   the same compact layout. The dropdown supplies the single outer boundary.
   Fields stay transparent in both themes, and the text caret indicates

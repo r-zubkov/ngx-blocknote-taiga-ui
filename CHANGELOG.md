@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Raised the height limit for the `/` and `+` menus from 400 to 600 px
+  so more commands fit on larger screens.
+- Fixed dropdowns that showed only a few block types or clipped a form
+  when there was enough room on the other side of the trigger.
 - Added Image, Video, Audio, and File to the `/` and `+` menus. Embed a URL
   or upload a file with the editor's `uploadFile` callback. The panel shows
   upload progress and lets you retry after an error.
