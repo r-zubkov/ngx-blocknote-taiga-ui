@@ -35,6 +35,7 @@ your own controls, omit `<ngx-blocknote-taiga-ui />` and use the adapter's
 | Insert a quote, code block, or divider | In English, search for `bq`, `pre`, or `hr` in either menu. A divider moves the caret to the next editable block and adds a paragraph if needed. |
 | Change the code language | [Configure multiple languages](editor-configuration.md#code-languages). Hover over the code block or focus the language selector. |
 | Insert or replace an attachment | Choose Image, Video, Audio, or File in either insertion menu. Select an existing attachment and choose Replace in the toolbar. [Upload or embed](file-uploads.md) the new file. |
+| Edit or open an attachment | Select one block and use the [attachment actions](file-uploads.md#manage-an-attachment). Download opens the stored or resolved URL in a new tab. |
 | Reorder blocks | Drag the block handle. Escape cancels the drag. |
 | Move or delete a block | Open the block menu beside the hovered block. Use the arrow keys and Enter or click an action. Delete applies to the selection when it includes the hovered block. Escape dismisses the menu. |
 | Change a block's colors | Open **Colors** in the block menu and choose a text or background color. **Auto** resets that color. The menu shows the current values and offers only groups supported by the block. |

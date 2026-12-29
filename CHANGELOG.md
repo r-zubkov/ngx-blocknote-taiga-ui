@@ -5,8 +5,10 @@
 - Added Image, Video, Audio, and File to the `/` and `+` menus. Embed a URL
   or upload a file with the editor's `uploadFile` callback. The panel shows
   upload progress and lets you retry after an error.
-- Added a Replace action to the formatting toolbar for a selected attachment.
-  See the [file upload guide](docs/file-uploads.md).
+- Added caption editing, replacement, renaming, image alternative text,
+  deletion and download to the [attachment toolbar](docs/file-uploads.md#manage-an-attachment).
+  Download works in read-only mode and supports retry after a failed
+  `resolveFileUrl` call.
 
 ## 0.1.6 (2026-12-28)
 

@@ -10,6 +10,7 @@ See the [usage guide](usage.md) for setup and keyboard shortcuts.
 | Block side menu | The `+` button opens the same commands in an empty block or in a new paragraph after a non-empty block. |
 | Block actions | Drag the handle to reorder blocks. Open its menu to move, delete, or change the text or background color of the targeted block. |
 | Formatting toolbar | Change the block type, inline styles, colors, alignment, nesting, or create a link. The available controls depend on the schema and selection. |
+| [Attachment actions](file-uploads.md#manage-an-attachment) | Edit the caption, replace, rename, delete, or download a selected attachment. For images, edit alternative text. Download also works in read-only mode. |
 | Link toolbar | Hover a link or place the caret in it to edit, open, or remove it. |
 | [File panel](file-uploads.md) | Embed a URL, upload with the application's callback, retry after an error, or replace a selected attachment. |
 

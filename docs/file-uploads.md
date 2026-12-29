@@ -1,12 +1,29 @@
 # File uploads and embeds
 
 Use **Image**, **Video**, **Audio**, or **File** in the `/` or `+` menu.
-Click an empty attachment to reopen the panel. Select an existing attachment
-and use **Replace** in the formatting toolbar to update the same block.
+Click an empty attachment to reopen the panel.
 
 **Embed** works without a server callback. Enter a URL and press Enter or
 click the embed button. BlockNote stores the URL and the filename derived
 from it. Escape closes the panel and returns focus to the editor.
+
+## Manage an attachment
+
+Select one attachment to show its toolbar. Press `Alt+F10` to reach the
+buttons and use the arrow keys to move between them.
+
+- **Edit caption** and **Rename** update the block as you type. For images,
+  **Alternative text** updates the image's `alt` attribute. Press Enter to
+  return to the editor. These fields require the corresponding string props
+  in the block schema.
+- **Replace** opens the file panel for the same block. **Delete** removes
+  the block. Use the editor's undo shortcut to restore it.
+- **Download** opens the file in a new tab, including in read-only mode.
+  The toolbar hides this action when the URL is blank.
+
+If the stored URL needs a temporary access link, pass `resolveFileUrl` to
+`BlockNoteEditor.create()`. Download awaits this callback with the saved URL.
+If resolution fails, the toolbar shows an error. Choose Download again to retry.
 
 ## Configure uploads
 
@@ -115,8 +132,7 @@ Save the proxy configuration as `proxy.conf.json` and start Angular with
 
 1. Type `/file`, press Enter and choose **Upload file**. Select a small
    `.txt` file. Wait for its name to appear in the document.
-2. Reload the page. Check that the same filename appears. Read the file
-   block's `props.url` from the saved `attachment-draft` in local storage
-   and open that URL in the browser. Confirm that it serves the original text.
+2. Reload the page. Check that the same filename appears. Select the file
+   and choose **Download file**. Confirm that the new tab shows the original text.
 3. Try a file larger than 64 KiB. The panel shows an upload error. Choose
    a smaller file to retry, or switch to **Embed** and enter an existing URL.

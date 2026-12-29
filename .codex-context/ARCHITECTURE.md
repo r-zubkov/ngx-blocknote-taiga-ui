@@ -317,18 +317,14 @@ placeholder text.
   allows the upload to finish. Deletion, a changed URL, read-only mode or
   editor replacement invalidates the result. [Panel](../src/file-panel.ts)
 
-- **Attachment actions.** The current toolbar offers Replace for one editable
-  block with a string URL and the file panel extension. A stored file name
-  renders as text. In Chromium, selecting a restored file in read-only mode
-  showed no toolbar. Applications can open the saved URL or call the editor's
-  resolver first. [Toolbar](../src/formatting-toolbar.ts)
-
-  Ship all five [default actions](UI_IMPLEMENTATION.md#attachment-toolbar).
-  Keep Replace dependent on the panel. Allow Download in read-only mode so
-  readers can open attachments. Hide Download for a blank URL to avoid
-  opening the editor page. On resolution failure, show a localized error
-  and allow retry without opening the stored URL. Verify both differences
-  with an empty file and a resolver that rejects once after reload.
+- **Attachment actions.** The toolbar uses the [default action order](UI_IMPLEMENTATION.md#attachment-toolbar)
+  for one selected block with a string URL. Caption and name use Taiga
+  dropdowns with a text field anchored to each button. Replace requires
+  the file panel extension. Download remains available in read-only mode
+  and hides for blank URLs. It opens a new tab with `noopener`. A failed
+  resolution shows the dictionary's `versioning.action_failed` message and
+  leaves Download available for retry. The toolbar discards late results
+  when the selected attachment or editor changes. [Actions](../src/attachment-actions.ts)
 
 ## Packaging
 

@@ -4,13 +4,31 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Attachment actions (2026-12-29)
+
+- Completed task 18c. The [attachment toolbar](../docs/file-uploads.md#manage-an-attachment)
+  edits captions and names, replaces and deletes blocks, and opens stored
+  or resolved URLs in a new tab. Download works in read-only mode.
+- Compared BlockNote Mantine 0.58.0 and Taiga UI in Chrome. Checked action
+  order for files, images, audio and video, live edits, image alt text,
+  focus, deletion and undo. Verified direct and resolved downloads after
+  reload in both editing modes. Taiga hides Download for a blank URL,
+  opens tabs with `noopener` and shows a localized error on rejection.
+  Retrying opened the resolved file.
+- Passed Angular no-emit compilation, production builds and all 77 Chrome
+  scenarios. Checked keyboard navigation, Russian labels, a URL-only block,
+  a disabled file panel, multiple selection and a return to editable mode.
+  The packed package passed SSR and hydration in a clean Chrome consumer.
+  Angular reported the existing CommonJS warning for Core's
+  `react-fast-compare` dependency.
+
 ## Attachment toolbar review (2026-12-29)
 
 - Compared BlockNote Mantine 0.58.0 and the packed Taiga UI integration
   in Chromium. Checked files, images, video, audio, a URL-only file schema,
   empty URLs and multiple selection. Taiga offers Replace for attachments
   in editable documents. [Task 18c](DEVELOPMENT_PLAN.md#4-extended-editor-ui)
-  covers the remaining actions.
+  covered the remaining actions.
 - After reload, Mantine Download opened direct and resolved text files in
   both editing modes. A rejected resolver raised an unhandled error and
   opened no tab. In Taiga, the test application opened the same files using
