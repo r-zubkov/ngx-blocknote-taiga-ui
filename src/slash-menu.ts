@@ -11,6 +11,7 @@ import {
 import {type BlockNoteEditor} from '@blocknote/core';
 import {
   type DefaultSuggestionItem,
+  FilePanelExtension,
   filterSuggestionItems,
   getDefaultSlashMenuItems,
   SuggestionMenu,
@@ -121,7 +122,9 @@ export class SlashMenu {
         close();
       });
 
-      const commands = getDefaultSlashMenuItems(editor).filter(({key}) => key in slashMenuIcons);
+      const filePanel = editor.getExtension(FilePanelExtension);
+      const commands = getDefaultSlashMenuItems(editor).filter(({key}) =>
+        key in slashMenuIcons && (filePanel || !['image', 'video', 'audio', 'file'].includes(key)));
       const state = toBlockNoteSignal(extension.store, {
         injector,
         selector: (value) => value?.show && value.triggerCharacter === trigger ? value : undefined,

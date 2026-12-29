@@ -8,6 +8,7 @@ import {
 import { bootstrapApplication, provideCssVarNamespacing } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { BlockNoteEditor, BlockNoteSchema, createCodeBlockSpec, defaultBlockSpecs } from '@blocknote/core';
+import { ru } from '@blocknote/core/locales';
 import { NgxBlockNoteComponent } from '@r-zubkov/ngx-blocknote';
 import { NgxBlockNoteTaigaUi } from '@r-zubkov/ngx-blocknote-taiga-ui';
 import { provideTaiga, TuiDialog, TuiRoot } from '@taiga-ui/core';
@@ -56,8 +57,11 @@ class IntegrationApp {
 
   constructor() {
     afterNextRender(() => {
+      const options = new URLSearchParams(location.search);
       this.editor.set(
         BlockNoteEditor.create({
+          dictionary: options.has('ru') ? ru : undefined,
+          disableExtensions: options.has('noFilePanel') ? ['filePanel'] : [],
           schema: BlockNoteSchema.create({
             blockSpecs: {
               ...defaultBlockSpecs,
@@ -71,6 +75,15 @@ class IntegrationApp {
             },
           }),
           initialContent: [{ type: 'paragraph', content: 'Editable document' }],
+          uploadFile: options.has('upload')
+            ? async (file, blockId) => {
+                await new Promise(resolve => setTimeout(resolve, 350));
+                if (file.name === 'fail.png') {
+                  throw new Error('Rejected');
+                }
+                return file.name === 'ok.png' ? '/ok.png' : {props: {name: blockId, url: '/notes.txt'}};
+              }
+            : undefined,
         }),
       );
     });

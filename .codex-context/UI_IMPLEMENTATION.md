@@ -320,6 +320,29 @@ for additional surfaces.
 | Emoji picker | Open with `:` or the slash command. Filter by the typed query and insert the selected emoji while the editor keeps focus. | Reuse `SuggestionMenu`, `@blocknote/core/emoji-data`, and `insertInlineContent()`. Follow the picker for grid navigation and selection. [Picker controller](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/SuggestionMenu/EmojiPicker/EmojiPickerController.tsx) · [Inline picker](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/SuggestionMenu/EmojiPicker/InlineEmojiPicker.tsx) |
 | Touch formatting | Keep controls reachable above the software keyboard and preserve the editing selection. | Use the same editor commands as the desktop toolbar. Review the mobile controller's visual viewport, portal, and focus handling on touch devices. [Mobile formatting controller](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/FormattingToolbar/MobileFormattingToolbarController.tsx) |
 
+### File panel
+
+The default image, video, audio and file commands insert the block and open
+`FilePanelExtension` for its ID. Clicking the empty block's add button opens
+the same extension. The controller places the panel 10 px below the block,
+flips it when needed and restores editor focus on Escape. Replace is available
+for one editable block with a string URL prop. It opens the panel for that ID.
+[Controller](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/FilePanel/FilePanelController.tsx) ·
+[Replace](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/FormattingToolbar/DefaultButtons/FileReplaceButton.tsx)
+
+Use the editor dictionary for tab names, type-specific actions and errors.
+With `uploadFile`, show Upload first and focus the file chooser. Otherwise
+show Embed and focus the URL input. Submit by Enter or button and use
+`filenameFromURL()` for the name. The upload chooser uses the block spec's
+`implementation.meta.fileBlockAccept`. Pass the file and block ID to
+`editor.uploadFile()`. A string result sets the file name and URL. The
+default tab passes an object result to `updateBlock()` as a block update.
+Recheck the target after awaiting the callback. Test failed uploads, retry,
+deletion and editor replacement while the request is pending.
+[Embed](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/FilePanel/DefaultTabs/EmbedTab.tsx) ·
+[Upload](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/FilePanel/DefaultTabs/UploadTab.tsx) ·
+[Image tests](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/tests/src/end-to-end/images/images.test.tsx)
+
 ### Alignment and nesting
 
 The default toolbar orders alignment left, center, and right before color,

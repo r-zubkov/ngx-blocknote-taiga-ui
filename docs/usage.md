@@ -17,6 +17,7 @@ the peer range declared by `@r-zubkov/ngx-blocknote`.
 | What you want to do | Where to configure it |
 | --- | --- |
 | Change the menu language, available block types, or code languages | Set the dictionary and schema in [`BlockNoteEditor.create()`](editor-configuration.md). |
+| Enable uploads | Supply [`uploadFile(file, blockId)`](file-uploads.md) when creating the editor. Without it, the panel opens on Embed. |
 | Hide a menu or diagnose a missing button | Check the [required extensions and schema](editor-configuration.md#menu-dependencies). |
 | Toggle read-only mode, track focus and selection, or save a draft | Bind inputs and events on [`<ngx-blocknote>`](editor-events.md). |
 | Change the theme | Apply the Taiga theme to `<tui-root>`. Named text and background colors follow it in the document and palette. |
@@ -33,6 +34,7 @@ your own controls, omit `<ngx-blocknote-taiga-ui />` and use the adapter's
 | Insert a block | Type `/` in an inline block or click the `+` beside a hovered block. Use arrows and Enter to choose an option. Escape dismisses the menu. |
 | Insert a quote, code block, or divider | In English, search for `bq`, `pre`, or `hr` in either menu. A divider moves the caret to the next editable block and adds a paragraph if needed. |
 | Change the code language | [Configure multiple languages](editor-configuration.md#code-languages). Hover over the code block or focus the language selector. |
+| Insert or replace an attachment | Choose Image, Video, Audio, or File in either insertion menu. Select an existing attachment and choose Replace in the toolbar. [Upload or embed](file-uploads.md) the new file. |
 | Reorder blocks | Drag the block handle. Escape cancels the drag. |
 | Move or delete a block | Open the block menu beside the hovered block. Use the arrow keys and Enter or click an action. Delete applies to the selection when it includes the hovered block. Escape dismisses the menu. |
 | Change a block's colors | Open **Colors** in the block menu and choose a text or background color. **Auto** resets that color. The menu shows the current values and offers only groups supported by the block. |

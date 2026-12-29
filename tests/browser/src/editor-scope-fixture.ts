@@ -157,6 +157,10 @@ class ScopeProbe {
     </button>
     <button type="button" (click)="showUi.set(false)">Remove first UI</button>
     <button type="button" (click)="showRetired()">Mount retired editor</button>
+    @if (uploadEnabled) {
+      <button type="button" (click)="removeAttachment()">Remove attachment</button>
+      <button type="button" (click)="finishUpload?.('/notes.txt')">Finish upload</button>
+    }
     <button type="button" (click)="showHeadingOnly()">Mount heading-only editor</button>
     <button type="button" (click)="showCallout()">Mount custom block editor</button>
     <button type="button" (click)="showWithoutUiExtensions()">Mount editor without UI extensions</button>
@@ -168,6 +172,8 @@ class ScopeProbe {
   `,
 })
 export class EditorScopeFixture {
+  protected readonly uploadEnabled = new URLSearchParams(location.search).has('upload');
+  protected finishUpload?: (url: string) => void;
   private readonly environmentInjector = inject(EnvironmentInjector);
   protected readonly first = signal<BlockNoteEditor | undefined>(undefined);
   protected readonly second =
@@ -272,7 +278,20 @@ export class EditorScopeFixture {
     this.triggerState.set(`First: ${shown(this.first())}, retired: ${shown(this.retired())}`);
   }
 
+  protected removeAttachment(): void {
+    const editor = this.first();
+    const block = editor?.document.find(block => block.type === 'file');
+    if (block) {
+      editor?.removeBlocks([block]);
+    }
+  }
+
   private createEditor(content: string): BlockNoteEditor {
-    return BlockNoteEditor.create({ initialContent: [{ type: 'paragraph', content }] });
+    return BlockNoteEditor.create({
+      initialContent: [{ type: 'paragraph', content }],
+      uploadFile: this.uploadEnabled
+        ? () => new Promise<string>(resolve => { this.finishUpload = resolve; })
+        : undefined,
+    });
   }
 }

@@ -36,7 +36,8 @@ test('filters schema-aware slash commands at the trigger and keeps focus in the 
   await expect(panel.getByRole('group').first()).toHaveAccessibleName('Headings');
   const firstMenuId = await first.getAttribute('aria-controls');
   expect(firstMenuId).toBeTruthy();
-  await expect(panel.getByText('Image', { exact: true })).toHaveCount(0);
+  await expect(panel.getByRole('group', { name: 'Media' }).locator('.title'))
+    .toHaveText(['Image', 'Video', 'Audio', 'File']);
   await expect(first).toBeFocused();
   const anchor = page.locator('ngx-blocknote-taiga-slash-menu .anchor');
   const initialAnchor = await anchor.boundingBox();

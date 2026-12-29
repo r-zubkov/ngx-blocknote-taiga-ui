@@ -308,6 +308,15 @@ placeholder text.
   visually hidden submit style when its reference calls for it.
   [Shared styles](../src/toolbar-form-styles.ts)
 
+- **File panel.** Use a manual Taiga dropdown anchored to the block with a
+  10 px offset. The formatting toolbar opens the same block-anchored panel
+  for Replace. Mantine anchors Replace to its toolbar button. Verify that
+  clicking an image, choosing Replace and pressing Escape restores editor
+  focus. Taiga supplies the tab buttons, field, loader and theme colors.
+  Each editor tracks outstanding uploads by block ID. Closing the panel
+  allows the upload to finish. Deletion, a changed URL, read-only mode or
+  editor replacement invalidates the result. [Panel](../src/file-panel.ts)
+
 ## Packaging
 
 Keep one publishable Angular library at the repository root. Run browser and

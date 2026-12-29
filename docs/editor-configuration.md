@@ -93,6 +93,7 @@ Then check the extension keys in `disableExtensions`.
 | --- | --- |
 | `sideMenu` | Hides the block handle and `+`. Typing `/` still opens the menu. |
 | `suggestionMenu` | Disables both insertion menus. The block handle can still appear. |
+| `filePanel` | Hides media commands and Replace. Existing attachments still render. |
 | `formattingToolbar` | Selecting text no longer opens the formatting toolbar. |
 | `linkToolbar` | Hovering a link or placing the caret in it no longer opens link actions. |
 

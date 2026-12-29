@@ -1,13 +1,16 @@
 import {type DefaultBlockTypeItem} from '@blocknote/core';
 import {type DefaultSuggestionItem} from '@blocknote/core/extensions';
 import {
+  LucideAudioLines,
   LucideCode,
+  LucideFile,
   LucideHeading1,
   LucideHeading2,
   LucideHeading3,
   LucideHeading4,
   LucideHeading5,
   LucideHeading6,
+  LucideImage,
   LucideList,
   LucideListChecks,
   LucideListCollapse,
@@ -16,6 +19,7 @@ import {
   LucideMinus,
   LucidePilcrow,
   LucideQuote,
+  LucideVideo,
   type LucideIconData,
 } from '@lucide/angular';
 
@@ -41,4 +45,8 @@ export const slashMenuIcons: Partial<Record<DefaultSuggestionItem['key'], Lucide
   ...blockTypeIcons,
   code_block: LucideCode.icon,
   divider: LucideMinus.icon,
+  image: LucideImage.icon,
+  video: LucideVideo.icon,
+  audio: LucideAudioLines.icon,
+  file: LucideFile.icon,
 };

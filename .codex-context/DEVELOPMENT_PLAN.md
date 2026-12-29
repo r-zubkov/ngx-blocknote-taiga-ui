@@ -4,6 +4,9 @@ The [UI scope](../docs/ui-scope.md) defines the surfaces. The tasks below each
 have an observable completion condition. The development log records the
 results as tasks land.
 
+The [implementation priorities](#implementation-priorities) cover the
+customization API for controls delivered in the preceding stages.
+
 ## API documentation
 
 When adding or changing a feature, check whether a consumer could miss a
@@ -94,10 +97,88 @@ with a restricted schema.
 | 17. Complete formatting actions                       | 09, 11     | Add inline colors, alignment, indentation, and other supported controls from the UI scope. Selection and schema govern availability.                                                                                                |
 | 17a. Add block colors to the handle menu               | 15, BlockNote 0.58 migration | The Colors submenu applies or resets the text and background colors on the block that opened the menu. It shows the current values and offers only groups supported by the block schema. Verify pointer and keyboard interaction and compare both themes with the default BlockNote menu. |
 | 18. Add the file panel                                | 03, 06     | An editable media block supports embed and configured uploads. Errors can be retried, results apply to the intended block, and stale completions after deletion or editor swap are ignored. Media slash items open a working panel. |
-| 19. Add table handles                                 | 03, 06     | A table can be inserted and its row and column actions can be exercised by pointer and keyboard. Cover drag, add and remove, and supported cell merge and split operations.                                                         |
-| 20. Add emoji                                         | 06         | The `:` trigger and emoji slash command open a localized picker. A pointer and keyboard can pick an emoji and resume editing.                                                                                                       |
-| 21. Add touch formatting                              | 08         | Formatting remains reachable while the software keyboard is open. Verify viewport and selection behavior on iOS Safari and Android Chrome.                                                                                          |
-| 22. Review extension options and stable release scope | 14–21      | Confirm public configuration for consumers, the supported matrix, and release criteria. Decide whether comments, attribution, and custom mention providers warrant separate milestones.                                             |
+| 18b. Review attachment toolbar actions | 18 | Compare the [default toolbar](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/FormattingToolbar/FormattingToolbar.tsx) with the available actions. Verify opening stored files after reload with direct URLs and `resolveFileUrl`, including failed resolution and read-only access. Assess captions, rename or image alt text, and a toolbar delete action. Record which actions to ship and verify availability by schema and editability. |
+| 19. Add table handles | 03, 06 | Insert a table from both menus. Add and remove rows and columns by pointer and keyboard. Cover drag, cancellation, supported cell merge and split operations, selection and undo. |
+| 20. Add emoji | 06 | The `:` trigger and emoji slash command open a localized picker. A pointer and keyboard can pick an emoji and resume editing. |
+| 21. Add touch formatting | 08 | Formatting remains reachable while the software keyboard is open. Verify viewport and selection behavior on iOS Safari and Android Chrome. |
+
+Evaluate comments, attribution and application-specific mention providers
+as separate milestones.
+
+## 5. Public API and customization
+
+After the default controls in [section 4](#4-extended-editor-ui) are in
+place, design how applications can configure and extend them. Use task 22
+to decide which options to ship, then implement them in priority order.
+
+### 22. Design the API before implementation
+
+Start with consumer examples for the existing controls. Record the proposed
+Angular API, which examples it covers and why other options can wait.
+
+- Show how two editors on one page can use different controls. Keep
+  `<ngx-blocknote-taiga-ui />` working with the defaults. Specify how
+  configuration interacts with missing extensions, restricted schemas,
+  read-only mode and editor replacement.
+- Define how changes take effect while a menu is open. Check what happens
+  to focus and keyboard shortcuts when an action is hidden or replaced.
+  Exercise `Ctrl+K` or `Cmd+K` and `Alt+F10` with a custom toolbar and verify
+  that a single keystroke invokes at most one handler for the action.
+- Compare typed inputs, callbacks and projected templates against the
+  examples. Specify how consumers reuse built-in items, identify an action
+  across locales and access the correct editor, selection or block.
+  Preserve schema types at the package boundary.
+- Check localization beyond the Core dictionary. Cover custom action names,
+  accessible toolbar labels and URL validation messages in a second locale.
+  Decide how applications supply text that Core does not provide.
+- Check [editor and UI ownership](ARCHITECTURE.md#editor-and-ui-ownership)
+  first. Keep schema, dictionary, `disableExtensions`, `uploadFile`,
+  `resolveFileUrl` and paste handling on the editor. Document existing
+  options when they already solve the use case.
+
+### Implementation priorities
+
+These priorities apply only to customization of existing controls. Start
+with options that let applications reuse the built-in UI while preserving
+support for existing documents.
+
+| Priority | Task | Acceptance example |
+| --- | --- | --- |
+| Essential | 22a. Control visibility per editor | Hide a built-in surface while keeping its Core extension available to an application control. Check dependent entry points such as `+` and **Replace**. |
+| Essential | 22b. Customize insertion commands | Add a template command, reorder defaults and hide a command in both `/` and `+`. Existing blocks of the hidden type still load and render. |
+| Essential | 22c. Customize formatting | Add or remove toolbar buttons and offer a custom block type in the selector. Keyboard and pointer actions preserve the intended selection. |
+| Useful | 22d. Customize block actions | Add Duplicate to the handle menu and apply it to the correct block or selection. |
+| Useful | [18a. Extend the file panel](#file-panel-customization) | Add a media library tab and choose the initial tab. Reuse the same configuration for insertion and replacement. |
+| Useful | 22e. Support additional suggestion menus | Try an asynchronous `@` or `#` provider with an opening predicate and minimum query length. Cover loading, empty results, failure and retry. Ignore stale results and keep `/` working. |
+| Nice to have | 22f. Customize link, table and emoji controls | Try Copy link, a custom row or cell action, or a different emoji trigger with the existing action and suggestion APIs before adding dedicated options. |
+| On demand | 22g. Replace entire components or override portal placement | Revisit when custom items or tabs cannot support an integration or when default placement fails in a real host. Verify focus, scrolling, clipping and teardown. |
+
+### 22h. Verify the selected API before a stable release
+
+Confirm the supported version matrix and release criteria. Compile examples
+using only public imports in a clean packed consumer with default and custom
+schemas. Exercise the default setup and two differently configured editors,
+including keyboard navigation, focus, selection and editor replacement.
+Document the shipped options in the [usage guide](../docs/usage.md) and run
+the [release checks](#verification).
+
+### File panel customization
+
+Use BlockNote 0.58.0 as the reference for tab configuration (18a) and
+full panel replacement (22g). In Angular, the same configuration should apply
+to `/`, `+`, the empty attachment button and **Replace** in the formatting
+toolbar. [FilePanel](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/FilePanel/FilePanel.tsx) ·
+[Uppy example](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/examples/03-ui-components/11-uppy-file-panel/src/App.tsx)
+
+- With default settings, open Upload when the editor has `uploadFile` and
+  Embed otherwise.
+- Document a media library tab in [the upload guide](../docs/file-uploads.md).
+  Verify that it can open first, coexist with the available built-in tabs
+  and apply a selected asset to the intended block.
+- Exercise the custom tab from all four entry points in a browser. Check
+  keyboard navigation, Escape, focus restoration and late results after
+  block deletion or editor replacement. Repeat for a full panel replacement
+  if task 22g proceeds.
 
 ## Verification
 

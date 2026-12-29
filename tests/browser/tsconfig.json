@@ -39,6 +39,10 @@
         "./node_modules/@taiga-ui/core/components/input/index.d.ts",
         "./node_modules/@taiga-ui/core/fesm2022/taiga-ui-core-components-input.mjs"
       ],
+      "@taiga-ui/core/components/loader": [
+        "./node_modules/@taiga-ui/core/components/loader/index.d.ts",
+        "./node_modules/@taiga-ui/core/fesm2022/taiga-ui-core-components-loader.mjs"
+      ],
       "@taiga-ui/core/components/textfield": [
         "./node_modules/@taiga-ui/core/components/textfield/index.d.ts",
         "./node_modules/@taiga-ui/core/fesm2022/taiga-ui-core-components-textfield.mjs"

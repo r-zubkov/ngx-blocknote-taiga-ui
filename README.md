@@ -104,7 +104,7 @@ press Enter to open the palette, then Arrow Down to enter it.
 - [x] Block actions and drag-to-reorder
 - [x] Text and background colors, alignment, and block nesting
 - [x] Quote, code block, and divider
-- [ ] File uploads and embeds
+- [x] File uploads and embeds
 - [ ] Table row and column controls
 - [ ] Emoji picker
 - [ ] Formatting controls for touch devices

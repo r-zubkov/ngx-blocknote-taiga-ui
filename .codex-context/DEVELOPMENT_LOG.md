@@ -4,6 +4,21 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## File panel and media insertion (2026-12-28)
+
+- Added Image, Video, Audio and File to both insertion menus. The panel
+  supports URL embeds, uploads, retry and replacement of a selected file.
+  Pending results are discarded after deletion or editor replacement.
+- Compared image insertion with BlockNote Mantine 0.58.0 in Chromium in
+  both themes. Checked tab order, initial focus, the 10 px gap, URL
+  submission, failed upload and retry, replacement and Escape. Taiga
+  anchors Replace to the block and uses its own theme tokens.
+- Passed Angular compilation, production builds and 65 Chromium scenarios.
+  The packed quick start passed in Chromium, Firefox and WebKit. SSR and
+  hydration passed in Chromium. The [upload guide](../docs/file-uploads.md)
+  ran in a clean consumer. Verified rejection of an oversized file, retry,
+  draft restoration and opening the saved attachment after reload.
+
 ## Editor integration guides (2026-12-28)
 
 - Added examples for menu configuration, editor events, and browser drafts.

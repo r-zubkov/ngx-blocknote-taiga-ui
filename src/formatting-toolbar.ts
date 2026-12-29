@@ -20,6 +20,7 @@ import {
   type DefaultProps,
 } from '@blocknote/core';
 import {
+  FilePanelExtension,
   FormattingToolbarExtension,
   TableHandlesExtension,
 } from '@blocknote/core/extensions';
@@ -27,6 +28,7 @@ import {
   LucideChevronDown,
   LucideCode,
   LucideDynamicIcon,
+  LucideFilePen,
   LucideItalic,
   LucideLetterB,
   LucideLink,
@@ -76,7 +78,7 @@ const alignmentProps = {textAlignment: defaultProps.textAlignment};
 
 @Component({
   selector: 'ngx-blocknote-taiga-formatting-toolbar',
-  imports: [CreateLinkForm, EditorPortal, FormattingColorPicker, LucideChevronDown, LucideDynamicIcon, LucideLink,
+  imports: [CreateLinkForm, EditorPortal, FormattingColorPicker, LucideChevronDown, LucideDynamicIcon, LucideFilePen, LucideLink,
     TuiButton, TuiDataList, TuiDropdown],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{provide: TUI_ANCHOR_SUPPORT, useValue: false}],
@@ -199,6 +201,15 @@ const alignmentProps = {textAlignment: defaultProps.textAlignment};
               [title]="control.hint"
               (click)="changeNesting(control.key)">
               <svg [lucideIcon]="control.icon" size="16" aria-hidden="true"></svg>
+            </button>
+          }
+          @if (fileTarget(); as target) {
+            <button tuiIconButton type="button" size="xs" appearance="flat-grayscale"
+              [attr.tabindex]="blockType() || controls().length || alignmentControls().length ||
+                activeColors() || firstAvailableNesting() ? -1 : 0"
+              [attr.aria-label]="target.label" [title]="target.label"
+              (click)="replaceFile()">
+              <svg lucideFilePen size="16" aria-hidden="true"></svg>
             </button>
           }
           @if (canCreateLink()) {
@@ -366,6 +377,17 @@ export class FormattingToolbar {
   });
   protected readonly firstAvailableNesting = computed(() =>
     this.nestingControls().find((control) => !control.disabled)?.key);
+  protected readonly fileTarget = computed(() => {
+    const blocks = this.selectedBlocks();
+    const editor = this.activeEditor();
+    const [block] = blocks;
+    if (blocks.length === 1 && editor.getExtension(FilePanelExtension) &&
+        blockHasType(block, editor, block.type, {url: 'string'})) {
+      const labels = editor.dictionary.formatting_toolbar.file_replace.tooltip;
+      return {id: block.id, label: labels[block.type] ?? labels['file']};
+    }
+    return undefined;
+  });
   protected readonly canCreateLink = computed(() => {
     const editor = this.activeEditor();
     return this.selectedBlocks().some((block) => block.content !== undefined) &&
@@ -404,7 +426,8 @@ export class FormattingToolbar {
 
     afterRenderEffect((onCleanup) => {
       const hasControls = this.controls().length || this.blockType() || this.canCreateLink() ||
-        this.alignmentControls().length || this.activeColors() || this.nestingControls().length;
+        this.alignmentControls().length || this.activeColors() || this.nestingControls().length ||
+        this.fileTarget();
       const editor = this.activeEditor();
       const root = editor.domElement;
       const win = root?.ownerDocument.defaultView;
@@ -484,6 +507,15 @@ export class FormattingToolbar {
     const win = root?.ownerDocument.defaultView;
     const rect = win && editor.getSelectionBoundingBox();
     return root && win && rect ? clipAnchor(rect, root, win) : undefined;
+  }
+
+  protected replaceFile(): void {
+    const target = this.fileTarget();
+    if (target) {
+      const editor = this.activeEditor();
+      editor.getExtension(FormattingToolbarExtension)?.store.setState(false);
+      editor.getExtension(FilePanelExtension)?.showMenu(target.id);
+    }
   }
 
   protected openLink(): boolean {
