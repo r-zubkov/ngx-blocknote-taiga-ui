@@ -345,6 +345,11 @@ test('merges a cell range and splits it from the cell menu when enabled', async 
 });
 
 test('closes the menu on read-only transition or editor replacement', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
   await page.goto('/');
   await page.getByRole('button', { name: 'Open editor scope fixture' }).click();
   const first = page.getByRole('region', { name: 'First editor' });
@@ -367,4 +372,5 @@ test('closes the menu on read-only transition or editor replacement', async ({ p
       await page.getByRole('button', { name: 'Make first editor editable' }).click();
     }
   }
+  expect(errors).toEqual([]);
 });

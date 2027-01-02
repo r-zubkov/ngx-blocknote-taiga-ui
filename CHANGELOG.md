@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.8 (2027-01-02)
 
 - Added Table to the `/` and `+` menus. Use the handles to insert, delete
   and reorder rows and columns, or press `Alt+Shift+F10` in a cell to reach

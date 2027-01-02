@@ -26,7 +26,7 @@ To try a [local build](#build-a-tarball), copy the tarball to the root of your
 Angular app and run this command there.
 
 ```sh
-npm install ./r-zubkov-ngx-blocknote-taiga-ui-0.1.7.tgz
+npm install ./r-zubkov-ngx-blocknote-taiga-ui-0.1.8.tgz
 ```
 
 ### Add global styles
@@ -105,7 +105,7 @@ press Enter to open the palette, then Arrow Down to enter it.
 - [x] Text and background colors, alignment, and block nesting
 - [x] Quote, code block, and divider
 - [x] File uploads and embeds
-- [ ] Table row and column controls
+- [x] Table row and column controls
 - [ ] Emoji picker
 - [ ] Formatting controls for touch devices
 
@@ -120,7 +120,7 @@ directory.
 
 | ngx-blocknote-taiga-ui | Angular | `@r-zubkov/ngx-blocknote` | `@blocknote/core` | Taiga UI |
 | --- | --- | --- | --- | --- |
-| `0.1.7` | `^22.0.0` | `^0.3.0` | `>=0.58.0 <0.59.0` | `^5.33.0` |
+| `0.1.8` | `^22.0.0` | `^0.3.0` | `>=0.58.0 <0.59.0` | `^5.33.0` |
 
 Use matching versions of the Angular framework and CDK. The Taiga UI range
 applies to `@taiga-ui/core`, which requires matching versions of

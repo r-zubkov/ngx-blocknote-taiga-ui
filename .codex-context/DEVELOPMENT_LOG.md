@@ -4,6 +4,23 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Release 0.1.8 (2027-01-02)
+
+- Fixed a console error when replacing the editor with a table menu open.
+  The menu and resize controls now release the handles on the extension
+  that froze them. Added error checks to the editor replacement test.
+- Compared table insertion, handle placement, row and column insertion,
+  cell selection and focus with BlockNote Mantine 0.58.0 in Chrome.
+  Both editors inserted a two-row, three-column table and returned focus
+  to the editor after adding a row and column.
+- Passed the production builds, Angular no-emit compilation and all 93
+  Chrome scenarios. The local tarball passed SSR and hydration in Chrome
+  and the README quick start in Chromium and WebKit. Firefox crashed
+  before loading the page on Windows. The same quick start passed with
+  `MOZ_DISABLE_CONTENT_SANDBOX=1` for the Firefox test process.
+- Both clean consumers used Angular 22.3.2, Taiga UI 5.35.0, adapter 0.3.0
+  and BlockNote Core 0.58.0. The tested archives had identical SHA-256 hashes.
+
 ## Table handles, scrolling and column widths (2027-01-02)
 
 - Centered both grips on the grid and moved the formatting toolbar clear

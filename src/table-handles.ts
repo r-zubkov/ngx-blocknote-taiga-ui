@@ -293,6 +293,7 @@ export class TableHandles {
     } : undefined;
   });
   private keyboardFocus = false;
+  private frozen?: Extension;
   private dragging?: Extension;
   private resizeStart?: {block: Table; position: number; minimum: number; original: number};
   private resized = false;
@@ -314,8 +315,10 @@ export class TableHandles {
       const hide = () => {
         this.endDrag();
         this.stopResize();
-        this.close(extension);
-        extension.hideHandlesIfNotFrozen();
+        this.close();
+        if (extension.store.state) {
+          extension.hideHandlesIfNotFrozen();
+        }
       };
       root.getRootNode().addEventListener('scroll', event => {
         const wrapper = this.tableWrapper();
@@ -351,7 +354,7 @@ export class TableHandles {
         this.stopResize();
       }
       if (!this.target() && this.opened()) {
-        this.close(this.extension());
+        this.close();
       }
       const trigger = this.trigger()?.nativeElement;
       if (this.keyboardFocus && trigger) {
@@ -389,25 +392,28 @@ export class TableHandles {
     const extension = this.extension();
     if (open && this.target() && extension) {
       extension.freezeHandles();
+      this.frozen = extension;
       this.opened.set(kind);
     } else if (!open && this.opened() === kind) {
-      this.close(extension);
+      this.close();
       this.activeEditor().focus();
     }
   }
 
-  private close(extension?: Extension): void {
+  private close(): void {
     this.focusMenu.set(false);
     this.keyboardFocus = false;
     this.colorsOpen.set(false);
     this.opened.set(undefined);
-    extension?.unfreezeHandles();
+    // A dropdown can close after replacement, before the new editor has a table view.
+    this.frozen?.unfreezeHandles();
+    this.frozen = undefined;
   }
 
   protected dismiss(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
-    this.close(this.extension());
+    this.close();
     this.activeEditor().focus();
   }
 
@@ -471,6 +477,7 @@ export class TableHandles {
     event.preventDefault();
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
     extension.freezeHandles();
+    this.frozen = extension;
     this.resized = false;
     this.resizing.set(axis);
     const cropped = extension.cropEmptyRowsOrColumns(block, axis);
@@ -506,7 +513,8 @@ export class TableHandles {
     if (this.resizeStart) {
       this.resizeStart = undefined;
       this.resizing.set(undefined);
-      this.extension()?.unfreezeHandles();
+      this.frozen?.unfreezeHandles();
+      this.frozen = undefined;
     }
   }
 
@@ -563,7 +571,7 @@ export class TableHandles {
   }
 
   private finish(): void {
-    this.close(this.extension());
+    this.close();
     this.activeEditor().focus();
   }
 }
