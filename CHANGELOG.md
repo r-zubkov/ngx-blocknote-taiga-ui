@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added Table to the `/` and `+` menus. Use the handles to insert, delete
+  and reorder rows and columns, or press `Alt+Shift+F10` in a cell to reach
+  the menus by keyboard. [Table settings](docs/editor-configuration.md#tables)
+  enable headers, cell colors, merging and splitting.
+
 ## 0.1.7 (2026-12-29)
 
 - The block type menu now marks the current type with a checkmark and

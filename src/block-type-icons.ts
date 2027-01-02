@@ -19,6 +19,7 @@ import {
   LucideMinus,
   LucidePilcrow,
   LucideQuote,
+  LucideTable2,
   LucideVideo,
   type LucideIconData,
 } from '@lucide/angular';
@@ -45,6 +46,7 @@ export const slashMenuIcons: Partial<Record<DefaultSuggestionItem['key'], Lucide
   ...blockTypeIcons,
   code_block: LucideCode.icon,
   divider: LucideMinus.icon,
+  table: LucideTable2.icon,
   image: LucideImage.icon,
   video: LucideVideo.icon,
   audio: LucideAudioLines.icon,

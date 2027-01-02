@@ -214,7 +214,7 @@ export class LinkToolbar {
         }
         if (event.key === 'Escape') {
           this.onEscape(event);
-        } else if (event.altKey && event.key === 'F10' && target.source === 'caret') {
+        } else if (event.altKey && !event.shiftKey && event.key === 'F10' && target.source === 'caret') {
           const button = this.panel()?.nativeElement.querySelector('button');
           if (button) {
             event.preventDefault();

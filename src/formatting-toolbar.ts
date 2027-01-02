@@ -34,6 +34,7 @@ import {
   LucideLink,
   LucideListIndentDecrease,
   LucideListIndentIncrease,
+  LucideMerge,
   LucideStrikethrough,
   LucideTextAlignCenter,
   LucideTextAlignEnd,
@@ -172,6 +173,16 @@ const alignmentProps = {textAlignment: defaultProps.textAlignment};
                 }
               </tui-data-list>
             </ng-template>
+          }
+          @if (mergeDirection(); as direction) {
+            <button tuiIconButton type="button" size="xs" appearance="flat-grayscale"
+              tabindex="0"
+              [attr.aria-label]="dictionary().formatting_toolbar.table_cell_merge.tooltip"
+              [title]="dictionary().formatting_toolbar.table_cell_merge.tooltip"
+              (click)="mergeCells()">
+              <svg [lucideIcon]="mergeIcon" size="16" aria-hidden="true"
+                [style.rotate]="direction === 'horizontal' ? '90deg' : null"></svg>
+            </button>
           }
           @if (fileTarget(); as target) {
             <ngx-blocknote-taiga-attachment-actions [target]="target" [first]="!blockType()" />
@@ -349,6 +360,15 @@ export class FormattingToolbar {
     }
     return undefined;
   });
+  protected readonly mergeIcon = LucideMerge.icon;
+  protected readonly mergeDirection = computed(() => {
+    const editor = this.activeEditor();
+    const table = this.tableAlignment();
+    if (table && editor.settings.tables.splitCells && isTableCellSelection(editor.prosemirrorState.selection)) {
+      return editor.getExtension(TableHandlesExtension)?.getMergeDirection(table.block);
+    }
+    return undefined;
+  });
   protected readonly alignmentControls = computed(() => {
     const [first] = this.selectedBlocks();
     if (!first) {
@@ -386,7 +406,7 @@ export class FormattingToolbar {
     });
   });
   protected readonly firstControl = computed(() => {
-    if (this.blockType() || this.fileTarget()) {
+    if (this.blockType() || this.fileTarget() || this.mergeDirection()) {
       return;
     }
     if (this.controls().length) {
@@ -529,7 +549,7 @@ export class FormattingToolbar {
       return;
     }
 
-    if (event.altKey && event.key === 'F10' && this.anchor()) {
+    if (event.altKey && !event.shiftKey && event.key === 'F10' && this.anchor()) {
       const button = this.toolbar()?.nativeElement.querySelector<HTMLButtonElement>('button:not(:disabled)');
       if (button) {
         event.preventDefault();
@@ -606,6 +626,14 @@ export class FormattingToolbar {
   protected keepEditorFocus(event: MouseEvent): void {
     if (event.button === 0) {
       event.preventDefault();
+    }
+  }
+
+  protected mergeCells(): void {
+    const editor = this.activeEditor();
+    if (editor.isEditable && this.mergeDirection()) {
+      editor.getExtension(TableHandlesExtension)?.mergeCells();
+      editor.focus();
     }
   }
 

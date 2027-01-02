@@ -75,6 +75,29 @@ function createEditor() {
 Type `/pre` and press Enter. Hover over the code block and change JavaScript
 to TypeScript. The block's `props.language` becomes `'typescript'`.
 
+## Tables
+
+The default schema supports table insertion and row and column actions.
+Enable additional actions when creating the editor.
+
+```ts
+function createEditor() {
+  return BlockNoteEditor.create({
+    tables: {
+      splitCells: true,
+      headers: true,
+      cellTextColor: true,
+      cellBackgroundColor: true,
+    },
+  });
+}
+```
+
+The first row and column menus offer their respective header toggles.
+The Colors menu applies the enabled colors to the targeted row, column,
+or cell. Select adjacent cells to merge them, then open the merged cell's
+menu to split it. See [editing controls](usage.md#editing-controls).
+
 ## Menu dependencies
 
 To hide the block handle and `+` while keeping the keyboard shortcut for
@@ -96,6 +119,7 @@ Then check the extension keys in `disableExtensions`.
 | `filePanel` | Hides media commands and Replace. Existing attachments still render. |
 | `formattingToolbar` | Selecting text no longer opens the formatting toolbar. |
 | `linkToolbar` | Hovering a link or placing the caret in it no longer opens link actions. |
+| `tableHandles` | Hides table handles, edge buttons and Merge cells. The Table command remains available when the schema supports it. |
 
 With both insertion extensions enabled, `+` still needs an empty block it can
 reuse or a schema that allows creating a paragraph after the current block.

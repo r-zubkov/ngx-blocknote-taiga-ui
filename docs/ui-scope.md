@@ -9,6 +9,7 @@ See the [usage guide](usage.md) for setup and keyboard shortcuts.
 | Slash menu | Type `/` in an inline block to search localized commands by title or alias. Escape preserves the query. A slash in a table cell stays literal. |
 | Block side menu | The `+` button opens the same commands in an empty block or in a new paragraph after a non-empty block. |
 | Block actions | Drag the handle to reorder blocks. Open its menu to move, delete, or change the text or background color of the targeted block. |
+| Table controls | Insert a table, add, remove, or reorder rows and columns, and merge or split supported cells. Use [table settings](editor-configuration.md#tables) to enable headers and cell colors. |
 | Formatting toolbar | Change the block type, inline styles, colors, alignment, nesting, or create a link. The available controls depend on the schema and selection. |
 | [Attachment actions](file-uploads.md#manage-an-attachment) | Edit the caption, replace, rename, delete, or download a selected attachment. For images, edit alternative text. Download also works in read-only mode. |
 | Link toolbar | Hover a link or place the caret in it to edit, open, or remove it. |
@@ -17,9 +18,8 @@ See the [usage guide](usage.md) for setup and keyboard shortcuts.
 ## Slash commands
 
 The `/` and `+` menus offer paragraphs, headings, quotes, lists, checklists,
-code blocks, dividers, images, videos, audio, and files when the
-[schema](editor-configuration.md) supports them. The default BlockNote schema
-also supports existing tables and cell alignment. Table insertion is planned.
+code blocks, dividers, tables, images, videos, audio, and files when the
+[schema](editor-configuration.md) supports them.
 
 ## Planned controls
 
@@ -28,7 +28,6 @@ for acceptance criteria.
 
 | Surface | Planned behavior |
 | --- | --- |
-| Table controls | Insert a table, add, remove, or reorder rows and columns, and merge or split supported cells. |
 | Emoji picker | Open with `:` or a slash command, search, then insert an emoji by pointer or keyboard. |
 | Touch formatting | Keep controls reachable with the software keyboard open and preserve the selection. |
 

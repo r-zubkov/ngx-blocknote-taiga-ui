@@ -34,6 +34,10 @@ your own controls, omit `<ngx-blocknote-taiga-ui />` and use the adapter's
 | Insert a block | Type `/` in an inline block or click the `+` beside a hovered block. Use arrows and Enter to choose an option. Escape dismisses the menu. |
 | Insert a quote, code block, or divider | In English, search for `bq`, `pre`, or `hr` in either menu. A divider moves the caret to the next editable block and adds a paragraph if needed. |
 | Change the code language | [Configure multiple languages](editor-configuration.md#code-languages). Hover over the code block or focus the language selector. |
+| Insert a table | Choose Table in either insertion menu. The caret starts in the first cell of a two-row, three-column table. |
+| Edit rows and columns | Hover a cell or press `Alt+Shift+F10` in it. Use Tab to move from the row handle to the column handle. Enter opens the menu. Choose an action with the arrow keys and Enter. Escape returns focus to the editor. |
+| Resize or reorder a table | Click the `+` on the bottom or trailing edge to add one row or column. Drag the edge to add several or trim empty cells. Drag a row or column handle to move it. Escape cancels the move. |
+| Merge or split cells | Enable [cell merging](editor-configuration.md#tables). Select a range of cells and choose Merge cells in the formatting toolbar. Open the merged cell's menu and choose Split cell. |
 | Insert or replace an attachment | Choose Image, Video, Audio, or File in either insertion menu. Select an existing attachment and choose Replace in the toolbar. [Upload or embed](file-uploads.md) the new file. |
 | Edit or open an attachment | Select one block and use the [attachment actions](file-uploads.md#manage-an-attachment). Download opens the stored or resolved URL in a new tab. |
 | Reorder blocks | Drag the block handle. Escape cancels the drag. |

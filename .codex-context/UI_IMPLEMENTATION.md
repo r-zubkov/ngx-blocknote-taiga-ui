@@ -337,6 +337,44 @@ for additional surfaces.
 | Emoji picker | Open with `:` or the slash command. Filter by the typed query and insert the selected emoji while the editor keeps focus. | Reuse `SuggestionMenu`, `@blocknote/core/emoji-data`, and `insertInlineContent()`. Follow the picker for grid navigation and selection. [Picker controller](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/SuggestionMenu/EmojiPicker/EmojiPickerController.tsx) · [Inline picker](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/SuggestionMenu/EmojiPicker/InlineEmojiPicker.tsx) |
 | Touch formatting | Keep controls reachable above the software keyboard and preserve the editing selection. | Use the same editor commands as the desktop toolbar. Review the mobile controller's visual viewport, portal, and focus handling on touch devices. [Mobile formatting controller](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/FormattingToolbar/MobileFormattingToolbarController.tsx) |
 
+### Tables
+
+Use the default `table` suggestion in both insertion menus. Check that the
+editor creates two rows of three cells and typing starts in the first cell.
+The slash trigger stays inactive inside table cells.
+
+Read `TableHandlesExtension.store` for the hovered table, cell coordinates,
+and edge buttons. Freeze handles while a menu is open and unfreeze on
+dismissal. Use `removeRowOrColumn()` and `addRowOrColumn()` in the order
+Delete, Add above or left, Add below or right. Use the hovered index and
+let Core resolve left and right in RTL. Check the resulting cell selection,
+editor focus, and undo after moving the pointer over a different cell with
+the menu open.
+
+The trailing edge buttons append one row or column on click. Check that
+the pointer can cross the gap from the last cell to each button. The
+bottom button uses `row-resize` and the inline-end button uses `col-resize`.
+[Mantine table styles](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/mantine/src/blocknoteStyles.css)
+
+During a resize, use `cropEmptyRowsOrColumns()` to limit removal to empty trailing
+cells and `addRowsOrColumns()` to calculate the new rows. Preserve table
+metadata. For reordering, use `rowDragStart()` or `colDragStart()` and
+finish with `dragEnd()` even after a drop clears the drag state. Check
+the drop indicator, cancellation, and a second drag. A handle crossing
+a merged cell in its own direction cannot be dragged.
+
+Use `editor.settings.tables` for header, color and merge controls. The
+header toggles belong to the first row and column. The formatting toolbar
+merges selected cells with `mergeCells()`. The cell menu calls
+`splitCell({row, col})` for a cell spanning multiple rows or columns.
+Verify both commands with the same content and selection, then test
+read-only mode and editor replacement with an open menu.
+[Handle menu](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/TableHandles/TableHandleMenu/TableHandleMenu.tsx) ·
+[Edge buttons](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/TableHandles/ExtendButton/ExtendButton.tsx) ·
+[Merge](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/FormattingToolbar/DefaultButtons/TableCellMergeButton.tsx) ·
+[Split](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/TableHandles/TableCellMenu/DefaultButtons/SplitButton.tsx) ·
+[Browser tests](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/core/src/extensions/TableHandles/TableHandles.browser.test.ts)
+
 ### File panel
 
 The default image, video, audio and file commands insert the block and open

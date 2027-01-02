@@ -245,6 +245,21 @@ placeholder text.
   drag on the originating editor when read-only mode or disposal removes the
   handle.
   [Block drag scenarios](../tests/browser/specs/block-side-menu.spec.ts)
+- **Table handles.** Fixed Taiga buttons use Core's cell and table rectangles.
+  Handles and borderless edge buttons share the opaque alternate base
+  background, including on hover. Handles have a 1 px border where
+  they overlap the grid. Check all five buttons on
+  the last cell in both themes. Edge buttons sit 4 px beyond the table
+  and use the resize cursor for the corresponding axis.
+  Sided dropdowns share the block color palette. The edge buttons capture
+  the pointer during resizing. The editor scope releases handles, menus and
+  drag state when the editor changes or becomes read-only.
+  `Alt+Shift+F10` targets the caret's cell and focuses the row handle.
+  Core 0.58.0 resolves the target table through its mousemove listener,
+  so the shortcut dispatches that event on the cell before focusing the
+  handle. Tab reaches the column handle. Merge cells appears for a cell
+  range when enabled and returns focus to the editor after activation.
+  [Table scenarios](../tests/browser/specs/table-handles.spec.ts)
 - **Formatting toolbar.** A manual Taiga dropdown prefers placement above the
   clipped selection rectangle and uses the same root popup outlet as the
   slash menu. The buttons render imported Lucide icons with BlockNote's

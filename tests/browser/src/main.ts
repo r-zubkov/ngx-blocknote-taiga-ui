@@ -87,7 +87,13 @@ class IntegrationApp {
       this.editor.set(
         BlockNoteEditor.create({
           dictionary: options.has('ru') ? ru : undefined,
-          disableExtensions: options.has('noFilePanel') ? ['filePanel'] : [],
+          tables: options.has('tables') ? {
+            splitCells: true, headers: true, cellTextColor: true, cellBackgroundColor: true,
+          } : undefined,
+          disableExtensions: [
+            ...(options.has('noFilePanel') ? ['filePanel'] : []),
+            ...(options.has('noTableHandles') ? ['tableHandles'] : []),
+          ],
           schema,
           initialContent: options.has('draft')
             ? JSON.parse(localStorage.getItem('attachment-draft')!)

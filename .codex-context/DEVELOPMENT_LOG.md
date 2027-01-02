@@ -4,6 +4,35 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Table button contrast and cursors (2027-01-01)
+
+- Restored the alternate base fill on both borderless edge buttons.
+  Compared both themes in Chrome with Mantine 0.58.0. Taiga keeps the
+  same opaque fill on hover and a 1 px border on the handles.
+- Matched the 4 px gap and the row and column resize cursors. The
+  production build and all 10 table scenarios passed, including movement
+  across the gap, hover and edge dragging.
+
+## Table controls (2026-12-30)
+
+- Completed task 19. Added Table to both insertion menus, row and column
+  actions, edge resizing and drag reordering. The editor's table settings
+  enable headers, cell colors, merging and splitting. Added
+  `Alt+Shift+F10` to reach the handles from the current cell.
+- Compared Taiga and BlockNote Mantine 0.58.0 in Chrome at 1200 × 900.
+  Both inserted a two-row, three-column table with the caret in the first
+  cell. Checked menu order, adding a row and column, undo, merging,
+  splitting and row drag. The resulting cells and selection matched.
+  Taiga returned focus to the editor after merging. Mantine left focus
+  outside it. The column handle center sat 3 px below the table's top
+  edge in Taiga and on the edge in Mantine. Checked menu colors and
+  keyboard focus in both themes.
+- Passed Angular no-emit compilation, the production build and all 89
+  Chrome scenarios. The nine table tests cover keyboard access, Russian
+  labels, schema and extension restrictions, drag cancellation, resizing,
+  read-only mode and editor replacement. RTL and touch interactions
+  remain unverified.
+
 ## Block type checkmark (2026-12-29)
 
 - Reserved space for the checkmark in every row. In Chrome, Paragraph,
