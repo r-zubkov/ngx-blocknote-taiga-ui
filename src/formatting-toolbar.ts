@@ -44,7 +44,7 @@ import {
 import {injectBlockNoteEditor, toBlockNoteSignal} from '@r-zubkov/ngx-blocknote';
 import {TuiButton} from '@taiga-ui/core/components/button';
 import {TuiDataList} from '@taiga-ui/core/components/data-list';
-import {TuiDropdown, TuiDropdownOpen} from '@taiga-ui/core/portals/dropdown';
+import {TUI_DROPDOWN_OPTIONS, TuiDropdown, TuiDropdownOpen} from '@taiga-ui/core/portals/dropdown';
 import {TUI_ANCHOR_SUPPORT} from '@taiga-ui/core/tokens';
 import {AttachmentActions} from './attachment-actions';
 import {blockTypeIcons} from './block-type-icons';
@@ -119,6 +119,7 @@ const alignmentProps = {textAlignment: defaultProps.textAlignment};
         [style.height.px]="rect.height"
         [tuiDropdown]="panel"
         [tuiDropdownManual]="true"
+        [tuiDropdownOffset]="toolbarOffset()"
         tuiDropdownDirection="top"
         tuiDropdownRole="presentation"
       ></span>
@@ -356,10 +357,14 @@ export class FormattingToolbar {
     const selection = editor.getExtension(TableHandlesExtension)?.getCellSelection();
     const first = selection && content.rows[selection.from.row]?.cells[selection.from.col];
     if (selection && first !== undefined) {
-      return {block, content, cells: selection.cells, active: mapTableCell(first).props.textAlignment};
+      return {block, content, cells: selection.cells, firstRow: selection.from.row === 0,
+        active: mapTableCell(first).props.textAlignment};
     }
     return undefined;
   });
+  private readonly dropdownOptions = inject(TUI_DROPDOWN_OPTIONS);
+  // Leave room above the first row for the cell padding and the upper half of the column grip.
+  protected readonly toolbarOffset = computed(() => this.dropdownOptions.offset + (this.tableAlignment()?.firstRow ? 16 : 0));
   protected readonly mergeIcon = LucideMerge.icon;
   protected readonly mergeDirection = computed(() => {
     const editor = this.activeEditor();

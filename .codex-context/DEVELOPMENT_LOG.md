@@ -4,6 +4,22 @@ Record significant completed work with the newest entries first. Include the
 outcome and key verification results for recent work. Link to a commit or CI
 run when it adds context. Group older entries by release or milestone.
 
+## Table handles, scrolling and column widths (2027-01-02)
+
+- Centered both grips on the grid and moved the formatting toolbar clear
+  of the column grip for first-row selections. Compared with Mantine
+  0.58.0 in Chrome. Both opened the column menu after adding a row.
+  The build and all 26 table and formatting toolbar scenarios passed.
+- Limited the add-row button to the visible table width. Compared it
+  with Mantine 0.58.0 in Chrome at the start, middle and end of horizontal
+  scrolling. Mantine kept the full table width. Checked the centered icon,
+  adding a row and editor focus.
+- Preserved explicit column widths when a table grows beyond the editor.
+  In Chrome, widening the middle column from 140 to 320 px kept both
+  neighbors at 140 px. Mantine 0.58.0 shrank them to 111 and 108 px.
+- Checked wrapping in automatic columns, dragging back after scrolling,
+  access to the trailing button, focus and undo.
+
 ## Table button contrast and cursors (2027-01-01)
 
 - Restored the alternate base fill on both borderless edge buttons.

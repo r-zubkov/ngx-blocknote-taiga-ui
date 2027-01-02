@@ -9,6 +9,16 @@
   --bn-toggle-control-radius: var(--tui-radius-xs);
 }
 
+/* Keep the trailing button inside the scrollable area as the table grows. */
+.ngx-blocknote-taiga-colors [data-content-type="table"] .tableWrapper-inner {
+  width: fit-content;
+}
+
+/* Core forces width: auto. ProseMirror sets an inline minimum until every column has a width. */
+.ngx-blocknote-taiga-colors [data-content-type="table"] .tableWrapper-inner > table {
+  min-width: max-content;
+}
+
 /* Core positions the guide; the UI supplies its border color. */
 .ngx-blocknote-taiga-colors
   .bn-block-group

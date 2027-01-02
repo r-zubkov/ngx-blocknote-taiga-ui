@@ -246,11 +246,23 @@ placeholder text.
   handle.
   [Block drag scenarios](../tests/browser/specs/block-side-menu.spec.ts)
 - **Table handles.** Fixed Taiga buttons use Core's cell and table rectangles.
+  The row grip sits on the inline-start border at the hovered row's
+  midpoint. The column grip sits on the top border at the column's midpoint.
+  For first-row selections, the formatting toolbar adds 16 px to its
+  default offset to clear the column grip.
   Handles and borderless edge buttons share the opaque alternate base
   background, including on hover. Handles have a 1 px border where
   they overlap the grid. Check all five buttons on
   the last cell in both themes. Edge buttons sit 4 px beyond the table
   and use the resize cursor for the corresponding axis.
+  Mantine 0.58.0 spans the full table width with the add-row button.
+  Taiga centers the plus within the visible part of the table and limits
+  the button to that area, even when scrolling with the pointer still.
+  In Mantine 0.58.0, Core's `width: auto !important` lets the browser
+  shrink columns when all widths are set. Taiga uses `min-width: max-content`
+  on the table to preserve those widths. ProseMirror's inline minimum still
+  takes precedence for automatic columns. The inner wrapper fits the table
+  so the scrollable area includes space for the trailing button.
   Sided dropdowns share the block color palette. The edge buttons capture
   the pointer during resizing. The editor scope releases handles, menus and
   drag state when the editor changes or becomes read-only.

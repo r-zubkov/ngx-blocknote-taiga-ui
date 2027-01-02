@@ -6,6 +6,10 @@
   and reorder rows and columns, or press `Alt+Shift+F10` in a cell to reach
   the menus by keyboard. [Table settings](docs/editor-configuration.md#tables)
   enable headers, cell colors, merging and splitting.
+- Widening a table column now moves the following columns to the right
+  and preserves their set widths. Scroll horizontally to reach the table edge.
+- Row and column handles are centered on the table borders. The add-row
+  button stays within the visible part of the table as you scroll horizontally.
 
 ## 0.1.7 (2026-12-29)
 

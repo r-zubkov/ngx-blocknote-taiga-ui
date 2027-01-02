@@ -351,12 +351,26 @@ let Core resolve left and right in RTL. Check the resulting cell selection,
 editor focus, and undo after moving the pointer over a different cell with
 the menu open.
 
+After adding a row below the first row, check that the formatting toolbar
+leaves the center of the column handle clickable while the cell is selected.
+
 The trailing edge buttons append one row or column on click. Check that
 the pointer can cross the gap from the last cell to each button. The
 bottom button uses `row-resize` and the inline-end button uses `col-resize`.
+The [default controller](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/react/src/components/TableHandles/TableHandlesController.tsx)
+sizes the bottom button to the full table width. In a narrow editor,
+check both ends and the middle of horizontal scrolling, including the
+button's clickable area and icon position while the pointer stays still.
 [Mantine table styles](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/mantine/src/blocknoteStyles.css)
 
-During a resize, use `cropEmptyRowsOrColumns()` to limit removal to empty trailing
+Core's [table extension](https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/core/src/blocks/Table/TableExtension.ts)
+handles column widths when the user drags a cell border. Check a narrow
+editor with both automatic and explicit column widths. Once every column
+has a width, drag a middle border past the available space. Compare the
+rendered cell widths during the drag, after release and after undo. Check
+horizontal scrolling and access to the trailing button.
+
+When dragging an edge button, use `cropEmptyRowsOrColumns()` to limit removal to empty trailing
 cells and `addRowsOrColumns()` to calculate the new rows. Preserve table
 metadata. For reordering, use `rowDragStart()` or `colDragStart()` and
 finish with `dragEnd()` even after a drop clears the drag state. Check

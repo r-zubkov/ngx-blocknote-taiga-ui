@@ -5,6 +5,7 @@ import {
   computed,
   ElementRef,
   inject,
+  linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
@@ -169,6 +170,8 @@ export class TableHandles {
     const state = this.scope.injectorFor(editor) && this.readState()?.();
     return state?.show && editor.isEditable ? state : undefined;
   });
+  private readonly tableWrapper = computed(() => this.state()?.widgetContainer?.closest('.tableWrapper'));
+  private readonly rowButtonTableBounds = linkedSignal(() => this.state()?.referencePosTable);
   private readonly target = computed((): Target | undefined => {
     const state = this.state();
     if (state?.referencePosCell && state.rowIndex !== undefined && state.colIndex !== undefined &&
@@ -204,14 +207,14 @@ export class TableHandles {
     const handles: {kind: Handle; label: string; x: number; y: number; draggable: boolean}[] = [
       {
         kind: 'row', label: labels.delete_row_menuitem,
-        x: rtl ? table.right - 1 : table.left + 1,
+        x: rtl ? table.right : table.left,
         y: draggingState?.draggedCellOrientation === 'row' ? draggingState.mousePos : cell.top + cell.height / 2,
         draggable: extension.getCellsAtRowHandle(block, rowIndex).every(({cell}) => getRowspan(cell) === 1),
       },
       {
         kind: 'column', label: labels.delete_column_menuitem,
         x: draggingState?.draggedCellOrientation === 'col' ? draggingState.mousePos : cell.left + cell.width / 2,
-        y: table.top + 3,
+        y: table.top,
         draggable: extension.getCellsAtColumnHandle(block, colIndex).every(({cell}) => getColspan(cell) === 1),
       },
     ];
@@ -233,10 +236,16 @@ export class TableHandles {
     const rtl = this.rtl();
     const edges: {axis: Edge; x: number; y: number; width: number; height: number; label: string}[] = [];
     if (state.showAddOrRemoveRowsButton) {
-      edges.push({
-        axis: 'rows', x: table.left, y: table.bottom + 4, width: table.width, height: 18,
-        label: this.labels().add_below_menuitem,
-      });
+      const bounds = this.rowButtonTableBounds() ?? table;
+      const viewport = this.tableWrapper()?.getBoundingClientRect() ?? bounds;
+      const left = Math.max(bounds.left, viewport.left);
+      const right = Math.min(bounds.right, viewport.right);
+      if (right > left) {
+        edges.push({
+          axis: 'rows', x: left, y: bounds.bottom + 4, width: right - left, height: 18,
+          label: this.labels().add_below_menuitem,
+        });
+      }
     }
     if (state.showAddOrRemoveColumnsButton) {
       edges.push({
@@ -309,7 +318,11 @@ export class TableHandles {
         extension.hideHandlesIfNotFrozen();
       };
       root.getRootNode().addEventListener('scroll', event => {
-        if (event.target instanceof Node && event.target.contains(root)) {
+        const wrapper = this.tableWrapper();
+        if (wrapper && event.target === wrapper && this.state()?.showAddOrRemoveRowsButton) {
+          // Horizontal scrolling can move the table without triggering a Core mousemove update.
+          this.rowButtonTableBounds.set(wrapper.querySelector('tbody')?.getBoundingClientRect());
+        } else if (event.target instanceof Node && event.target.contains(root)) {
           hide();
         }
       }, {capture: true, signal});

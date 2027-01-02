@@ -69,6 +69,97 @@ test('keeps the same opaque fill on table handles and resize buttons in both the
   }
 });
 
+test('centers the row and column grips on the table borders', async ({ page }) => {
+  await page.goto('/');
+  const editor = await insertTable(page);
+  const cell = editor.locator('td').last();
+  await cell.hover();
+  const table = (await editor.locator('tbody').boundingBox())!;
+  const bounds = (await cell.boundingBox())!;
+  const center = async (name: string) => {
+    const grip = (await handles(page).getByRole('button', { name }).locator('svg').boundingBox())!;
+    return [grip.x + grip.width / 2, grip.y + grip.height / 2];
+  };
+  expect(await center('Delete row')).toEqual([table.x, bounds.y + bounds.height / 2]);
+  expect(await center('Delete column')).toEqual([bounds.x + bounds.width / 2, table.y]);
+});
+
+test('resizing a middle column pushes fixed columns past the editor edge', async ({ page }) => {
+  await page.addInitScript(() => {
+    const table = {
+      type: 'table',
+      content: {
+        type: 'tableContent',
+        columnWidths: [140, 140, 140],
+        rows: [{ cells: ['A', 'B', 'C'] }, { cells: ['', '', ''] }],
+      },
+    };
+    localStorage.setItem('attachment-draft', JSON.stringify([table]));
+  });
+  await page.goto('/?draft');
+  const editor = page.locator('.bn-editor');
+  await editor.evaluate(element => {
+    element.style.width = '500px';
+  });
+  const cells = editor.locator('tr').first().locator('td');
+  const widths = () => cells.evaluateAll(row => row.map(cell => cell.getBoundingClientRect().width));
+  await cells.first().click();
+  await expect.poll(widths).toEqual([140, 140, 140]);
+  const middle = (await cells.nth(1).boundingBox())!;
+  const x = middle.x + middle.width - 2;
+  const y = middle.y + middle.height / 2;
+  await page.mouse.move(x, y);
+  await expect(editor).toHaveClass(/resize-cursor/);
+  await page.mouse.down();
+  await page.mouse.move(x + 180, y, { steps: 10 });
+  await expect.poll(widths).toEqual([140, 320, 140]);
+  await page.mouse.up();
+  await expect.poll(widths).toEqual([140, 320, 140]);
+
+  const wrapper = editor.locator('.tableWrapper');
+  await wrapper.evaluate(element => {
+    element.scrollLeft = element.scrollWidth;
+  });
+  await expect.poll(() => wrapper.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  await cells.last().hover();
+  const addColumn = handles(page).getByRole('button', { name: 'Add column right' });
+  await addColumn.hover();
+  const rightEdge = (locator: Locator) => locator.evaluate(element => element.getBoundingClientRect().right);
+  expect(await rightEdge(addColumn)).toBeLessThanOrEqual(await rightEdge(wrapper));
+  await expect(editor).toBeFocused();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(widths).toEqual([140, 140, 140]);
+});
+
+test('keeps the add-row button under the visible part of a scrolling table', async ({ page }) => {
+  await page.goto('/');
+  const editor = await insertTable(page);
+  const wrapper = editor.locator('.tableWrapper');
+  await wrapper.evaluate(element => {
+    element.style.width = '240px';
+  });
+  await editor.locator('tr').last().locator('td').first().hover();
+  const bottom = handles(page).getByRole('button', { name: 'Add row below' });
+  const viewport = (await wrapper.boundingBox())!;
+  for (const fraction of [0, 0.5, 1]) {
+    await wrapper.evaluate((element, value) => {
+      element.scrollLeft = (element.scrollWidth - element.clientWidth) * value;
+    }, fraction);
+    const table = (await editor.locator('tbody').boundingBox())!;
+    const left = Math.max(viewport.x, table.x);
+    const right = Math.min(viewport.x + viewport.width, table.x + table.width);
+    await expect.poll(async () => {
+      const bounds = (await bottom.boundingBox())!;
+      return [bounds.x, bounds.x + bounds.width];
+    }).toEqual([left, right]);
+    const plus = (await bottom.locator('svg').boundingBox())!;
+    expect(plus.x + plus.width / 2).toBeCloseTo((left + right) / 2, 0);
+  }
+  await bottom.click();
+  await expect(editor.locator('tr')).toHaveCount(3);
+  await expect(editor).toBeFocused();
+});
+
 test('inserts a table with + and extends the last row and column', async ({ page }) => {
   await page.goto('/');
   const editor = await insertTable(page, true);
